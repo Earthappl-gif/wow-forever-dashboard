@@ -63,9 +63,22 @@ li span:last-child{color:var(--mute);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chips button{min-height:40px;padding:6px 12px}
 .chips button[aria-pressed=false]{background:transparent;color:var(--ink);border:1px solid var(--line)}
+nav.top{position:sticky;top:0;z-index:5;background:rgba(20,22,27,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.top .in{max-width:1180px;margin:0 auto;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+nav.top .brand{font:700 18px/1 Cinzel,serif;color:var(--gold);margin-right:auto;text-decoration:none}
+nav.top a.l{color:var(--ink);text-decoration:none;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
+nav.top a.l:hover{color:var(--gold)}
+nav.top a.ext{background:var(--gold);color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+html{scroll-padding-top:72px}
 </style>
 </head>
 <body>
+<nav class="top"><div class="in">
+  <a class="brand" href="#chars">WoW Forever</a>
+  <a class="l" href="#chars">Characters</a>
+  <a class="l" href="#mkt">Leatherworking market</a>
+  <a class="ext" id="evLink" href="#" hidden>Event Scheduler</a>
+</div></nav>
 <header>
   <h1>My WoW Forever characters</h1>
   <p class="sub" id="status">Fill in your developer client below, then press Refresh.</p>
@@ -96,7 +109,7 @@ Kwark Tas</textarea></label>
   <div class="bar"><button id="save" class="ghost">Save settings</button></div>
 </details>
 
-<main id="out"></main>
+<main id="chars"><div id="out"></div></main>
 <section class="mkt" id="mkt" hidden>
   <h2>Best leatherworking craft right now</h2>
   <p class="sub" id="mktSub">Loading Auction House prices…</p>
@@ -110,8 +123,11 @@ Kwark Tas</textarea></label>
 <script src="data.js"></script>
 <script>
 {
+// Address of the Event Scheduler - Sociale Werkplaats. Leave empty to hide the button.
+const EVENT_SCHEDULER_URL = '';
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if (/^https:\/\//.test(EVENT_SCHEDULER_URL)) { $('evLink').href = EVENT_SCHEDULER_URL; $('evLink').hidden = false; }
 const fields = ['names','region','cid','secret','token'];
 const store = { get(k){ try { return localStorage.getItem('wowf_'+k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('wowf_'+k,v); } catch(e){} } };
 for (const f of fields) { const v = store.get(f); if (v !== null) $(f).value = v; }
