@@ -77,7 +77,7 @@ html{scroll-padding-top:72px}
   <a class="brand" href="#chars">WoW Forever</a>
   <a class="l" href="#chars">Characters</a>
   <a class="l" href="#mkt">Leatherworking market</a>
-  <a class="ext" id="evLink" href="#" hidden>Event Scheduler</a>
+  <span id="extLinks" style="display:contents"></span>
 </div></nav>
 <header>
   <h1>My WoW Forever characters</h1>
@@ -123,11 +123,14 @@ Kwark Tas</textarea></label>
 <script src="data.js"></script>
 <script>
 {
-// Address of the Event Scheduler - Sociale Werkplaats. Leave empty to hide the button.
-const EVENT_SCHEDULER_URL = '';
+// Buttons in the menu bar that open your other pages. A button with an empty address is hidden.
+const MENU_LINKS = [
+  { label: 'Leatherworking specialization', url: 'https://claude.ai/artifact/54QwMERm936SNS56Ktebqc' },
+  { label: 'Event Scheduler', url: '' },
+];
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-if (/^https:\/\//.test(EVENT_SCHEDULER_URL)) { $('evLink').href = EVENT_SCHEDULER_URL; $('evLink').hidden = false; }
+for (const m of MENU_LINKS) if (/^https:\/\//.test(m.url)) { const a = document.createElement('a'); a.className = 'ext'; a.href = m.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m.label; $('extLinks').append(a); }
 const fields = ['names','region','cid','secret','token'];
 const store = { get(k){ try { return localStorage.getItem('wowf_'+k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('wowf_'+k,v); } catch(e){} } };
 for (const f of fields) { const v = store.get(f); if (v !== null) $(f).value = v; }
