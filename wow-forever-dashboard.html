@@ -70,6 +70,14 @@ nav.top a.l{color:var(--ink);text-decoration:none;padding:10px 4px;min-height:44
 nav.top a.l:hover{color:var(--gold)}
 nav.top a.ext{background:var(--gold);color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 html{scroll-padding-top:72px}
+nav.top details{position:relative}
+nav.top summary{list-style:none;cursor:pointer;background:var(--gold);color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
+nav.top summary::-webkit-details-marker{display:none}
+nav.top .dd{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:260px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+nav.top .dd a{display:block;padding:10px 12px;border-radius:6px;color:var(--ink);text-decoration:none}
+nav.top .dd a:hover{background:#262a34;color:var(--gold)}
+.copybis{margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.copybis:hover{border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -124,13 +132,29 @@ Kwark Tas</textarea></label>
 <script>
 {
 // Buttons in the menu bar that open your other pages. A button with an empty address is hidden.
+// A button with "items" becomes a dropdown menu.
+const BIS_TRACKER_URL = 'https://claude.ai/artifact/NCiUzEiuWbcDWRf7iLeFGK';
 const MENU_LINKS = [
   { label: 'Leatherworking specialization', url: 'https://claude.ai/artifact/54QwMERm936SNS56Ktebqc' },
+  { label: 'Best in Slot', items: [
+    { label: 'Enhancement Shaman BiS Tracker', url: BIS_TRACKER_URL },
+  ] },
   { label: 'Event Scheduler', url: '' },
 ];
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-for (const m of MENU_LINKS) if (/^https:\/\//.test(m.url)) { const a = document.createElement('a'); a.className = 'ext'; a.href = m.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m.label; $('extLinks').append(a); }
+const okUrl = u => /^https:\/\//.test(u || '');
+const mkLink = (m, cls) => { const a = document.createElement('a'); if (cls) a.className = cls; a.href = m.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m.label; return a; };
+for (const m of MENU_LINKS) {
+  if (m.items) {
+    const links = m.items.filter(i => okUrl(i.url)); if (!links.length) continue;
+    const d = document.createElement('details'), sm = document.createElement('summary'), box = document.createElement('div');
+    sm.textContent = m.label + ' \u25BE'; box.className = 'dd';
+    for (const i of links) box.append(mkLink(i));
+    d.append(sm, box); $('extLinks').append(d);
+  } else if (okUrl(m.url)) $('extLinks').append(mkLink(m, 'ext'));
+}
+document.addEventListener('click', e => { for (const d of document.querySelectorAll('nav.top details[open]')) if (!d.contains(e.target)) d.open = false; });
 const fields = ['names','region','cid','secret','token'];
 const store = { get(k){ try { return localStorage.getItem('wowf_'+k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('wowf_'+k,v); } catch(e){} } };
 for (const f of fields) { const v = store.get(f); if (v !== null) $(f).value = v; }
@@ -225,6 +249,7 @@ function card(n, d){
         <div><h3>Gear</h3><ul>${gear || '<li><span class="note">No gear data.</span><span></span></li>'}</ul></div>
       </div>
       <p class="note" style="margin-top:14px">Last logged out: ${esc(last)}</p>
+      ${gear ? `<button class="copybis" data-gear="${esc((d.equip?.equipped_items || []).map(i => i.name).filter(Boolean).join('\n'))}">Copy gear for the BiS Tracker</button> <span class="note copymsg"></span>` : ''}
     </div>
   </section>`;
 }
@@ -260,6 +285,13 @@ async function refresh(){
 }
 
 $('refresh').addEventListener('click', refresh);
+$('out').addEventListener('click', async e => {
+  const b = e.target.closest('.copybis'); if (!b) return;
+  const msg = b.nextElementSibling, text = b.dataset.gear;
+  try { await navigator.clipboard.writeText(text); msg.textContent = 'Copied. In the BiS Tracker, click "Import from game", paste and press Import.'; }
+  catch (err) { msg.textContent = 'Copying was blocked. Select the list below and copy it.'; const ta = document.createElement('textarea'); ta.value = text; ta.rows = 6; ta.style.width = '100%'; msg.after(ta); ta.select(); }
+  if (okUrl(BIS_TRACKER_URL) && !msg.querySelector('a')) { const a = mkLink({ url: BIS_TRACKER_URL, label: 'Open the BiS Tracker' }); a.style.color = 'var(--gold)'; msg.append(' ', a); }
+});
 let timer = null;
 function setAuto(){ clearInterval(timer); if ($('auto').checked) timer = setInterval(refresh, 10*60*1000); store.set('auto', $('auto').checked ? '1' : '0'); }
 $('auto').addEventListener('change', setAuto);
