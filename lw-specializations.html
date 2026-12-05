@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leatherworking Specializations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a crafter's reference ledger, calm and quick to scan
+   IDEA: a leatherworker's pattern book, three tabbed sections of recipe cards
+   PICTURE: the recipe grid itself, each card a link to Wowhead
+   COLOUR and TYPE: tanned parchment and dark leather, gold accent; Cinzel titles, Inter body
+   LAYOUT: title band, sticky filter bar, three columns that stack on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4ead6,#1b140f);--card:light-dark(#fffaf0,#261c15);--ink:light-dark(#2b1b10,#f1e4cc);
+--mut:light-dark(#6b5643,#b9a58a);--line:light-dark(#e2d2b4,#3a2b20);--gold:light-dark(#9a6a12,#e0b25a);
+--g-bg:light-dark(#d7ecc0,#21401a);--g-ink:light-dark(#1f4209,#cdeaa8);
+--y-bg:light-dark(#fbeaa0,#4a3d08);--y-ink:light-dark(#5a4500,#f8e48a);
+--o-bg:light-dark(#f8bf8f,#5a2a0d);--o-ink:light-dark(#5a2306,#ffcfa6);
+--x-bg:light-dark(#ece2cf,#33271e);--x-ink:light-dark(#6b5643,#b9a58a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="wfnav-css">
+.wfnav{position:sticky;top:0;z-index:50;background:rgba(20,22,27,.96);border-bottom:1px solid #2e323d;font:15px/1.4 "Source Sans 3",Inter,system-ui,sans-serif}
+.wfnav .wfin{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.wfnav a{color:#ece3cf;text-decoration:none}
+.wfnav .wfbrand{font:700 18px/1 Cinzel,serif;color:#e2b24a;margin-right:auto}
+.wfnav .wfl{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
+.wfnav .wfl:hover,.wfnav .wfl[aria-current=page]{color:#e2b24a}
+.wfnav details{position:relative}
+.wfnav summary{list-style:none;cursor:pointer;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center;color:#ece3cf}
+.wfnav summary::-webkit-details-marker{display:none}
+.wfnav .wfdd{position:absolute;right:0;top:calc(100% + 4px);background:#1d2028;border:1px solid #2e323d;border-radius:10px;padding:6px;min-width:270px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.wfnav .wfdd a{display:block;padding:10px 12px;border-radius:6px}
+.wfnav .wfdd a:hover,.wfnav .wfdd a[aria-current=page]{background:#262a34;color:#e2b24a}
+.wfnav .wfext{background:#e2b24a;color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600}
+.wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
+</style></head>
+<body><nav class="wfnav"><div class="wfin"><a class="wfbrand" href="index.html#home">WoW Forever</a><a class="wfl" href="index.html#home">Home</a><a class="wfl" href="index.html#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html" aria-current="page">Leatherworking specialization</a><a class="wfl" href="index.html#ah">Auction House</a><details><summary>Best in Slot &#9662;</summary><div class="wfdd"><a class="" href="index.html#bis">My BiS overview (automatic)</a><a class="" href="bis-tracker.html">Enhancement Shaman BiS Tracker</a></div></details><span id="wfext"></span></div></nav><script>
+// Close the Best in Slot menu when clicking elsewhere.
+document.addEventListener('click',function(e){var d=document.querySelectorAll('.wfnav details[open]');for(var i=0;i<d.length;i++)if(!d[i].contains(e.target))d[i].open=false;});
+</script>
+
+<style>
+.top{padding:28px max(4vw,16px) 14px;background:light-dark(#3a2616,#120d09);color:#f6e7c8}
+.top h1{font:700 clamp(26px,4vw,40px)/1.05 Cinzel,Georgia,serif;margin:0;text-wrap:balance;letter-spacing:.01em}
+.top p{margin:8px 0 0;color:#d9c3a0;max-width:70ch;font-size:15px}
+</style>
+<header class="top">
+  <h1>Leatherworking specializations</h1>
+  <p>Every recipe you can only make as a Dragonscale, Elemental or Tribal leatherworker in WoW Forever. Click any recipe to open it on Wowhead in a new tab.</p>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.bar input{font:16px Inter,sans-serif;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:min(260px,100%)}
+.bar input:focus,.chip:focus-visible,.rc:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.grp{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 13px Inter,sans-serif;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.g[aria-pressed=true]{background:var(--g-bg);color:var(--g-ink);border-color:var(--g-ink)}
+.chip.y[aria-pressed=true]{background:var(--y-bg);color:var(--y-ink);border-color:var(--y-ink)}
+.chip.o[aria-pressed=true]{background:var(--o-bg);color:var(--o-ink);border-color:var(--o-ink)}
+.cnt{font-size:13px;color:var(--mut);margin-left:auto}
+</style>
+<div class="bar">
+  <input id="q" type="search" placeholder="Search recipe or stat, like AP or Fire" aria-label="Search recipes">
+  <div class="grp" id="lv" role="group" aria-label="Skill level">
+    <button class="chip g" data-l="g" aria-pressed="true">Low 200–245</button>
+    <button class="chip y" data-l="y" aria-pressed="true">Mid 250–275</button>
+    <button class="chip o" data-l="o" aria-pressed="true">High 280–300</button>
+    <button class="chip" data-l="x" aria-pressed="true">Skill unlisted</button>
+  </div>
+  <div class="grp" id="ar" role="group" aria-label="Armor type">
+    <button class="chip" data-a="all" aria-pressed="true">All armor</button>
+    <button class="chip" data-a="mail" aria-pressed="false">Mail only</button>
+  </div>
+  <span class="cnt" id="cnt"></span>
+</div>
+
+<style>
+.wrap{padding:18px max(4vw,16px) 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.col{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ch{padding:12px 14px;color:#fff}
+.ch h2{font:700 20px/1.1 Cinzel,Georgia,serif;margin:0}
+.ch span{font-size:13px;opacity:.9}
+.d .ch{background:#1d6b55}.e .ch{background:#a4401b}.t .ch{background:#5a4aa8}
+.list{padding:4px 8px 8px}
+.rc{display:block;position:relative;text-decoration:none;padding:9px 8px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
+.rc:hover,.rc:focus-visible{background:light-dark(#fdebb8,#4a3514);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 14px light-dark(rgba(176,122,30,.45),rgba(224,178,90,.45));transform:translateX(3px);z-index:1}
+.rc:hover .rn>span:first-child,.rc:focus-visible .rn>span:first-child{color:var(--gold)}
+.rc:last-child{border-bottom:0}
+.rn{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:600;font-size:14px;line-height:1.3}
+.rn i{font-style:normal;font-size:12px;color:var(--gold);margin-left:4px}
+.b{font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:5px;flex:none;font-variant-numeric:tabular-nums}
+.b.g{background:var(--g-bg);color:var(--g-ink)}.b.y{background:var(--y-bg);color:var(--y-ink)}.b.o{background:var(--o-bg);color:var(--o-ink)}.b.x{background:var(--x-bg);color:var(--x-ink)}
+.rs{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.4}
+.ep{color:#a335ee;font-weight:600}
+.foot{padding:4px 14px 14px;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
+.foot b{color:var(--ink);font-weight:600}
+.empty{padding:16px 8px;color:var(--mut);font-size:14px}
+</style>
+<main class="wrap" id="wrap"></main>
+
+<style>
+.note{padding:6px max(4vw,16px) 28px;max-width:1400px;margin:0 auto;font-size:13px;color:var(--mut)}
+.note p{margin:4px 0}
+</style>
+<footer class="note">
+  <p>Badge = required Leatherworking skill. SP spell power · SD spell damage · Heal bonus healing · FR fire, NR nature, FrR frost, SR shadow, ArR arcane resistance. † = listed in only one or two guides, check in-game.</p>
+  <p>Stats from the WoW Forever 1.60.1 client data (metabot.gg), recipe lists from Warcraft Tavern and the Fextralife wiki, December 2026. Volcanic Shoulders shows frost resistance in that data, which may be an error.</p>
+</footer>
+
+<script>
+{
+const S=[
+{k:'d',name:'Dragonscale',sub:'Mail armor',trainer:'Peter Galen (Azshara, Alliance) · Thorkaf Dragoneye (Badlands, Horde)',sets:['Black set: 2pc +1% hit, 3pc +2% melee crit','Blue set: 2pc +4 all res, 3pc +28 SP','Green set: 2pc 3 mp5, 3pc 15% regen while casting'],
+r:[['Dragonscale Gauntlets',225,'171 arm · 6 Agi · 7 Sta · 14 Crit',1],
+['Green Dragonscale Breastplate',235,'311 arm · 10 Sta · 11 NR · 21 SD · 10 Heal · Green set',1],
+['Green Dragonscale Leggings',245,'282 arm · 10 Sta · 11 NR · 17 SD · 22 Heal · Green set',1],
+['Dragonscale Breastplate',250,'306 arm · 10 Sta · 13 all res · Use: absorb 600 magic damage',1],
+['Blue Dragonscale Breastplate',260,'338 arm · 28 Int · 8 ArR · 8 SP · Blue set',1],
+['Black Dragonscale Breastplate',265,'344 arm · 8 Sta · 12 FR · 50 AP · Black set',1],
+['Blue Dragonscale Shoulders',270,'262 arm · 21 Int · 6 ArR · 6 SP · Blue set',1],
+['Black Dragonscale Shoulders',270,'266 arm · 9 Sta · 6 FR · 40 AP · Black set',1],
+['Green Dragonscale Gauntlets',275,'Stats not found',1,1],
+['Black Dragonscale Leggings',290,'320 arm · 8 Sta · 13 FR · 54 AP · Black set',1],
+['Red Dragonscale Breastplate',290,'360 arm · 20 FR · 57 Heal · 19 SD',1],
+['Blue Dragonscale Leggings',300,'310 arm · 20 Int · 12 ArR · 19 SP · Blue set',1,1],
+['Black Dragonscale Boots',300,'Epic · 270 arm · 10 Sta · 24 FR · 28 AP',1,1],
+['Chromatic Cloak',0,'Epic · 48 arm · 10 Sta · 12 FR · 12 SR · 14 Crit',0,1],
+['Chromatic Gauntlets',0,'Epic · 279 arm · 5 FR/NR/FrR/SR · 44 AP · 14 Crit',1,1]]},
+{k:'e',name:'Elemental',sub:'Leather with resistances',trainer:'Sarah Tanner (Searing Gorge, Alliance) · Brumn Winterhoof (Arathi Highlands, Horde)',sets:['Storm set: 2pc 10% proc 15–25 Nature, 3pc 4% proc +30 energy, 4pc +14 AP','Volcanic set: 3pc 5% proc 30–50 Fire'],
+r:[['Gauntlets of the Sea',225,'85 arm · 7 Agi · 18 SD · 6 Heal · Use: heal 300–500'],
+['Helm of Fire',245,'118 arm · 17 Agi · 10 Sta · 5 FR · Use: fireball'],
+['Living Shoulders',245,'117 arm · 13 Spi · 8 Sta · 3 NR · 31 Heal · 10 SD'],
+['Volcanic Leggings',245,'124 arm · 10 Sta · 20 FR · Volcanic set'],
+['Stormshroud Pants',250,'138 arm · 28 Crit · 12 Dodge · Storm set'],
+['Living Leggings',260,'142 arm · 25 Spi · 8 Sta · 5 NR · 26 Heal · 9 SD'],
+['Volcanic Breastplate',260,'148 arm · 11 Sta · 20 FR · Volcanic set'],
+['Stormshroud Armor',260,'163 arm · 28 Crit · 12 Dodge · Storm set'],
+['Stormshroud Shoulders',270,'126 arm · 12 Sta · 14 Crit · 12 Dodge · Storm set'],
+['Volcanic Shoulders',280,'117 arm · 4 Sta · 13 FrR · Volcanic set'],
+['Living Breastplate',290,'169 arm · 25 Spi · 10 Sta · 5 NR · 26 Heal · 9 SD'],
+['Stormshroud Gloves',290,'109 arm · 14 Crit · 10 Hit · Storm set'],
+['Shifting Cloak',300,'Epic · 48 arm · 17 Agi · 8 Sta · 12 Dodge'],
+['Molten Helm',0,'Epic · 150 arm · 16 Sta · 29 FR · 12 Dodge',0,1],
+['Molten Belt',0,'Epic · 118 arm · 28 Agi · 16 Sta · 12 FR',0,1],
+['Storm Gauntlets',0,'218 arm · 7 Sta · 18 SP · 10 Hit · +3 Lightning damage on hit',1],
+['Invulnerable Mail',0,'Epic · 404 arm · 20 Sta · 5% proc: immune to melee for 3 sec',1]]},
+{k:'t',name:'Tribal',sub:'Leather for druids and rogues',trainer:'Caryssia Moonhunter (Feralas, Alliance) · Se\'Jib (Stranglethorn Vale, Horde)',sets:['Devilsaur set: 2pc +2% hit','Ironfeather set: 2pc +20 SP'],
+r:[['Wolfshead Helm',200,'109 arm · 10 Spi · Druid: +5 rage / +5 energy on shift'],
+['Feathered Breastplate',225,'146 arm · 24 Spi · 10 Int · 19 SP'],
+['Chimeric Gloves',240,'87 arm · 8 Sta · 12 ArR · 12 NR'],
+['Ironfeather Shoulders',245,'117 arm · 20 Int · 8 Spi · 15 SP · Ironfeather set'],
+['Chimeric Boots',250,'99 arm · 9 Sta · 12 ArR · 12 NR'],
+['Frostsaber Boots',250,'99 arm · 9 Sta · 12 FR · 12 SR'],
+['Warbear Harness',250,'158 arm · 27 Sta · 11 Str · 18 Agi'],
+['Chimeric Leggings',255,'127 arm · 11 Sta · 16 ArR · 16 NR'],
+['Frostsaber Leggings',260,'129 arm · 11 Sta · 17 FR · 17 SR'],
+['Warbear Woolies',260,'142 arm · 28 Str · 12 Sta · 18 Agi'],
+['Chimeric Vest',265,'150 arm · 11 Sta · 17 ArR · 17 NR'],
+['Ironfeather Breastplate',265,'165 arm · 28 Spi · 12 Int · 21 SP · Ironfeather set'],
+['Devilsaur Gauntlets',265,'103 arm · 9 Sta · 28 AP · 14 Crit · Devilsaur set'],
+['Frostsaber Gloves',270,'95 arm · 7 Sta · 13 FrR · 13 SR'],
+['Frostsaber Tunic',290,'158 arm · 12 Sta · 18 FrR · 18 SR'],
+['Helm of the Great Chief',290,'292 arm · 12 Spi · 30 Heal · 15 SD',1],
+['Devilsaur Leggings',290,'148 arm · 12 Sta · 46 AP · 14 Crit · Devilsaur set'],
+['Hide of the Wild',300,'Epic · 48 arm · 10 Int · 8 Sta · 42 Heal · 14 SD'],
+['Wildthorn Mail',0,'322 arm · 5 Sta · 11 SP · 10 Hit',1],
+['Corehound Boots',0,'Epic · 126 arm · 13 Agi · 10 Sta · 24 FR',0,1],
+['Corehound Belt',0,'Epic · 118 arm · 16 Int · 12 FR · 62 Heal · 21 SD',0,1]]}];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lvl=n=>!n?'x':n<=245?'g':n<=275?'y':'o';
+const url=n=>'https://www.wowhead.com/forever/search?q='+encodeURIComponent(n);
+const on={g:1,y:1,o:1,x:1};let mail=false;
+const wrap=document.getElementById('wrap'),q=document.getElementById('q'),cnt=document.getElementById('cnt');
+
+const card=([n,s,st,m,u])=>{const l=lvl(s);
+ const stats=esc(st).replace(/^Epic/,'<span class="ep">Epic</span>');
+ return `<a class="rc" href="${url(n)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(n)} on Wowhead">
+ <div class="rn"><span>${esc(n)}${m?'<i>mail</i>':''}${u?' †':''}</span><span class="b ${l}">${s||'–'}</span></div>
+ <div class="rs">${stats}</div></a>`};
+
+const draw=()=>{const t=q.value.trim().toLowerCase();let shown=0;
+ wrap.innerHTML=S.map(sp=>{const rows=sp.r.filter(r=>on[lvl(r[1])]&&(!mail||r[3])&&(!t||(r[0]+' '+r[2]).toLowerCase().includes(t)));shown+=rows.length;
+ return `<section class="col ${sp.k}"><div class="ch"><h2>${sp.name}</h2><span>${sp.sub}</span></div>
+ <div class="list">${rows.length?rows.map(card).join(''):'<div class="empty">No recipes match these filters.</div>'}</div>
+ <div class="foot">${sp.sets.map(x=>esc(x)).join('<br>')}<br><b>Trainer:</b> ${esc(sp.trainer)}</div></section>`}).join('');
+ cnt.textContent=shown+' of '+S.reduce((a,s)=>a+s.r.length,0)+' recipes'};
+
+document.getElementById('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ const k=b.dataset.l;on[k]=on[k]?0:1;b.setAttribute('aria-pressed',on[k]?'true':'false');draw()});
+document.getElementById('ar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ mail=b.dataset.a==='mail';for(const x of e.currentTarget.children)x.setAttribute('aria-pressed',x===b?'true':'false');draw()});
+q.addEventListener('input',draw);
+draw();
+}
+</script>
+</body>
+</html>

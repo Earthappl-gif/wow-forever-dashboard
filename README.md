@@ -45,6 +45,8 @@ To add or remove characters, edit `characters.txt` in that same folder (`%LOCALA
 | `Start dashboard.bat` | What you double-click. Runs the launcher. |
 | `start-dashboard.ps1` | Gets a Blizzard token, fetches your characters, writes `data.js`, opens the page. |
 | `wow-forever-dashboard.html` | The dashboard page. Also fetches Auction House prices from Umbral Market. |
+| `bis-tracker.html` | Your Enhancement Shaman BiS Tracker as a page of the dashboard. It ticks off the gear your Shaman is wearing. |
+| `lw-specializations.html` | Your Leatherworking specializations page. |
 | `characters.txt` | Your character names. |
 | `scripts/fetch.mjs` | The web version's fetcher, run by GitHub every 15 minutes. |
 

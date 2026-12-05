@@ -63,19 +63,7 @@ li span:last-child{color:var(--mute);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chips button{min-height:40px;padding:6px 12px}
 .chips button[aria-pressed=false]{background:transparent;color:var(--ink);border:1px solid var(--line)}
-nav.top{position:sticky;top:0;z-index:5;background:rgba(20,22,27,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-nav.top .in{max-width:1180px;margin:0 auto;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
-nav.top .brand{font:700 18px/1 Cinzel,serif;color:var(--gold);margin-right:auto;text-decoration:none}
-nav.top a.l{color:var(--ink);text-decoration:none;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
-nav.top a.l:hover{color:var(--gold)}
-nav.top a.ext{background:var(--gold);color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
 html{scroll-padding-top:72px}
-nav.top details{position:relative}
-nav.top summary{list-style:none;cursor:pointer;background:var(--gold);color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600;min-height:40px;display:inline-flex;align-items:center}
-nav.top summary::-webkit-details-marker{display:none}
-nav.top .dd{position:absolute;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;min-width:260px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-nav.top .dd a{display:block;padding:10px 12px;border-radius:6px;color:var(--ink);text-decoration:none}
-nav.top .dd a:hover{background:#262a34;color:var(--gold)}
 .copybis{margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
 .copybis:hover{border-color:var(--gold)}
 #ahRes li{cursor:pointer}#ahRes li:hover span:first-child{color:var(--gold)}
@@ -90,18 +78,27 @@ nav.top .dd a:hover{background:#262a34;color:var(--gold)}
 .bchip{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:rgba(232,105,90,.15);color:var(--bad)}
 .bchip.alt{background:rgba(240,180,41,.15);color:#f0b429}.bchip.bis{background:rgba(198,107,255,.18);color:#c66bff}
 .pbar{height:10px;background:#2c303a;border-radius:99px;overflow:hidden;display:flex;max-width:520px;margin-top:6px}.pbar i{display:block;height:100%}
+.pg-off{display:none!important}
 </style>
-</head>
+<style id="wfnav-css">
+.wfnav{position:sticky;top:0;z-index:50;background:rgba(20,22,27,.96);border-bottom:1px solid #2e323d;font:15px/1.4 "Source Sans 3",Inter,system-ui,sans-serif}
+.wfnav .wfin{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.wfnav a{color:#ece3cf;text-decoration:none}
+.wfnav .wfbrand{font:700 18px/1 Cinzel,serif;color:#e2b24a;margin-right:auto}
+.wfnav .wfl{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
+.wfnav .wfl:hover,.wfnav .wfl[aria-current=page]{color:#e2b24a}
+.wfnav details{position:relative}
+.wfnav summary{list-style:none;cursor:pointer;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center;color:#ece3cf}
+.wfnav summary::-webkit-details-marker{display:none}
+.wfnav .wfdd{position:absolute;right:0;top:calc(100% + 4px);background:#1d2028;border:1px solid #2e323d;border-radius:10px;padding:6px;min-width:270px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.wfnav .wfdd a{display:block;padding:10px 12px;border-radius:6px}
+.wfnav .wfdd a:hover,.wfnav .wfdd a[aria-current=page]{background:#262a34;color:#e2b24a}
+.wfnav .wfext{background:#e2b24a;color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600}
+.wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
+</style></head>
 <body>
-<nav class="top"><div class="in">
-  <a class="brand" href="#chars">WoW Forever</a>
-  <a class="l" href="#chars">Characters</a>
-  <a class="l" href="#mkt">Leatherworking market</a>
-  <a class="l" href="#ah">Auction House</a>
-  <a class="l" href="#bis">My BiS</a>
-  <span id="extLinks" style="display:contents"></span>
-</div></nav>
-<header>
+<nav class="wfnav"><div class="wfin"><a class="wfbrand" href="#home">WoW Forever</a><a class="wfl" data-pg="home" href="#home">Home</a><a class="wfl" data-pg="market" href="#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html">Leatherworking specialization</a><a class="wfl" data-pg="ah" href="#ah">Auction House</a><details><summary>Best in Slot &#9662;</summary><div class="wfdd"><a data-pg="bis" href="#bis">My BiS overview (automatic)</a><a href="bis-tracker.html">Enhancement Shaman BiS Tracker</a></div></details><span id="wfext"></span></div></nav>
+<header data-page="home">
   <h1>My WoW Forever characters</h1>
   <p class="sub" id="status">Fill in your developer client below, then press Refresh.</p>
   <div class="bar">
@@ -111,7 +108,7 @@ nav.top .dd a:hover{background:#262a34;color:var(--gold)}
   <div class="msg" id="err"></div>
 </header>
 
-<details class="setup" id="setup" style="padding:16px 20px">
+<details class="setup" id="setup" data-page="home" style="padding:16px 20px">
   <summary>Settings: characters and Blizzard client</summary>
   <div class="grid">
     <label>Characters (one full name per line, first name and surname)
@@ -131,8 +128,8 @@ Kwark Tas</textarea></label>
   <div class="bar"><button id="save" class="ghost">Save settings</button></div>
 </details>
 
-<main id="chars"><div id="out"></div></main>
-<section class="mkt" id="mkt" hidden>
+<main id="chars" data-page="home"><div id="out"></div></main>
+<section class="mkt" id="mkt" data-page="market" hidden>
   <h2>Best leatherworking craft right now</h2>
   <p class="sub" id="mktSub">Loading Auction House prices…</p>
   <div class="chips" id="mktFaction"></div>
@@ -141,14 +138,14 @@ Kwark Tas</textarea></label>
   <div class="scroll"><table><thead><tr><th>Craft</th><th>Profit each</th><th>Sells for</th><th>Materials</th><th>Sold per day</th><th>On AH now</th><th>Skill</th></tr></thead><tbody id="mktRows"></tbody></table></div>
   <p class="note" id="mktNote"></p>
 </section>
-<section class="mkt" id="bis" hidden>
+<section class="mkt" id="bis" data-page="bis" hidden>
   <h2>My Best in Slot progress</h2>
   <p class="sub" id="bisSub"></p>
   <div class="chips" id="bisChars"></div>
   <div id="bisBody"></div>
   <p class="note">Gear list from your <a id="bisLink" href="#">Enhancement Shaman BiS Tracker</a> (Wowhead's WoW Forever Phase 1 guide). Ticked automatically from the gear each character is wearing; bags and bank are not visible to Blizzard's API.</p>
 </section>
-<section class="mkt" id="ah" hidden>
+<section class="mkt" id="ah" data-page="ah" hidden>
   <h2>Auction House search</h2>
   <p class="sub">Look up any item and see its price on the PvP ruleset right now. Prices refresh about once an hour.</p>
   <div class="bar"><input id="ahQ" type="search" placeholder="Item name, for example Rugged Leather" autocomplete="off" style="flex:1;min-width:220px"></div>
@@ -160,31 +157,25 @@ Kwark Tas</textarea></label>
 <script src="data.js"></script>
 <script>
 {
-// Buttons in the menu bar that open your other pages. A button with an empty address is hidden.
-// A button with "items" becomes a dropdown menu.
-const BIS_TRACKER_URL = 'https://claude.ai/artifact/NCiUzEiuWbcDWRf7iLeFGK';
-const MENU_LINKS = [
-  { label: 'Leatherworking specialization', url: 'https://claude.ai/artifact/54QwMERm936SNS56Ktebqc' },
-  { label: 'Best in Slot', items: [
-    { label: 'My BiS progress (automatic)', url: '#bis', internal: true },
-    { label: 'Enhancement Shaman BiS Tracker', url: BIS_TRACKER_URL },
-  ] },
+const BIS_TRACKER_URL = 'bis-tracker.html';
+// Buttons in the menu bar that open other websites. A button with an empty address is hidden.
+const EXTERNAL_LINKS = [
   { label: 'Event Scheduler', url: '' },
 ];
-const $ = id => document.getElementById(id);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const okUrl = u => /^(https:\/\/|#[a-z]+$)/.test(u || '');
-const mkLink = (m, cls) => { const a = document.createElement('a'); if (cls) a.className = cls; a.href = m.url; if (!m.internal) { a.target = '_blank'; a.rel = 'noopener'; } a.textContent = m.label; return a; };
-for (const m of MENU_LINKS) {
-  if (m.items) {
-    const links = m.items.filter(i => okUrl(i.url)); if (!links.length) continue;
-    const d = document.createElement('details'), sm = document.createElement('summary'), box = document.createElement('div');
-    sm.textContent = m.label + ' \u25BE'; box.className = 'dd';
-    for (const i of links) box.append(mkLink(i));
-    d.append(sm, box); $('extLinks').append(d);
-  } else if (okUrl(m.url)) $('extLinks').append(mkLink(m, 'ext'));
+const okUrl = u => /^(https:\/\/|[a-z-]+\.html$)/.test(u || '');
+const mkLink = (m, cls) => { const a = document.createElement('a'); if (cls) a.className = cls; a.href = m.url; if (/^https:/.test(m.url)) { a.target = '_blank'; a.rel = 'noopener'; } a.textContent = m.label; return a; };
+for (const m of EXTERNAL_LINKS) if (/^https:\/\//.test(m.url)) $('wfext').append(mkLink(m, 'wfext'));
+document.addEventListener('click', e => { for (const d of document.querySelectorAll('.wfnav details[open]')) if (!d.contains(e.target)) d.open = false; });
+// Pages: #home, #market, #ah, #bis
+function showPage(){
+  let pg = location.hash.slice(1);
+  if (!['home','market','ah','bis'].includes(pg)) pg = 'home';
+  for (const el of document.querySelectorAll('[data-page]')) el.classList.toggle('pg-off', el.dataset.page !== pg);
+  for (const a of document.querySelectorAll('.wfnav [data-pg]')) { if (a.dataset.pg === pg) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  window.scrollTo(0, 0);
 }
-document.addEventListener('click', e => { for (const d of document.querySelectorAll('nav.top details[open]')) if (!d.contains(e.target)) d.open = false; });
+window.addEventListener('hashchange', showPage);
+showPage();
 const fields = ['names','region','cid','secret','token'];
 const store = { get(k){ try { return localStorage.getItem('wowf_'+k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('wowf_'+k,v); } catch(e){} } };
 for (const f of fields) { const v = store.get(f); if (v !== null) $(f).value = v; }
@@ -342,7 +333,8 @@ if (window.WOWF_DATA) {
     ? 'Characters updated at ' + when + '. They refresh about every 15 minutes, and this page reloads itself.'
     : 'Updated ' + when + ' by the Start dashboard window. Keep that window open (you can minimise it): it fetches new data every 10 minutes and this page reloads itself.';
   if (D.problem) $('err').textContent = D.problem;
-  setTimeout(() => location.reload(), 5*60*1000);
+  // Reload for fresh data every 5 minutes, but not while you're using the Auction House search.
+  setInterval(() => { if (location.hash !== '#ah') location.reload(); }, 5*60*1000);
 
   // ---------- Best in Slot (from the Enhancement Shaman BiS Tracker) ----------
   {
@@ -514,10 +506,13 @@ if (window.WOWF_DATA) {
         const rows = (r.prices || []).filter(p => (!set || p.set === set.set) && !p.bkey);
         const facName = f => f === 'neutral' ? 'Blackwater' : String(f)[0].toUpperCase() + String(f).slice(1);
         const mine = rows.find(p => p.faction === faction) || rows[0];
-        const table = rows.length ? `<div class="scroll"><table><thead><tr><th>Auction House</th><th>Lowest price</th><th>Market value</th><th>Listed</th><th>Auctions</th></tr></thead><tbody>${rows.map(p => `<tr><td>${esc(facName(p.faction))}</td><td>${esc(g(p.minp))}</td><td>${esc(g(p.mkt))}</td><td>${esc(p.qty)}</td><td>${esc(p.n)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Not listed on the PvP ruleset right now.</p>';
+        const when = t => { if (!t) return '–'; const d = new Date(t * 1000), m = Math.round((Date.now() - d) / 60000); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (m >= 0 && m < 1440 ? ' (' + (m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min') + ' ago)' : ''); };
+        const latest = mine ? `<p style="margin:10px 0 0;font-size:18px">Latest scan (${esc(facName(mine.faction))}): <b style="color:var(--gold)">${esc(g(mine.minp))}</b> <span class="note">scanned ${esc(when(mine.ts || mine.scanned))}</span></p>` : '';
+        const table = rows.length ? `<div class="scroll"><table><thead><tr><th>Auction House</th><th>Latest scanned price</th><th>Scanned at</th><th>Market value</th><th>Listed</th><th>Auctions</th></tr></thead><tbody>${rows.map(p => `<tr><td>${esc(facName(p.faction))}</td><td>${esc(g(p.minp))}</td><td>${esc(when(p.ts || p.scanned))}</td><td>${esc(g(p.mkt))}</td><td>${esc(p.qty)}</td><td>${esc(p.n)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Not listed on the PvP ruleset right now.</p>';
         const it = r.item || {};
         $('ahItem').innerHTML = `<div class="ahcard"><h2 style="font-size:22px;color:${qCol[it.q] || '#fff'}">${esc(it.name || 'Item ' + id)}</h2>
           <p class="note">${r.tsm && r.tsm.sold_per_day != null ? 'About ' + esc(Number(r.tsm.sold_per_day).toFixed(1)) + ' sold per day in the EU. ' : ''}<a href="${esc(r.url || ('https://umbralmarket.com/forever/item/' + id))}">Full price history</a></p>
+          ${latest}
           ${table}
           ${mine ? `<h3 style="margin-top:14px">Last 7 days, ${esc(facName(mine.faction))} market value</h3><div class="spark" id="ahSpark"></div>` : ''}</div>`;
         if (mine) {
