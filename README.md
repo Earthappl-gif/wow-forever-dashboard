@@ -9,7 +9,7 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 
 ## Web version
 
-The page is published at **https://earthappl-gif.github.io/wow-forever-dashboard/**. A GitHub job (`.github/workflows/pages.yml`) fetches the characters every 15 minutes and republishes it.
+**Paused for now** (the repository is private). When turned on, the page is published at https://earthappl-gif.github.io/wow-forever-dashboard/. A GitHub job (`.github/workflows/pages.yml`) fetches the characters every 15 minutes and republishes it.
 
 It needs two repository secrets, set once under **Settings > Secrets and variables > Actions**:
 

@@ -1,10 +1,11 @@
 name: Refresh dashboard
 
+# Paused while the repository is private. To turn the web version on:
+# make the repository public, set Pages to "GitHub Actions", add the two
+# secrets, and put the schedule back:
+#   schedule:
+#     - cron: '*/15 * * * *'
 on:
-  schedule:
-    - cron: '*/15 * * * *'
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
