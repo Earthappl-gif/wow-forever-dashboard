@@ -78,6 +78,9 @@ nav.top .dd a{display:block;padding:10px 12px;border-radius:6px;color:var(--ink)
 nav.top .dd a:hover{background:#262a34;color:var(--gold)}
 .copybis{margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
 .copybis:hover{border-color:var(--gold)}
+#ahRes li{cursor:pointer}#ahRes li:hover span:first-child{color:var(--gold)}
+.ahcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:12px}
+.spark{position:relative;height:120px;margin-top:10px}.spark svg{position:absolute;inset:0;width:100%;height:100%}
 </style>
 </head>
 <body>
@@ -85,6 +88,7 @@ nav.top .dd a:hover{background:#262a34;color:var(--gold)}
   <a class="brand" href="#chars">WoW Forever</a>
   <a class="l" href="#chars">Characters</a>
   <a class="l" href="#mkt">Leatherworking market</a>
+  <a class="l" href="#ah">Auction House</a>
   <span id="extLinks" style="display:contents"></span>
 </div></nav>
 <header>
@@ -126,6 +130,14 @@ Kwark Tas</textarea></label>
   <div id="mktBest"></div>
   <div class="scroll"><table><thead><tr><th>Craft</th><th>Profit each</th><th>Sells for</th><th>Materials</th><th>Sold per day</th><th>On AH now</th><th>Skill</th></tr></thead><tbody id="mktRows"></tbody></table></div>
   <p class="note" id="mktNote"></p>
+</section>
+<section class="mkt" id="ah" hidden>
+  <h2>Auction House search</h2>
+  <p class="sub">Look up any item and see its price on the PvP ruleset right now. Prices refresh about once an hour.</p>
+  <div class="bar"><input id="ahQ" type="search" placeholder="Item name, for example Rugged Leather" autocomplete="off" style="flex:1;min-width:220px"></div>
+  <ul id="ahRes" style="margin-top:8px"></ul>
+  <div id="ahItem"></div>
+  <p class="note"><a href="https://umbralmarket.com/forever">Data by Umbral Market</a></p>
 </section>
 
 <script src="data.js"></script>
@@ -390,6 +402,57 @@ if (window.WOWF_DATA) {
     $('mktFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; onlyMine = b.dataset.m === '1'; store.set('m_mine', onlyMine ? '1' : '0'); run(); });
     function run(){ load().catch(err => { $('mktSub').textContent = 'Could not load Auction House prices (' + err.message + '). They will try again at the next reload.'; }); }
     run();
+
+    // ---------- Auction House search ----------
+    $('ah').hidden = false;
+    let ahTimer = null, ahSel = null;
+    const pvpSet = async () => {
+      let houses = cache.get('houses', 864e5);
+      if (!houses) { houses = await getJ('/houses?region=eu'); cache.set('houses', houses); }
+      return (houses.sets || []).find(x => String(x.ruleset).toLowerCase() === 'pvp' || String(x.label).toLowerCase() === 'pvp');
+    };
+    const qCol = ['#9d9d9d','#ffffff','#1eff00','#4a9dff','#c66bff','#ff8000','#e6cc80','#00ccff'];
+    $('ahQ').addEventListener('input', () => {
+      clearTimeout(ahTimer);
+      const q = $('ahQ').value.trim();
+      if (q.length < 2) { $('ahRes').innerHTML = ''; return; }
+      ahTimer = setTimeout(async () => {
+        try {
+          const r = await getJ('/search?q=' + encodeURIComponent(q) + '&limit=10');
+          $('ahRes').innerHTML = (r.items || []).map(i => `<li data-id="${esc(i.id)}"><span style="color:${qCol[i.q] || '#fff'}">${esc(i.name)}</span><span></span></li>`).join('') || '<li><span class="note">Nothing listed with that name right now.</span><span></span></li>';
+        } catch (e) { $('ahRes').innerHTML = '<li><span class="note">Search failed (' + esc(e.message) + ').</span><span></span></li>'; }
+      }, 350);
+    });
+    $('ahRes').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li) showItem(li.dataset.id); });
+    async function showItem(id){
+      ahSel = id;
+      $('ahItem').innerHTML = '<p class="note">Loading…</p>';
+      try {
+        const [set, r] = await Promise.all([pvpSet(), getJ('/item/' + encodeURIComponent(id) + '?region=eu')]);
+        if (ahSel !== id) return;
+        const rows = (r.prices || []).filter(p => (!set || p.set === set.set) && !p.bkey);
+        const facName = f => f === 'neutral' ? 'Blackwater' : String(f)[0].toUpperCase() + String(f).slice(1);
+        const mine = rows.find(p => p.faction === faction) || rows[0];
+        const table = rows.length ? `<div class="scroll"><table><thead><tr><th>Auction House</th><th>Lowest price</th><th>Market value</th><th>Listed</th><th>Auctions</th></tr></thead><tbody>${rows.map(p => `<tr><td>${esc(facName(p.faction))}</td><td>${esc(g(p.minp))}</td><td>${esc(g(p.mkt))}</td><td>${esc(p.qty)}</td><td>${esc(p.n)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Not listed on the PvP ruleset right now.</p>';
+        const it = r.item || {};
+        $('ahItem').innerHTML = `<div class="ahcard"><h2 style="font-size:22px;color:${qCol[it.q] || '#fff'}">${esc(it.name || 'Item ' + id)}</h2>
+          <p class="note">${r.tsm && r.tsm.sold_per_day != null ? 'About ' + esc(Number(r.tsm.sold_per_day).toFixed(1)) + ' sold per day in the EU. ' : ''}<a href="${esc(r.url || ('https://umbralmarket.com/forever/item/' + id))}">Full price history</a></p>
+          ${table}
+          ${mine ? `<h3 style="margin-top:14px">Last 7 days, ${esc(facName(mine.faction))} market value</h3><div class="spark" id="ahSpark"></div>` : ''}</div>`;
+        if (mine) {
+          const h = await getJ(`/history/${encodeURIComponent(id)}?region=eu&house=${encodeURIComponent(mine.house)}&period=7d`);
+          if (ahSel !== id) return;
+          const col = Object.fromEntries((h.fields || []).map((n, i) => [n, i]));
+          const pts = (h.points || []).map(p => [p[col.ts], p[col.mkt] ?? p[col.minp]]).filter(p => p[1] != null);
+          const box = $('ahSpark'); if (!box || pts.length < 2) { if (box) box.innerHTML = '<p class="note">Not enough history yet.</p>'; return; }
+          const W = box.clientWidth, H = box.clientHeight, x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+          const ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), pad = 18;
+          const X = t => pad + (W - 2 * pad) * (t - x0) / ((x1 - x0) || 1), Y = v => H - pad - (H - 2 * pad) * (v - lo) / ((hi - lo) || 1);
+          const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+          box.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#e2b24a" stroke-width="2"/><text x="${pad}" y="12" fill="#a59d8c" font-size="12">high ${esc(g(hi))}</text><text x="${pad}" y="${H - 2}" fill="#a59d8c" font-size="12">low ${esc(g(lo))}</text><text x="${W - pad}" y="12" fill="#ece3cf" font-size="12" text-anchor="end">now ${esc(g(ys[ys.length - 1]))}</text></svg>`;
+        }
+      } catch (e) { if (ahSel === id) $('ahItem').innerHTML = '<p class="note">Could not load this item (' + esc(e.message) + ').</p>'; }
+    }
   }
 }
 else if (window.WOWF_TOKEN) { $('status').textContent = 'Signed in by the Start dashboard launcher.'; refresh(); }
