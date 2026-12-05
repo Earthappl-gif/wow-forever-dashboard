@@ -30,7 +30,13 @@ Your ID and secret are saved only on your PC (`%APPDATA%\wow-forever-dashboard.x
 
 Double-click **Start dashboard**. Keep the black window open (minimised): it fetches your characters every 10 minutes, and the page reloads itself.
 
-To add or remove characters, edit `characters.txt`: one full name (first name and surname) per line.
+The launcher copies the page to a fixed folder, so the address in your browser is always the same and you can bookmark it:
+
+`file:///C:/Users/<you>/AppData/Local/WoWForeverDashboard/index.html`
+
+The black window prints your exact address. It also puts a **WoW Forever dashboard** shortcut on your desktop.
+
+To add or remove characters, edit `characters.txt` in that same folder (`%LOCALAPPDATA%\WoWForeverDashboard`): one full name (first name and surname) per line.
 
 ## Files
 

@@ -12,10 +12,30 @@ trap {
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $cfg = Join-Path $env:APPDATA 'wow-forever-dashboard.xml'
-$namesFile = Join-Path $dir 'characters.txt'
 $region = 'eu'; $locale = 'en_GB'
 
-if (-not (Test-Path $namesFile)) { Set-Content -Path $namesFile -Value "Ter Apel`r`nKwark Tas" -Encoding UTF8 }
+# The dashboard always lives in the same folder, so its address never changes:
+#   file:///C:/Users/<you>/AppData/Local/WoWForeverDashboard/index.html
+$home2 = Join-Path $env:LOCALAPPDATA 'WoWForeverDashboard'
+New-Item -ItemType Directory -Force -Path $home2 | Out-Null
+Copy-Item -Force (Join-Path $dir 'wow-forever-dashboard.html') (Join-Path $home2 'index.html')
+$namesFile = Join-Path $home2 'characters.txt'
+if (-not (Test-Path $namesFile)) {
+  $src = Join-Path $dir 'characters.txt'
+  if (Test-Path $src) { Copy-Item $src $namesFile } else { Set-Content -Path $namesFile -Value "Ter Apel`r`nKwark Tas" -Encoding UTF8 }
+}
+$page = Join-Path $home2 'index.html'
+$url = ([Uri]$page).AbsoluteUri
+
+# A desktop shortcut that starts the dashboard.
+try {
+  $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) 'WoW Forever dashboard.lnk'
+  $ws = New-Object -ComObject WScript.Shell
+  $sc = $ws.CreateShortcut($lnk)
+  $sc.TargetPath = Join-Path $dir 'Start dashboard.bat'
+  $sc.WorkingDirectory = $dir
+  $sc.Save()
+} catch { }
 
 if (Test-Path $cfg) {
   $cred = Import-Clixml $cfg
@@ -90,8 +110,16 @@ while ($true) {
   }
   $obj = @{ updated = (Get-Date).ToString('HH:mm'); chars = $chars; problem = $problem }
   $json = $obj | ConvertTo-Json -Depth 30 -Compress
-  Set-Content -Path (Join-Path $dir 'data.js') -Value ("window.WOWF_DATA = " + $json + ";") -Encoding UTF8
+  Set-Content -Path (Join-Path $home2 'data.js') -Value ("window.WOWF_DATA = " + $json + ";") -Encoding UTF8
   Write-Host ("Updated at {0}. Next update in 10 minutes. Keep this window open (minimise it); close it to stop." -f (Get-Date).ToString('HH:mm'))
-  if (-not $opened) { Start-Process (Join-Path $dir 'wow-forever-dashboard.html'); $opened = $true }
+  if (-not $opened) {
+    Start-Process $page
+    Write-Host ''
+    Write-Host 'Your dashboard address (bookmark it, it never changes):' -ForegroundColor Cyan
+    Write-Host "  $url" -ForegroundColor Cyan
+    Write-Host "Characters list: $namesFile"
+    Write-Host ''
+    $opened = $true
+  }
   Start-Sleep -Seconds 600
 }
