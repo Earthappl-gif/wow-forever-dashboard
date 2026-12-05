@@ -256,7 +256,10 @@ if (window.WOWF_DATA) {
     if (c.status && c.status !== 200 && c.status !== 404) return `<section class="char"><div class="portrait"><span>No picture</span></div><div><h2>${esc(c.name)}</h2><p class="sub">Blizzard answered with error ${esc(c.status)} for this character.</p></div></section>`;
     return card(c.name, c);
   }).join('');
-  $('status').textContent = 'Updated ' + (D.updated || '') + ' by the Start dashboard window. Keep that window open (you can minimise it): it fetches new data every 10 minutes and this page reloads itself.';
+  const when = D.updatedIso ? new Date(D.updatedIso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : (D.updated || '');
+  $('status').textContent = D.source === 'web'
+    ? 'Characters updated at ' + when + '. They refresh about every 15 minutes, and this page reloads itself.'
+    : 'Updated ' + when + ' by the Start dashboard window. Keep that window open (you can minimise it): it fetches new data every 10 minutes and this page reloads itself.';
   if (D.problem) $('err').textContent = D.problem;
   setTimeout(() => location.reload(), 5*60*1000);
 
