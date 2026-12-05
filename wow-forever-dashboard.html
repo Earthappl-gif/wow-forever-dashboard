@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WoW Forever characters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet character sheet, the facts big and readable
+   IDEA: the in-game character pane laid on a dark stone table
+   PICTURE: each character's own render, beside level, item level and gear
+   COLOUR and TYPE: deep slate ground, parchment text, gold accent; item quality colours; Cinzel + Source Sans 3
+   LAYOUT: settings strip, then one card per character, stacking on phones */
+:root{--bg:#14161b;--card:#1d2028;--line:#2e323d;--ink:#ece3cf;--mute:#a59d8c;--gold:#e2b24a;--bad:#e8695a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif}
+header,main,.setup{max-width:1180px;margin:0 auto;padding:24px max(4vw,16px)}
+h1{font:700 clamp(28px,4vw,44px)/1.05 Cinzel,serif;margin:0 0 6px;color:var(--gold)}
+h2{font:700 26px/1.1 Cinzel,serif;margin:0}
+.sub{color:var(--mute);margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:#262a34;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px}
+button{cursor:pointer;background:var(--gold);color:#1a1408;border:0;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+details.setup{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 auto 8px;max-width:calc(1180px - 2*max(4vw,16px))}
+details.setup summary{cursor:pointer;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+label{display:block;font-size:14px;color:var(--mute)}
+label input,label textarea{width:100%;margin-top:4px}
+.note{font-size:14px;color:var(--mute)}
+code{background:#262a34;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:#0e1014;padding:12px;border-radius:8px;overflow-x:auto;font-size:13px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 14px;border-radius:8px;background:#2a1d1b;color:#f3c3bb;margin-top:12px}
+.msg:empty{display:none}
+.char{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px}
+.portrait{background:radial-gradient(circle at 50% 35%,#3a3426,#15171c 70%);border-radius:10px;min-height:300px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.portrait span{padding:20px;color:var(--mute);font-size:14px;text-align:center}
+.stats{display:flex;flex-wrap:wrap;gap:24px;margin:14px 0 18px}
+.stat b{display:block;font:700 34px/1 Cinzel,serif;color:var(--gold)}
+.stat small{color:var(--mute);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
+h3{font-size:15px;color:var(--mute);margin:0 0 6px;font-weight:600}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}
+li span:last-child{color:var(--mute);white-space:nowrap}
+.meter{height:6px;background:#2c303a;border-radius:3px;margin:2px 0 8px}.meter i{display:block;height:100%;background:var(--gold);border-radius:3px}
+.q-poor{color:#9d9d9d}.q-common{color:#fff}.q-uncommon{color:#1eff00}.q-rare{color:#4a9dff}.q-epic{color:#c66bff}.q-legendary{color:#ff8000}
+@media(max-width:700px){.char{grid-template-columns:1fr}.portrait{min-height:240px}}
+@media(prefers-reduced-motion:no-preference){.char{animation:in .4s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.mkt{max-width:1180px;margin:0 auto;padding:8px max(4vw,16px) 40px}
+.mkt .scroll{overflow-x:auto}
+.mkt table{width:100%;border-collapse:collapse;font-size:15px}
+.mkt th,.mkt td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.mkt th:first-child,.mkt td:first-child{text-align:left;white-space:normal}
+.mkt th{color:var(--mute);font-weight:600;font-size:14px}
+.mkt a{color:var(--ink)}
+.mkt .pos{color:#7fd67a}.mkt .neg{color:var(--bad)}
+.best{display:flex;flex-wrap:wrap;gap:24px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:12px 0 16px}
+.best b{font:700 clamp(24px,3vw,34px)/1.1 Cinzel,serif;color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{min-height:40px;padding:6px 12px}
+.chips button[aria-pressed=false]{background:transparent;color:var(--ink);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>My WoW Forever characters</h1>
+  <p class="sub" id="status">Fill in your developer client below, then press Refresh.</p>
+  <div class="bar">
+    <button id="refresh">Refresh now</button>
+    <label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="auto" style="min-height:0;width:20px;height:20px"> Refresh every 10 minutes</label>
+  </div>
+  <div class="msg" id="err"></div>
+</header>
+
+<details class="setup" id="setup" style="padding:16px 20px">
+  <summary>Settings: characters and Blizzard client</summary>
+  <div class="grid">
+    <label>Characters (one full name per line, first name and surname)
+      <textarea id="names" rows="4">Ter Apel
+Kwark Tas</textarea></label>
+    <label>Region<input id="region" value="eu"></label>
+    <label>Client ID<input id="cid" autocomplete="off"></label>
+    <label>Client secret<input id="secret" type="password" autocomplete="off"></label>
+  </div>
+  <p class="note">These are saved only in this browser on this computer. Nothing is sent anywhere except to Blizzard. Get them free at <a href="https://develop.battle.net/access/clients" style="color:var(--gold)">develop.battle.net</a>: log in, press "Create client", give it any name, leave the redirect URL empty, and tick "I do not have a service URL".</p>
+  <details style="margin-top:8px">
+    <summary class="note">If Refresh says the token was blocked</summary>
+    <p class="note">Some browsers block the token step from a local file. Then make a token yourself (it lasts 24 hours): open PowerShell on Windows, paste this with your own ID and secret, press Enter, and paste the long text it prints into the box below.</p>
+    <pre>$p = @{ Uri = "https://oauth.battle.net/token"; Method = "Post"; Body = @{ grant_type = "client_credentials" }; Headers = @{ Authorization = "Basic " + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("CLIENT_ID:CLIENT_SECRET")) } }; (Invoke-RestMethod @p).access_token</pre>
+    <label>Access token (optional)<input id="token" autocomplete="off"></label>
+  </details>
+  <div class="bar"><button id="save" class="ghost">Save settings</button></div>
+</details>
+
+<main id="out"></main>
+<section class="mkt" id="mkt" hidden>
+  <h2>Best leatherworking craft right now</h2>
+  <p class="sub" id="mktSub">Loading Auction House prices…</p>
+  <div class="chips" id="mktFaction"></div>
+  <div class="chips" id="mktFilter"></div>
+  <div id="mktBest"></div>
+  <div class="scroll"><table><thead><tr><th>Craft</th><th>Profit each</th><th>Sells for</th><th>Materials</th><th>Sold per day</th><th>On AH now</th><th>Skill</th></tr></thead><tbody id="mktRows"></tbody></table></div>
+  <p class="note" id="mktNote"></p>
+</section>
+
+<script src="data.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fields = ['names','region','cid','secret','token'];
+const store = { get(k){ try { return localStorage.getItem('wowf_'+k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('wowf_'+k,v); } catch(e){} } };
+for (const f of fields) { const v = store.get(f); if (v !== null) $(f).value = v; }
+$('auto').checked = store.get('auto') === '1';
+if (!window.WOWF_TOKEN && !$('cid').value && !$('token').value) $('setup').open = true;
+
+function save(){ for (const f of fields) store.set(f, $(f).value.trim()); store.set('auto', $('auto').checked ? '1' : '0'); }
+$('save').addEventListener('click', () => { save(); $('status').textContent = 'Settings saved.'; });
+
+let token = null, tokenUntil = 0;
+async function getToken(){
+  if (window.WOWF_TOKEN) return window.WOWF_TOKEN;
+  const manual = $('token').value.trim();
+  if (manual) return manual;
+  if (token && Date.now() < tokenUntil) return token;
+  const id = $('cid').value.trim(), secret = $('secret').value.trim();
+  if (!id || !secret) throw new Error('Add your Client ID and Client secret under Settings first.');
+  let r;
+  try {
+    r = await fetch('https://oauth.battle.net/token', { method:'POST', headers:{ 'Authorization':'Basic '+btoa(id+':'+secret), 'Content-Type':'application/x-www-form-urlencoded' }, body:'grant_type=client_credentials' });
+  } catch(e) { throw new Error('The sign-in step was blocked because this page was opened directly. Close it and double-click "Start dashboard" in the extracted folder instead. That signs you in and opens this page for you.'); }
+  if (!r.ok) throw new Error('Blizzard refused the Client ID or secret (error '+r.status+'). Check them under Settings.');
+  const j = await r.json();
+  token = j.access_token; tokenUntil = Date.now() + (j.expires_in - 300) * 1000;
+  return token;
+}
+
+const slugOf = n => n.trim().toLowerCase().replace(/\s+/g,'-');
+const regionOf = () => ($('region').value.trim() || 'eu').toLowerCase().replace(/[^a-z]/g,'') || 'eu';
+async function raw(path, ns, withLocale){
+  const region = regionOf();
+  const locale = region === 'eu' ? 'en_GB' : 'en_US';
+  const url = `https://${region}.api.blizzard.com${path}?namespace=${ns}-forever-${region}` + (withLocale ? `&locale=${locale}` : '');
+  const r = await fetch(url, { headers:{ Authorization:'Bearer '+await getToken() } });
+  return { r, url };
+}
+async function api(path){
+  let { r, url } = await raw('/profile/wow/character/'+path, 'profile', true);
+  if (r.status === 403) ({ r, url } = await raw('/profile/wow/character/'+path, 'profile', false));
+  if (r.status === 404) return null;
+  if (r.status === 401) { token = null; throw new Error(window.WOWF_TOKEN ? 'The token has expired. Close this page and double-click "Start dashboard" again.' : 'The token expired or is wrong. Press Refresh again, or paste a new token.'); }
+  if (!r.ok) {
+    let body = ''; try { body = (await r.text()).slice(0, 300); } catch(e) {}
+    const err = new Error('Blizzard answered with error '+r.status+'.');
+    err.detail = 'Request: ' + url + '\nAnswer: ' + (body || '(empty)');
+    err.status = r.status;
+    throw err;
+  }
+  return r.json();
+}
+async function diagnose(){
+  const lines = ['Region: ' + regionOf()];
+  for (const [label, path, ns] of [['Game data', '/data/wow/playable-race/index', 'static'], ['Rulesets', '/data/wow/ruleset/index', 'dynamic']]) {
+    try { const { r } = await raw(path, ns, true); lines.push(label + ': ' + r.status); } catch(e) { lines.push(label + ': failed (' + e.message + ')'); }
+  }
+  return lines.join('\n');
+}
+
+const nm = v => v && typeof v === 'object' ? (v.name ?? '') : (v ?? '');
+function profRows(p){
+  const out = [];
+  for (const group of [p?.primaries || [], p?.secondaries || []]) for (const x of group) {
+    const name = nm(x.profession);
+    const tiers = x.tiers && x.tiers.length ? x.tiers : [x];
+    for (const t of tiers) if (t.max_skill_points) out.push({ name: name + (x.tiers && x.tiers.length > 1 ? ' ('+nm(t.tier)+')' : ''), cur: t.skill_points, max: t.max_skill_points });
+  }
+  return out;
+}
+
+function card(n, d){
+  if (!d.prof) return `<section class="char"><div class="portrait"><span>No picture</span></div><div><h2>${esc(n)}</h2><p class="sub">Blizzard has no data for this name yet. A character shows up from level 10, after you log out once. Check the spelling: first name and surname.</p></div></section>`;
+  const p = d.prof;
+  const full = [p.name, p.surname].filter(Boolean).join(' ');
+  const img = (d.media?.assets || []).find(a => a.key === 'main-raw') || (d.media?.assets || []).find(a => a.key === 'avatar');
+  const ilvl = p.equipped_item_level ?? p.average_item_level;
+  const last = p.last_login_timestamp ? new Date(p.last_login_timestamp).toLocaleString() : 'unknown';
+  const gear = (d.equip?.equipped_items || []).map(i => `<li><span class="q-${esc(String(i.quality?.type||'').toLowerCase())}">${esc(i.name)}</span><span>${esc(nm(i.slot))}</span></li>`).join('');
+  const profs = profRows(d.profs).map(x => `<div style="display:flex;justify-content:space-between"><span>${esc(x.name)}</span><span class="note">${esc(x.cur)} / ${esc(x.max)}</span></div><div class="meter"><i style="width:${Math.min(100, 100*Number(x.cur)/Number(x.max)) || 0}%"></i></div>`).join('');
+  return `<section class="char">
+    <div class="portrait">${img ? `<img alt="${esc(full)}" src="${esc(img.value)}">` : '<span>Picture not ready yet. Blizzard renders it some hours after the character first appears.</span>'}</div>
+    <div>
+      <h2>${esc(full)}</h2>
+      <p class="sub">${esc(nm(p.race))} ${esc(nm(p.character_class))} · ${esc(nm(p.faction))}${p.guild ? ' · &lt;'+esc(nm(p.guild))+'&gt;' : ''}${p.ruleset ? ' · '+esc(nm(p.ruleset))+' ruleset' : ''}</p>
+      <div class="stats">
+        <div class="stat"><b>${esc(p.level)}</b><small>Level</small></div>
+        ${ilvl != null ? `<div class="stat"><b>${esc(ilvl)}</b><small>Item level</small></div>` : ''}
+        ${d.pvp ? `<div class="stat"><b>${esc(d.pvp.honorable_kills ?? 0)}</b><small>Honorable kills</small></div>` : ''}
+        ${d.pvp?.pvp_rank != null ? `<div class="stat"><b>${esc(d.pvp.pvp_rank)}</b><small>PvP rank</small></div>` : ''}
+      </div>
+      <div class="cols">
+        <div><h3>Professions</h3>${profs || '<p class="note">None learned yet.</p>'}</div>
+        <div><h3>Gear</h3><ul>${gear || '<li><span class="note">No gear data.</span><span></span></li>'}</ul></div>
+      </div>
+      <p class="note" style="margin-top:14px">Last logged out: ${esc(last)}</p>
+    </div>
+  </section>`;
+}
+
+async function refresh(){
+  save();
+  $('err').textContent = '';
+  const names = $('names').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (!names.length) { $('err').textContent = 'Add at least one character name under Settings.'; return; }
+  $('status').textContent = 'Loading from Blizzard…';
+  try {
+    const cards = [];
+    for (const n of names) {
+      const s = encodeURIComponent(slugOf(n));
+      const prof = await api(s);
+      const d = { prof };
+      if (prof) {
+        const [equip, profs, pvp, media] = await Promise.all(['equipment','professions','pvp-summary','character-media'].map(x => api(s+'/'+x).catch(() => null)));
+        Object.assign(d, { equip, profs, pvp, media });
+      }
+      cards.push(card(n, d));
+    }
+    $('out').innerHTML = cards.join('');
+    $('status').textContent = 'Updated ' + new Date().toLocaleTimeString() + '. Blizzard updates a character a few minutes after you log out.';
+    $('setup').open = false;
+  } catch(e) {
+    let text = e.message;
+    if (e.detail) text += '\n\nPlease copy everything in this box and send it to Claude:\n' + e.detail + '\n' + await diagnose().catch(() => '');
+    $('err').textContent = text;
+    $('status').textContent = 'Could not load.';
+    $('setup').open = true;
+  }
+}
+
+$('refresh').addEventListener('click', refresh);
+let timer = null;
+function setAuto(){ clearInterval(timer); if ($('auto').checked) timer = setInterval(refresh, 10*60*1000); store.set('auto', $('auto').checked ? '1' : '0'); }
+$('auto').addEventListener('change', setAuto);
+setAuto();
+if (window.WOWF_DATA) {
+  const D = window.WOWF_DATA;
+  $('setup').style.display = 'none';
+  $('refresh').textContent = 'Reload page';
+  $('refresh').replaceWith($('refresh').cloneNode(true));
+  $('refresh').addEventListener('click', () => location.reload());
+  $('auto').closest('label').style.display = 'none';
+  $('out').innerHTML = (D.chars || []).map(c => {
+    if (c.status && c.status !== 200 && c.status !== 404) return `<section class="char"><div class="portrait"><span>No picture</span></div><div><h2>${esc(c.name)}</h2><p class="sub">Blizzard answered with error ${esc(c.status)} for this character.</p></div></section>`;
+    return card(c.name, c);
+  }).join('');
+  $('status').textContent = 'Updated ' + (D.updated || '') + ' by the Start dashboard window. Keep that window open (you can minimise it): it fetches new data every 10 minutes and this page reloads itself.';
+  if (D.problem) $('err').textContent = D.problem;
+  setTimeout(() => location.reload(), 5*60*1000);
+
+  // ---------- Auction House: best leatherworking craft ----------
+  {
+    const U = 'https://umbralmarket.com/api/forever/v1';
+    // Reagents sold by trade-goods vendors (copper). Used when they are cheaper than the AH or not listed.
+    const VENDOR = { 2320:10, 2321:100, 4291:500, 8343:2000, 14341:5000, 4289:50 };
+    const cache = { get(k, maxAge){ try { const v = JSON.parse(localStorage.getItem('wowf_m_'+k)); return v && Date.now() - v.t < maxAge ? v.d : null; } catch(e){ return null; } },
+                    set(k, d){ try { localStorage.setItem('wowf_m_'+k, JSON.stringify({ t: Date.now(), d })); } catch(e){} } };
+    const getJ = async u => { const r = await fetch(U + u); if (!r.ok) throw new Error('error ' + r.status); return r.json(); };
+    const g = c => { if (c == null) return '–'; const neg = c < 0; c = Math.abs(Math.round(c)); const gold = Math.floor(c/10000), sil = Math.floor(c/100)%100, cop = c%100; return (neg?'-':'') + (gold ? gold+'g ' : '') + (gold||sil ? sil+'s' : cop+'c'); };
+    const chars = (window.WOWF_DATA.chars || []).filter(c => c.prof);
+    const facOf = c => String(c.prof?.faction?.type || '').toLowerCase();
+    let faction = store.get('m_faction') || facOf(chars[0] || {}) || 'horde';
+    let onlyMine = store.get('m_mine') !== '0';
+    let lwSkill = 0;
+    for (const c of chars) for (const x of profRows(c.profs)) if (/leatherworking/i.test(x.name)) lwSkill = Math.max(lwSkill, Number(x.cur) || 0);
+    $('mkt').hidden = false;
+
+    async function load(){
+      let houses = cache.get('houses', 864e5);
+      if (!houses) { houses = await getJ('/houses?region=eu'); cache.set('houses', houses); }
+      const set = (houses.sets || []).find(x => String(x.ruleset).toLowerCase() === 'pvp' || String(x.label).toLowerCase() === 'pvp');
+      if (!set) throw new Error('No PvP auction house found');
+      let rec = cache.get('recipes', 864e5);
+      if (!rec) {
+        const r = await getJ('/recipes?profession=leatherworking');
+        rec = { list: r.recipes.filter(x => x.product).map(x => ({ name: x.name, product: x.product, qty: x.qty || 1, reagents: x.reagents, skill: x.skill, yellow: x.yellow, taught: (x.taught_by || []).length > 0 })), item_url: r.item_url };
+        cache.set('recipes', rec);
+      }
+      const key = 'prices_' + set.set + '_' + faction;
+      let pr = cache.get(key, 36e5);
+      if (!pr) {
+        const h = await getJ(`/items?region=eu&set=${encodeURIComponent(set.set)}&faction=${encodeURIComponent(faction)}`);
+        const col = Object.fromEntries(h.fields.map((n, i) => [n, i]));
+        const need = new Set();
+        for (const r of rec.list) { need.add(r.product); for (const [id] of r.reagents) need.add(id); }
+        const items = {};
+        for (const row of h.rows) if (row[col.bkey] === '' && need.has(row[col.id])) items[row[col.id]] = { n: row[col.name], minp: row[col.minp], mkt: row[col.mkt], qty: row[col.qty], spd: row[col.sold_per_day] };
+        pr = { items, label: h.label || set.label, at: Date.now() };
+        cache.set(key, pr);
+      }
+      render(rec, pr);
+    }
+
+    function render(rec, pr){
+      const it = pr.items;
+      const unit = id => { const a = it[id]?.mkt ?? it[id]?.minp; const v = VENDOR[id]; if (v != null && (a == null || v < a)) return v; return a; };
+      const rows = [];
+      for (const r of rec.list) {
+        const sell = it[r.product]?.mkt ?? it[r.product]?.minp;
+        if (!sell) continue;
+        let cost = 0, ok = true;
+        for (const [id, n] of r.reagents) { const u = unit(id); if (u == null) { ok = false; break; } cost += u * n; }
+        if (!ok) continue;
+        const need = r.skill ?? r.yellow ?? null;
+        const can = lwSkill > 0 && (r.skill == null ? (r.yellow == null || lwSkill >= r.yellow - 25) : lwSkill >= r.skill);
+        rows.push({ ...r, sell: sell * r.qty, cost, profit: sell * r.qty * 0.95 - cost, spd: it[r.product]?.spd, listed: it[r.product]?.qty, name: it[r.product]?.n || r.name, need, can });
+      }
+      const shown = rows.filter(r => r.profit > 0 && (!onlyMine || r.can)).sort((a, b) => b.profit - a.profit).slice(0, 15);
+      const sold = rows.filter(r => r.profit > 0 && (!onlyMine || r.can) && (r.spd || 0) >= 1).sort((a, b) => b.profit - a.profit)[0];
+      const top = sold || shown[0];
+      const link = id => esc(String(rec.item_url || 'https://umbralmarket.com/forever/item/{id}').replace('{id}', id));
+      $('mktBest').innerHTML = top
+        ? `<div class="best"><div><small class="note">Best pick right now${sold ? ' (sells at least once a day)' : ''}</small><br><b>${esc(top.name)}</b></div><div><small class="note">Profit each</small><br><b>${esc(g(top.profit))}</b></div><div class="note">Sells for ${esc(g(top.sell))}, materials ${esc(g(top.cost))}${top.spd != null ? ', about ' + esc(Number(top.spd).toFixed(1)) + ' sold per day in the EU' : ''}.</div></div>`
+        : '<p class="note">No leatherworking craft makes a profit at your skill right now.</p>';
+      $('mktRows').innerHTML = shown.map(r => `<tr><td><a href="${link(r.product)}">${esc(r.name)}</a>${r.taught ? ' <span class="note">(pattern)</span>' : ''}</td><td class="${r.profit >= 0 ? 'pos' : 'neg'}">${esc(g(r.profit))}</td><td>${esc(g(r.sell))}</td><td>${esc(g(r.cost))}</td><td>${r.spd != null ? esc(Number(r.spd).toFixed(1)) : '–'}</td><td>${esc(r.listed ?? 0)}</td><td>${esc(r.need ?? '–')}</td></tr>`).join('')
+        || '<tr><td colspan="7" class="note">Nothing to show with this filter.</td></tr>';
+      $('mktSub').textContent = `${pr.label || 'PvP'} ruleset, ${faction === 'neutral' ? 'Blackwater (neutral)' : faction[0].toUpperCase() + faction.slice(1)} Auction House, prices from ${new Date(pr.at).toLocaleTimeString()}. Profit = sale price minus 5% AH cut minus materials bought on the AH.`;
+      $('mktNote').innerHTML = 'Your highest Leatherworking skill: ' + esc(lwSkill || 'unknown') + '. "(pattern)" means you need to buy or find the recipe first. Thread and salt use vendor prices. "Sold per day" is a region-wide estimate. Prices refresh once an hour. <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>';
+      $('mktFaction').innerHTML = ['horde','alliance','neutral'].map(f => `<button data-f="${f}" aria-pressed="${f === faction}">${f === 'neutral' ? 'Blackwater' : f[0].toUpperCase() + f.slice(1)}</button>`).join('');
+      $('mktFilter').innerHTML = `<button data-m="1" aria-pressed="${onlyMine}">Only what I can make</button><button data-m="0" aria-pressed="${!onlyMine}">All recipes</button>`;
+    }
+
+    $('mktFaction').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; faction = b.dataset.f; store.set('m_faction', faction); run(); });
+    $('mktFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; onlyMine = b.dataset.m === '1'; store.set('m_mine', onlyMine ? '1' : '0'); run(); });
+    function run(){ load().catch(err => { $('mktSub').textContent = 'Could not load Auction House prices (' + err.message + '). They will try again at the next reload.'; }); }
+    run();
+  }
+}
+else if (window.WOWF_TOKEN) { $('status').textContent = 'Signed in by the Start dashboard launcher.'; refresh(); }
+else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
+}
+</script>
+</body>
+</html>
