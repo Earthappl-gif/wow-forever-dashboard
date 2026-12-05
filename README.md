@@ -7,7 +7,18 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 - Each character: picture, level, race and class, guild, professions with skill, gear in quality colours, honorable kills and PvP rank.
 - "Best leatherworking craft right now": every leatherworking recipe ranked by profit (sale price minus the 5% AH cut minus materials), for the Horde, Alliance or Blackwater Auction House on the PvP ruleset. Prices: [Data by Umbral Market](https://umbralmarket.com/forever), refreshed hourly from Blizzard.
 
-## Setup (Windows, once)
+## Web version
+
+The page is published at **https://earthappl-gif.github.io/wow-forever-dashboard/**. A GitHub job (`.github/workflows/pages.yml`) fetches the characters every 15 minutes and republishes it.
+
+It needs two repository secrets, set once under **Settings > Secrets and variables > Actions**:
+
+- `BLIZZARD_CLIENT_ID`
+- `BLIZZARD_CLIENT_SECRET`
+
+GitHub keeps them encrypted and hides them from logs; they are never written into the page.
+
+## Setup on your PC (Windows, optional)
 
 1. Create a free client at [develop.battle.net](https://develop.battle.net/access/clients). Any name works; leave the redirect URL empty.
 2. Download this repository (green **Code** button, **Download ZIP**), then right-click the zip and choose **Extract All**.
@@ -29,5 +40,6 @@ To add or remove characters, edit `characters.txt`: one full name (first name an
 | `start-dashboard.ps1` | Gets a Blizzard token, fetches your characters, writes `data.js`, opens the page. |
 | `wow-forever-dashboard.html` | The dashboard page. Also fetches Auction House prices from Umbral Market. |
 | `characters.txt` | Your character names. |
+| `scripts/fetch.mjs` | The web version's fetcher, run by GitHub every 15 minutes. |
 
 `data.js` is generated on your PC and is not stored in this repository.
