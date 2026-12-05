@@ -81,6 +81,15 @@ nav.top .dd a:hover{background:#262a34;color:var(--gold)}
 #ahRes li{cursor:pointer}#ahRes li:hover span:first-child{color:var(--gold)}
 .ahcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:12px}
 .spark{position:relative;height:120px;margin-top:10px}.spark svg{position:absolute;inset:0;width:100%;height:100%}
+.bisgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
+.bcard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:10px 14px}
+.bcard.alt{border-left-color:#f0b429}.bcard.bis{border-left-color:#c66bff}
+.bcard .t{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.bcard .n{font-weight:600;color:#c66bff;margin:4px 0 2px}
+.bcard .w{font-size:14px}
+.bchip{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:rgba(232,105,90,.15);color:var(--bad)}
+.bchip.alt{background:rgba(240,180,41,.15);color:#f0b429}.bchip.bis{background:rgba(198,107,255,.18);color:#c66bff}
+.pbar{height:10px;background:#2c303a;border-radius:99px;overflow:hidden;display:flex;max-width:520px;margin-top:6px}.pbar i{display:block;height:100%}
 </style>
 </head>
 <body>
@@ -89,6 +98,7 @@ nav.top .dd a:hover{background:#262a34;color:var(--gold)}
   <a class="l" href="#chars">Characters</a>
   <a class="l" href="#mkt">Leatherworking market</a>
   <a class="l" href="#ah">Auction House</a>
+  <a class="l" href="#bis">My BiS</a>
   <span id="extLinks" style="display:contents"></span>
 </div></nav>
 <header>
@@ -131,6 +141,13 @@ Kwark Tas</textarea></label>
   <div class="scroll"><table><thead><tr><th>Craft</th><th>Profit each</th><th>Sells for</th><th>Materials</th><th>Sold per day</th><th>On AH now</th><th>Skill</th></tr></thead><tbody id="mktRows"></tbody></table></div>
   <p class="note" id="mktNote"></p>
 </section>
+<section class="mkt" id="bis" hidden>
+  <h2>My Best in Slot progress</h2>
+  <p class="sub" id="bisSub"></p>
+  <div class="chips" id="bisChars"></div>
+  <div id="bisBody"></div>
+  <p class="note">Gear list from your <a id="bisLink" href="#">Enhancement Shaman BiS Tracker</a> (Wowhead's WoW Forever Phase 1 guide). Ticked automatically from the gear each character is wearing; bags and bank are not visible to Blizzard's API.</p>
+</section>
 <section class="mkt" id="ah" hidden>
   <h2>Auction House search</h2>
   <p class="sub">Look up any item and see its price on the PvP ruleset right now. Prices refresh about once an hour.</p>
@@ -149,14 +166,15 @@ const BIS_TRACKER_URL = 'https://claude.ai/artifact/NCiUzEiuWbcDWRf7iLeFGK';
 const MENU_LINKS = [
   { label: 'Leatherworking specialization', url: 'https://claude.ai/artifact/54QwMERm936SNS56Ktebqc' },
   { label: 'Best in Slot', items: [
+    { label: 'My BiS progress (automatic)', url: '#bis', internal: true },
     { label: 'Enhancement Shaman BiS Tracker', url: BIS_TRACKER_URL },
   ] },
   { label: 'Event Scheduler', url: '' },
 ];
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const okUrl = u => /^https:\/\//.test(u || '');
-const mkLink = (m, cls) => { const a = document.createElement('a'); if (cls) a.className = cls; a.href = m.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = m.label; return a; };
+const okUrl = u => /^(https:\/\/|#[a-z]+$)/.test(u || '');
+const mkLink = (m, cls) => { const a = document.createElement('a'); if (cls) a.className = cls; a.href = m.url; if (!m.internal) { a.target = '_blank'; a.rel = 'noopener'; } a.textContent = m.label; return a; };
 for (const m of MENU_LINKS) {
   if (m.items) {
     const links = m.items.filter(i => okUrl(i.url)); if (!links.length) continue;
@@ -325,6 +343,69 @@ if (window.WOWF_DATA) {
     : 'Updated ' + when + ' by the Start dashboard window. Keep that window open (you can minimise it): it fetches new data every 10 minutes and this page reloads itself.';
   if (D.problem) $('err').textContent = D.problem;
   setTimeout(() => location.reload(), 5*60*1000);
+
+  // ---------- Best in Slot (from the Enhancement Shaman BiS Tracker) ----------
+  {
+    const T5 = 'Tier 0.5 questline', LW = 'Leatherworking (craft)', PIX = 'Sold by Pix Xizzix', AV = 'Alterac Valley rep vendor';
+    const L = (...a) => a.map(x => typeof x === 'string' ? { n: x } : x);
+    const RINGS = [['Don Julio\'s Band', AV], ['Channeler\'s Ring', PIX], ['Blackstone Ring', 'Maraudon'], ['Ring of Demonic Guile', 'Dire Maul']];
+    const TRINK = [['Blackhand\'s Breadth', 'Upper Blackrock Spire'], ['Adaptive Combat Assistant', PIX], ['Hand of Justice', 'Blackrock Depths'], ['Heart of Wyrmthalak', 'Lower Blackrock Spire']];
+    const S = [
+      ['head','Head',['HEAD'],[['Coif of The Five Thunders',T5],['Black Dragonscale Helm',LW],['Skyfury Helm','Scholomance quest'],['Eye of Rend','Upper Blackrock Spire']]],
+      ['neck','Neck',['NECK'],[['Mark of Fordring','Quest: In Dreams'],['Beads of Ogre Might','Dire Maul quest'],['Nacreous Shell Necklace','Stratholme']]],
+      ['shoulders','Shoulders',['SHOULDER'],[['Pauldrons of The Five Thunders',T5],['Savage Gladiator Shoulders','Blackrock Depths'],['Death\'s Clutch','Scholomance'],['Mantle of the Timbermaw','Tailoring']]],
+      ['back','Back',['BACK'],[['Arcanoweave Cloak',PIX],['Howler\'s Furs',PIX],['Cape of the Black Baron','Stratholme'],['Heliotrope Cloak','Dire Maul']]],
+      ['chest','Chest',['CHEST'],[['Chain of The Five Thunders',T5],['Timbermaw Tunic',LW],['Savage Gladiator Chain','Blackrock Depths'],['Tombstone Breastplate','Scholomance']]],
+      ['wrists','Wrists',['WRIST'],[['Bands of The Five Thunders',T5],['Blackmist Armguards','Upper Blackrock Spire'],['Wildheart Bracers','Stratholme / Scholomance']]],
+      ['hands','Hands',['HANDS'],[['Fists of The Five Thunders',T5],['Bloodmail Gauntlets','Scholomance'],['Skyfury Gauntlets','Scholomance quest'],['Devilsaur Gauntlets',LW]]],
+      ['waist','Waist',['WAIST'],[['Girdle of The Five Thunders',T5],['Belt of the Archmage','Tailoring'],['Windseeker\'s Belt',PIX],['Clutch of Andros','Scholomance']]],
+      ['legs','Legs',['LEGS'],[['Pristine Scorpid Leggings',LW],['Ironfeather Leggings',LW],['Bloodmail Legguards','Scholomance'],['Devilsaur Leggings',LW]]],
+      ['feet','Feet',['FEET'],[['Bloodmail Boots','Scholomance'],['Treads of The Five Thunders',T5],['Greaves of Withering Despair','Blackrock Depths'],['Kayser\'s Boots of Precision','Lower Blackrock Spire']]],
+      ['ring1','Ring 1',['FINGER_1','FINGER_2'],RINGS,'Don Julio\'s Band'],
+      ['ring2','Ring 2',['FINGER_1','FINGER_2'],RINGS,'Channeler\'s Ring'],
+      ['trinket1','Trinket 1',['TRINKET_1','TRINKET_2'],TRINK,'Blackhand\'s Breadth'],
+      ['trinket2','Trinket 2',['TRINKET_1','TRINKET_2'],TRINK,'Adaptive Combat Assistant'],
+      ['weapon','Two-Hand',['MAIN_HAND'],[['The Unstoppable Force',AV],['Flameslash Crescent','Blackmaw Hold'],['Hammer of Thundering Hooves','The Shaper\'s Terrace'],['Stormcarver','Blacksmithing']]],
+      ['relic','Totem',['RANGED','RELIC'],[['Totem of the Storm','World drop or Pix Xizzix'],['Totem of Rage','Blackrock Depths'],['Polished Driftwood Icon','Enchanting']]],
+    ].map(([id, name, api, items, bis]) => ({ id, name, api, items: items.map(([n, src]) => ({ n, src })), bis: bis || items[0][0] }));
+    const norm = x => String(x || '').toLowerCase().replace(/[‘’`]/g, "'").replace(/\s+/g, ' ').trim();
+    const chars = (window.WOWF_DATA.chars || []).filter(c => c.prof && c.equip);
+    if (chars.length) {
+      $('bis').hidden = false;
+      $('bisLink').href = BIS_TRACKER_URL;
+      const isSham = c => /shaman/i.test(nm(c.prof.character_class));
+      let pick = store.get('bis_char');
+      if (!chars.some(c => c.name === pick)) pick = (chars.find(isSham) || chars[0]).name;
+      const draw = () => {
+        const c = chars.find(x => x.name === pick);
+        const eq = c.equip.equipped_items || [];
+        const worn = new Set(eq.map(i => norm(i.name)));
+        const bySlot = t => eq.filter(i => t.includes(i.slot?.type)).map(i => i.name);
+        // Rings and trinkets: an item already counted for slot 1 can't also count for slot 2.
+        const used = new Set();
+        let nb = 0, na = 0;
+        const cards = S.map(s => {
+          const listed = s.items.filter(i => worn.has(norm(i.n)) && !used.has(norm(i.n)));
+          const hasBis = listed.some(i => i.n === s.bis);
+          const got = hasBis ? s.bis : listed[0]?.n;
+          if (got) used.add(norm(got));
+          const st = hasBis ? 'bis' : got ? 'alt' : 'none';
+          if (st === 'bis') nb++; else if (st === 'alt') na++;
+          const wearing = bySlot(s.api);
+          const src = s.items.find(i => i.n === s.bis)?.src || '';
+          return `<div class="bcard ${st}"><div class="t"><span>${esc(s.name)}</span><span class="bchip ${st}">${st === 'bis' ? 'BiS ✓' : st === 'alt' ? 'On the list, not BiS' : 'Missing'}</span></div>
+            <div class="n">${esc(s.bis)}</div><div class="note">${esc(src)}</div>
+            <div class="w"><span class="note">Wearing:</span> ${esc(wearing.join(', ') || 'nothing')}</div></div>`;
+        }).join('');
+        const n = S.length;
+        $('bisSub').textContent = `${c.name}: ${nb} of ${n} slots BiS, ${na} more on an item from the list.` + (isSham(c) ? '' : ' (This list is for Enhancement Shaman.)');
+        $('bisBody').innerHTML = `<div class="pbar"><i style="width:${100 * nb / n}%;background:#c66bff"></i><i style="width:${100 * na / n}%;background:#f0b429"></i></div><div class="bisgrid">${cards}</div>`;
+        $('bisChars').innerHTML = chars.map(x => `<button data-c="${esc(x.name)}" aria-pressed="${x.name === pick}">${esc(x.name)}</button>`).join('');
+      };
+      $('bisChars').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pick = b.dataset.c; store.set('bis_char', pick); draw(); });
+      draw();
+    }
+  }
 
   // ---------- Auction House: best leatherworking craft ----------
   {
