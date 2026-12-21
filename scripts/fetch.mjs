@@ -5,7 +5,8 @@
 // HISTORY_FILE (default history/guild-history.json) is the guild history kept between runs;
 // the workflow loads it from, and saves it to, the "data" branch. Next to it are
 // progress-history.json (finished quests, boss kills and levels, with dates) and
-// guild-logins.json (last login per guild member).
+// guild-logins.json (last login per guild member), and guild-details.json (professions, gear,
+// Tier 0.5 and Onyxia progress per guild member).
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -14,6 +15,7 @@ const id = process.env.BLIZZARD_CLIENT_ID, secret = process.env.BLIZZARD_CLIENT_
 const histFile = process.env.HISTORY_FILE || 'history/guild-history.json';
 const progressFile = join(dirname(histFile), 'progress-history.json');
 const loginsFile = join(dirname(histFile), 'guild-logins.json');
+const detailsFile = join(dirname(histFile), 'guild-details.json');
 if (!id || !secret) { console.error('Missing BLIZZARD_CLIENT_ID or BLIZZARD_CLIENT_SECRET repository secret.'); process.exit(1); }
 
 const tr = await fetch('https://oauth.battle.net/token', {
@@ -102,6 +104,75 @@ async function updateLogins(list) {
 }
 const LOGIN_EVERY = 6 * 3600e3;
 
+// Professions for everyone, and gear, quests and dungeon kills from level 58. Blizzard only changes these
+// when someone logs out, so a member is read again only after a new login, at most MAX_DETAILS per run.
+const MAX_DETAILS = 150;
+const DETAILS_VERSION = 1;   // raise this to read everyone again after changing what is stored
+const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
+const GEAR_SLOTS = 17;       // head to ranged, without shirt and tabard
+function chainState(questNames, activeNames) {
+  return T05.steps.map(s => {
+    const is = set => set.has(s.q) || (s.alt && set.has(s.alt));
+    return is(activeNames) ? 'now' : is(questNames) ? 'done' : 'todo';
+  });
+}
+const BOSS_KILLS = 14821;
+const statsOf = st => (st?.categories || []).flatMap(c => [c, ...(c.sub_categories || [])]).flatMap(c => (c.statistics || []).map(x => ({ ...x, group: c.id })));
+async function itemLevel(id) {
+  if (details.items[id] === undefined) {
+    const r = await call(`/data/wow/item/${id}`, 'static');
+    if (r.status !== 200 && r.status !== 404) return null;
+    details.items[id] = r.data?.level ?? null;
+  }
+  return details.items[id];
+}
+async function updateDetails(list) {
+  const present = new Set(list.map(x => String(x.character?.id)));
+  for (const id of Object.keys(details.members)) if (!present.has(id)) delete details.members[id];
+  const todo = list.map(x => x.character).filter(ch => ch?.slug && logins.members[ch.id]?.login
+    && (details.members[ch.id]?.login !== logins.members[ch.id].login || details.members[ch.id]?.v !== DETAILS_VERSION));
+  todo.sort((a, b) => b.level - a.level);
+  const later = todo.splice(MAX_DETAILS).length;
+  let ok = 0, stop = false;
+  const read = async ch => {
+    const base = `/profile/wow/character/${encodeURIComponent(ch.slug)}`;
+    const get = async x => { const r = await call(`${base}/${x}`, 'profile'); if (r.status === 429) stop = true; return r.data; };
+    const profs = await get('professions');
+    if (!profs) return;   // keep what we had and try again next run
+    const d = { v: DETAILS_VERSION, login: logins.members[ch.id].login, profs: [] };
+    for (const [kind, group] of [[1, profs.primaries], [2, profs.secondaries]]) for (const x of group || []) {
+      const t = (x.tiers || []).at(-1) || x;
+      if (x.profession?.name && t.max_skill_points) d.profs.push([x.profession.name, t.skill_points, kind]);
+    }
+    if (ch.level >= 58) {
+      const [equip, quests, completed, stats] = await Promise.all(['equipment', 'quests', 'quests/completed', 'achievements/statistics'].map(get));
+      if (!equip || !quests || !completed || !stats) return;
+      const done = new Set((completed.quests || []).map(q => q?.name)), active = new Set((quests.in_progress || []).map(q => q?.name));
+      const chain = chainState(done, active);
+      d.t05 = chain.filter(x => x === 'done').length;
+      d.t05now = chain.includes('now') ? chain.indexOf('now') : -1;
+      d.ony = T05.onyxia.last.some(q => done.has(q)) ? 'done' : T05.onyxia.steps.some(q => done.has(q) || active.has(q)) ? 'now' : 'todo';
+      const items = (equip.equipped_items || []).filter(i => i?.item?.id && !['SHIRT', 'TABARD'].includes(i.slot?.type));
+      let sum = 0, known = true;
+      for (const i of items) {
+        const lvl = await itemLevel(i.item.id);
+        if (lvl == null) { known = false; continue; }
+        const twoHands = i.inventory_type?.type === 'TWOHWEAPON' && !items.some(o => o.slot?.type === 'OFF_HAND');
+        sum += lvl * (twoHands ? 2 : 1);
+      }
+      d.ilvl = known && items.length ? Math.round(sum / GEAR_SLOTS) : null;
+      d.epics = items.filter(i => ['EPIC', 'LEGENDARY'].includes(i.quality?.type)).length;
+      const bosses = statsOf(stats).filter(x => x.group === BOSS_KILLS);
+      d.raids = Object.fromEntries(T05.raids.map(r => [r, bosses.filter(b => b.name.includes(`(${r})`)).reduce((n, b) => n + b.quantity, 0)]));
+    }
+    if (stop) return;
+    details.members[ch.id] = d; ok++;
+  };
+  const worker = async () => { for (let ch; !stop && (ch = todo.shift());) await read(ch); };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  console.log(`Member details: ${ok} read, ${todo.length + later} left for the next run`);
+}
+
 const guildPaths = new Map();
 for (const c of chars) {
   const g = c.status === 200 && c.prof && c.prof.guild;
@@ -114,6 +185,7 @@ for (const c of chars) {
 
 const hist = readSaved(histFile, h => Array.isArray(h.guilds), { version: 1, guilds: [] });
 const logins = readSaved(loginsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
+const details = readSaved(detailsFile, h => h.members && h.items, { version: 1, members: {}, items: {} });
 const now = new Date().toISOString();
 const errors = [];
 for (const [path, gname] of guildPaths) {
@@ -125,6 +197,7 @@ for (const [path, gname] of guildPaths) {
     continue;
   }
   await updateLogins(list);
+  await updateDetails(list);
   let gh = hist.guilds.find(x => x.key === path);
   const first = !gh;
   if (first) {
@@ -182,21 +255,19 @@ function writeSafely(path, text) {
 if (guildPaths.size > 0 && errors.length < guildPaths.size) writeSafely(histFile, JSON.stringify(hist, null, 1) + '\n');
 
 if (Object.keys(logins.members).length) writeSafely(loginsFile, JSON.stringify(logins) + '\n');
+if (Object.keys(details.members).length) writeSafely(detailsFile, JSON.stringify(details) + '\n');
 
 // ---------- Progress history: finished quests, boss kills and levels ----------
 // Blizzard gives no completion dates for quests, so every run compares with the last one. A quest is
 // dated to the check that first saw it. A boss kill has its own date from Blizzard.
-const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
 const progress = readSaved(progressFile, h => h.chars && typeof h.chars === 'object', { version: 1, chars: {} });
-const allStats = st => (st?.categories || []).flatMap(c => [c, ...(c.sub_categories || [])]).flatMap(c => (c.statistics || []).map(x => ({ ...x, group: c.id })));
-const BOSS_KILLS = 14821;
 const progressView = [];
 for (const c of chars) {
   const r = raw.get(c.name);
   // A failed answer never counts as progress or as lost progress: keep the old state and try again next run.
   if (r && Array.isArray(r.completed?.quests) && Array.isArray(r.stats?.categories)) {
     const quests = r.completed.quests.filter(q => q && q.id != null);
-    const stats = allStats(r.stats);
+    const stats = statsOf(r.stats);
     const bosses = stats.filter(x => x.group === BOSS_KILLS);
     let p = progress.chars[c.name];
     const first = !p;
@@ -222,10 +293,7 @@ for (const c of chars) {
     if (p.days.at(-1)?.d === day.d) p.days[p.days.length - 1] = day; else p.days.push(day);
     p.lastCheck = now;
     const done = new Set(quests.map(q => q.name)), active = new Set((r.quests?.in_progress || []).map(q => q?.name));
-    p.t05 = T05.steps.map(s => {
-      const is = set => set.has(s.q) || (s.alt && set.has(s.alt));
-      return is(active) ? 'now' : is(done) ? 'done' : 'todo';
-    });
+    p.t05 = chainState(done, active);
     console.log(`${c.name}: ${day.quests} quests, ${day.kills} boss kills, T0.5 step ${p.t05.filter(x => x === 'done').length} of ${p.t05.length}`);
   } else if (c.status === 200) console.log(`${c.name}: quests or statistics not readable this time`);
   const p = progress.chars[c.name];
@@ -233,11 +301,15 @@ for (const c of chars) {
 }
 if (progressView.length) writeSafely(progressFile, JSON.stringify(progress) + '\n');
 
+// PROBE
+{ const m = Object.values(details.members), sixty = m.filter(d => d.ony); console.log('PROBE', m.length, sixty.length, JSON.stringify(sixty.map(d => [d.t05, d.ony, d.ilvl, d.epics, Object.values(d.raids).join('/')]))); const r = raw.get('Ter Apel'); console.log('PROBEQ', JSON.stringify(r.completed.quests.filter(q => /Drakefire|Dragonkin Menace|True Masters|Windsor|Masquerade|Dragon's Eye|Seal of Asc|Black Dragon/i.test(q.name)).map(q => [q.id, q.name]))); }
+
 // ---------- Site ----------
 mkdirSync('site', { recursive: true });
 writeFileSync('site/data.js', 'window.WOWF_DATA = ' + JSON.stringify({ updatedIso: now, source: 'web', chars, problem }) + ';\n');
 writeFileSync('site/guild.js', 'window.WOWF_GUILD = ' + JSON.stringify({ updatedIso: now, source: 'web', errors, guilds: hist.guilds }) + ';\n');
 writeFileSync('site/progress.js', 'window.WOWF_PROGRESS = ' + JSON.stringify({ updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members }) + ';\n');
+writeFileSync('site/officers.js', 'window.WOWF_OFFICERS = ' + JSON.stringify({ updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members }) + ';\n');
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
 for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
 writeFileSync('site/.nojekyll', '');
