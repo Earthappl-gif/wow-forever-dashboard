@@ -239,5 +239,5 @@ writeFileSync('site/data.js', 'window.WOWF_DATA = ' + JSON.stringify({ updatedIs
 writeFileSync('site/guild.js', 'window.WOWF_GUILD = ' + JSON.stringify({ updatedIso: now, source: 'web', errors, guilds: hist.guilds }) + ';\n');
 writeFileSync('site/progress.js', 'window.WOWF_PROGRESS = ' + JSON.stringify({ updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members }) + ';\n');
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
-for (const f of ['lw-specializations.html']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
+for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
 writeFileSync('site/.nojekyll', '');
