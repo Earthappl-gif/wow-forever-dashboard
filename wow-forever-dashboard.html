@@ -95,6 +95,11 @@ select{font:inherit;font-size:16px;color:var(--ink);background:#262a34;border:1p
 button.small{min-height:36px;padding:4px 12px;font-size:14px}
 td input{width:96px;min-height:38px;padding:6px 8px;text-align:right}
 .warn{color:#f0c36a}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 28px}
+#officers th,#officers td{text-align:left}#officers td{white-space:normal}#officers h3{margin-top:22px;font-size:17px}
+#officers textarea{min-height:44px;width:100%;min-width:170px;padding:6px 8px;font-size:15px;resize:vertical}
+.ok{color:#7fd67a}
+body.officer .own{display:none!important}
 @media(max-width:700px){
 header,main,.mkt{padding-left:14px;padding-right:14px}
 header{padding-top:16px;padding-bottom:14px}
@@ -122,7 +127,7 @@ header{padding-top:16px;padding-bottom:14px}
 .wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
 </style></head>
 <body>
-<nav class="wfnav"><div class="wfin"><a class="wfbrand" href="#home">WoW Forever</a><a class="wfl" data-pg="home" href="#home">Home</a><a class="wfl" data-pg="progress" href="#progress">Progress</a><a class="wfl" data-pg="market" href="#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html">Leatherworking specialization</a><a class="wfl" data-pg="ah" href="#ah">Auction House</a><a class="wfl" data-pg="gold" href="#gold">Gold</a><a class="wfl" data-pg="guild" href="#guild">Guild</a><span id="wfext"></span></div></nav>
+<nav class="wfnav"><div class="wfin"><a class="wfbrand" href="#home">WoW Forever</a><a class="wfl own" data-pg="home" href="#home">Home</a><a class="wfl own" data-pg="progress" href="#progress">Progress</a><a class="wfl own" data-pg="market" href="#market">Leatherworking market</a><a class="wfl own" href="lw-specializations.html">Leatherworking specialization</a><a class="wfl own" data-pg="ah" href="#ah">Auction House</a><a class="wfl own" data-pg="gold" href="#gold">Gold</a><a class="wfl" data-pg="guild" href="#guild">Guild</a><a class="wfl" data-pg="officers" href="#officers">Officers</a><span id="wfext"></span></div></nav>
 <header data-page="home">
   <h1>My WoW Forever characters</h1>
   <p class="sub" id="status">Fill in your developer client below, then press Refresh.</p>
@@ -205,6 +210,12 @@ Kwark Tas</textarea></label>
   <p class="note"><a href="https://umbralmarket.com/forever">Data by Umbral Market</a></p>
 </section>
 
+<section class="mkt" id="officers" data-page="officers">
+  <h2>Officers</h2>
+  <p class="sub" id="oSub"></p>
+  <div class="chips" id="oTabs"></div>
+  <div id="oBody"></div>
+</section>
 <section class="mkt" id="guild" data-page="guild" hidden>
   <h2 id="gTitle">Guild history</h2>
   <p class="sub" id="gSub"></p>
@@ -236,7 +247,7 @@ Kwark Tas</textarea></label>
 <script src="data.js"></script>
 <script src="guild.js"></script>
 <!-- The progress history and last logins are kept by the web version only; the copy on your PC reads them from there. -->
-<script>document.write('<script src="' + (location.protocol === 'file:' ? 'https://earthappl-gif.github.io/wow-forever-dashboard/' : '') + 'progress.js"><\/script>');</script>
+<script>document.write('<script src="' + (location.protocol === 'file:' ? 'https://earthappl-gif.github.io/wow-forever-dashboard/' : '') + 'progress.js"><\/script><script src="' + (location.protocol === 'file:' ? 'https://earthappl-gif.github.io/wow-forever-dashboard/' : '') + 'officers.js"><\/script>');</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -327,10 +338,13 @@ const spanText = (after, t) => {
   return same ? new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', between ' + hm(after) + ' and ' + hm(t) : 'between ' + fmtDay(after) + ' and ' + fmtDay(t);
 };
 
-// Pages: #home, #progress, #market, #ah, #gold, #guild
+// Pages: #home, #progress, #market, #ah, #gold, #guild, #officers
 function showPage(){
   let pg = location.hash.slice(1);
-  if (!['home','progress','market','ah','gold','guild'].includes(pg)) pg = 'home';
+  // Officer view (?view=officer): only the guild pages. This tidies the page, it does not protect anything.
+  const officer = new URLSearchParams(location.search).get('view') === 'officer';
+  document.body.classList.toggle('officer', officer);
+  if (!(officer ? ['guild','officers'] : ['home','progress','market','ah','gold','guild','officers']).includes(pg)) pg = officer ? 'officers' : 'home';
   for (const el of document.querySelectorAll('[data-page]')) el.classList.toggle('pg-off', el.dataset.page !== pg);
   for (const a of document.querySelectorAll('.wfnav [data-pg]')) { if (a.dataset.pg === pg) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   const cur = document.querySelector('.wfnav [aria-current]'), bar = cur && cur.parentElement;
@@ -564,6 +578,7 @@ setAuto();
     $('gSub').textContent = G
       ? 'None of your characters is in a guild that Blizzard can show yet.' + (G.errors && G.errors.length ? ' ' + G.errors.join(' ') : '')
       : 'Guild history starts once the updated Start dashboard window is running. Double-click Start dashboard on your desktop, then come back here.';
+    $('oSub').textContent = 'There is no guild data yet.';
     for (const id of ['gQ', 'gFilter']) $(id).closest('.bar, .chips').style.display = 'none';
   } else {
     let pick = 0, filter = 'all', shown = 50;
@@ -606,6 +621,7 @@ setAuto();
       health();
       drawAll();
       search();
+      drawO();
     };
     // Guild health: last logins come from each member's own profile (progress.js), the rest from the roster.
     const L = (window.WOWF_PROGRESS || {}).logins || {};
@@ -653,6 +669,113 @@ setAuto();
         ? `<table><thead><tr><th>Name</th><th>Status</th><th class="hm">Class</th><th>Level</th><th class="hm">Rank</th><th class="hm">First seen</th></tr></thead><tbody>${hits.slice(0, 100).map(m => `<tr><td>${esc(full(m))}</td><td>${m.inGuild ? 'In the guild' : `<span class="neg">Left ${esc(day(m.leftAt))}</span>`}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td class="hm">${rank(m.rank)}</td><td class="hm">${m.before ? 'already in on ' + esc(shortDay(g.since)) : esc(day(m.firstSeen))}</td></tr>`).join('')}</tbody></table>`
         : '<p class="note">Nobody with that name has been in the guild since tracking started.</p>';
     };
+    // ---------- Officers ----------
+    // Everything here comes from the roster, the guild history and officers.js. Notes are typed by hand.
+    const O = window.WOWF_OFFICERS || {}, info = O.members || {}, DAY = 864e5;
+    const officerView = document.body.classList.contains('officer');
+    const opt = (k, d) => store.get('o_' + k) || d;
+    const loginOf = m => (L[m.id] && L[m.id].login) || null;
+    const idleOf = m => { const t = loginOf(m); return t ? Math.floor((Date.now() - t) / DAY) : null; };
+    const idleText = m => { const d = idleOf(m); return d === null ? '<span class="note">unknown</span>' : d < 1 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
+    const sel = (k, label, vals, d) => `<label>${label}<select data-o="${k}">${vals.map(([v, l]) => `<option value="${v}"${String(v) === String(opt(k, d)) ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+    const tableOf = (heads, rows, none) => `<div class="scroll"><table><thead><tr>${heads.map(h => { const [t, c] = [].concat(h); return `<th${c ? ` class="${c}"` : ''}>${t}</th>`; }).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map((c, i) => `<td${Array.isArray(heads[i]) ? ` class="${heads[i][1]}"` : ''}>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}" class="note">${none}</td></tr>`}</tbody></table></div>`;
+    // Notes and recruits are kept in this browser until there is shared storage.
+    const jget = (k, d) => { try { return JSON.parse(store.get(k)) ?? d; } catch (e) { return d; } };
+    const notes = () => jget('o_notes', {});
+    const noteBox = (id, name) => `<textarea rows="1" maxlength="500" data-note="${esc(id)}" aria-label="Note for ${esc(name)}">${esc(notes()[id] || '')}</textarea>`;
+    const noteHead = officerView ? [] : ['Note'], noteCell = m => officerView ? [] : [noteBox(m.id, full(m))];
+    const noteInfo = officerView ? '' : '<p class="note">Notes are saved in this browser only, so other officers do not see them yet.</p>';
+    const TABS = {
+      moves: ['Joined and left', g => {
+        const days = +opt('days', 30), ev = (g.events || []).filter(e => e.type !== 'rename' && new Date(e.t) >= Date.now() - days * DAY).reverse();
+        const byId = new Map((g.members || []).map(m => [m.id, m]));
+        const joined = ev.filter(e => e.type === 'join'), left = ev.filter(e => e.type === 'leave');
+        const row = e => { const m = byId.get(e.id); return [when(e), esc(full(e)), cls(e.classId), esc((e.type === 'join' && m ? m.level : e.level) ?? ''), rank(e.type === 'join' && m ? m.rank : e.rank)]; };
+        const stay = e => { const m = byId.get(e.id); if (!m) return ''; const joins = (g.events || []).filter(x => x.id === e.id && x.type === 'join' && new Date(x.t) < new Date(e.t)); const from = joins.at(-1)?.t || m.firstSeen, d = Math.floor((new Date(e.t) - new Date(from)) / DAY); return joins.length || !m.before ? (d < 1 ? 'less than a day' : d + (d === 1 ? ' day' : ' days')) : 'since before ' + esc(shortDay(g.since)); };
+        const still = joined.filter(e => byId.get(e.id)?.inGuild).length;
+        return `<div class="opts">${sel('days', 'Period', [[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [3650, 'Since tracking started']], 30)}</div>
+          <div class="stats">${[[joined.length, 'joined'], [still, 'of them still here'], [left.length, 'left']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+          <h3>Joined</h3>${tableOf(['When', 'Name', ['Class', 'hm'], 'Level now', 'Rank now', 'Status'], joined.map(e => [...row(e), byId.get(e.id)?.inGuild ? 'In the guild' : '<span class="neg">Left again</span>']), 'Nobody joined in this period.')}
+          <h3>Left</h3>${tableOf(['When', 'Name', ['Class', 'hm'], 'Level', 'Last rank', 'Was a member'], left.map(e => [...row(e), stay(e)]), 'Nobody left in this period.')}
+          <p class="note">Tracking started ${esc(day(g.since))}. "Left" covers both leaving and being removed, because the game doesn't say which.</p>`;
+      }],
+      promote: ['Promotion list', g => {
+        const lvl = +opt('plvl', 50), idle = +opt('pidle', 7), from = +opt('prank', 4);
+        const max = Math.max(...g.members.filter(m => m.inGuild).map(m => m.rank ?? 0));
+        const rows = g.members.filter(m => m.inGuild && m.rank >= from && m.level >= lvl && idleOf(m) !== null && idleOf(m) <= idle)
+          .sort((a, b) => b.rank - a.rank || b.level - a.level || idleOf(a) - idleOf(b));
+        return `<p class="note">Active members whose rank is still low for their level. Rank 0 is the guild master, and a higher number is a lower rank. Blizzard doesn't share the rank names.</p>
+          <div class="opts">${sel('plvl', 'Level at least', [20, 30, 40, 50, 60].map(v => [v, v]), 50)}${sel('pidle', 'Logged in within', [[3, '3 days'], [7, '7 days'], [14, '14 days'], [30, '30 days']], 7)}${sel('prank', 'Rank now', Array.from({ length: Math.max(1, max) }, (_, i) => [i + 1, i + 1 === max ? 'Rank ' + max + ' (lowest)' : 'Rank ' + (i + 1) + ' or lower']), 4)}</div>
+          <h3>${rows.length} ${rows.length === 1 ? 'member' : 'members'} to consider</h3>
+          ${tableOf(['Name', ['Class', 'hm'], 'Level', 'Rank', 'Last login', ['Item level', 'hm'], ['Tier 0.5', 'hm'], ...noteHead], rows.map(m => { const d = info[m.id] || {}; return [esc(full(m)), cls(m.classId), esc(m.level), rank(m.rank), idleText(m), d.ilvl ?? '–', d.t05 ? d.t05 + ' of ' + O.steps : '–', ...noteCell(m)]; }), 'Nobody matches. Try a lower level or a longer period.')}${noteInfo}`;
+      }],
+      board: ['Progress board', g => {
+        const all = g.members.filter(m => m.inGuild).map(m => ({ m, d: info[m.id] })), sixty = all.filter(x => x.m.level >= 60);
+        const sub = opt('board', 'raid'), prof = opt('prof', 'Leatherworking'), minIl = +opt('ilvl', 55), act = x => idleOf(x.m) !== null && idleOf(x.m) <= 14;
+        const nav = `<div class="chips">${[['raid', 'Raid readiness'], ['t05', 'Tier 0.5'], ['prof', 'Professions']].map(([k, l]) => `<button data-ob="${k}" aria-pressed="${k === sub}">${l}</button>`).join('')}</div>`;
+        if (!Object.keys(info).length) return nav + '<p class="note">Member details are not loaded yet. They appear after the next refresh.</p>';
+        if (sub === 'prof') {
+          const names = [...new Set(Object.values(info).flatMap(d => (d.profs || []).map(p => p[0])))].sort();
+          const has = n => all.map(x => ({ ...x, s: (x.d?.profs || []).find(p => p[0] === n)?.[1] })).filter(x => x.s != null);
+          const pick = names.includes(prof) ? prof : names[0], rows = has(pick).sort((a, b) => b.s - a.s || full(a.m).localeCompare(full(b.m)));
+          return nav + `<div class="opts">${sel('prof', 'Profession', names.map(n => [n, `${n} (${has(n).length})`]), pick)}</div>
+            <div class="stats"><div class="stat"><b>${rows.length}</b><small>members have it</small></div><div class="stat"><b>${rows.filter(x => x.s >= 300).length}</b><small>at 300 skill</small></div><div class="stat"><b>${rows.filter(act).length}</b><small>active in the last 14 days</small></div></div>
+            ${tableOf(['Name', 'Skill', 'Level', ['Class', 'hm'], 'Last login'], rows.map(x => [esc(full(x.m)), x.s, esc(x.m.level), cls(x.m.classId), idleText(x.m)]), 'Nobody has this profession.')}`;
+        }
+        if (sub === 't05') {
+          const T = (window.WOWF_PROGRESS || {}).t05, rows = all.filter(x => x.d?.t05 > 0 || x.d?.t05now >= 0).sort((a, b) => b.d.t05 - a.d.t05 || full(a.m).localeCompare(full(b.m)));
+          return nav + `<div class="stats"><div class="stat"><b>${rows.length}</b><small>started the chain</small></div><div class="stat"><b>${rows.filter(x => x.d.t05 === O.steps).length}</b><small>finished it</small></div></div>
+            ${tableOf(['Name', 'Steps done', 'Now on', ['Class', 'hm'], 'Last login'], rows.map(x => [esc(full(x.m)), `${x.d.t05} of ${O.steps}<div class="meter" style="margin:4px 0 0;max-width:140px"><i style="width:${100 * x.d.t05 / O.steps}%"></i></div>`, x.d.t05 === O.steps ? '<span class="ok">Finished</span>' : x.d.t05now >= 0 && T ? esc(T.steps[x.d.t05now].q) : '–', cls(x.m.classId), idleText(x.m)]), 'Nobody has started the Tier 0.5 chain.')}`;
+        }
+        const ready = x => x.d?.ilvl != null && x.d.ilvl >= minIl && act(x);
+        const rows = sixty.slice().sort((a, b) => ready(b) - ready(a) || (b.d?.ilvl ?? 0) - (a.d?.ilvl ?? 0));
+        return nav + `<div class="opts">${sel('ilvl', 'Raid ready from item level', [50, 53, 55, 57, 58, 60, 62, 65].map(v => [v, v]), 55)}</div>
+          <div class="stats">${[[sixty.length, 'level 60'], [sixty.filter(ready).length, 'raid ready'], [sixty.filter(x => x.d?.ony === 'done').length, 'can enter Onyxia']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+          ${tableOf(['Name', 'Ready', 'Item level', 'Onyxia', ['Class', 'hm'], ['Epics', 'hm'], ['Tier 0.5', 'hm'], 'Last login'], rows.map(x => { const d = x.d || {}; return [esc(full(x.m)), ready(x) ? '<span class="ok">✓ Ready</span>' : d.ilvl == null ? '<span class="note">unknown</span>' : act(x) ? 'Gear' : 'Inactive', d.ilvl ?? '–', { done: '<span class="ok">✓ Done</span>', now: 'Started', todo: 'No' }[d.ony] || '–', cls(x.m.classId), d.epics ?? '–', d.t05 != null ? d.t05 + ' of ' + O.steps : '–', idleText(x.m)]; }), 'No level 60 members yet.')}
+          <p class="note">Ready means level 60, logged in during the last 14 days, and at least the item level you choose. Item level is the average of what they wore at their last logout, worked out by this page, so it can differ a little from the game. Onyxia means the Drakefire Amulet quest is finished. It can't show whether the amulet is in their bags, or their fire resistance.</p>`;
+      }],
+      people: ['Kick and recruit', g => {
+        const idle = +opt('kidle', 30), lvl = +opt('klvl', 60), from = +opt('krank', 3), marked = jget('o_keep', []);
+        const max = Math.max(...g.members.filter(m => m.inGuild).map(m => m.rank ?? 0));
+        const all = g.members.filter(m => m.inGuild), cand = all.filter(m => m.rank >= from && m.level <= lvl && idleOf(m) !== null && idleOf(m) >= idle);
+        const rows = cand.filter(m => !marked.includes(m.id)).sort((a, b) => idleOf(b) - idleOf(a));
+        const kept = cand.filter(m => marked.includes(m.id));
+        const classes = Object.keys(CLASS).map(Number).map(id => { const c = all.filter(m => m.classId === id); return { id, n: c.length, s: c.filter(m => m.level >= 60).length, a: c.filter(m => m.level >= 60 && idleOf(m) !== null && idleOf(m) <= 14).length }; }).sort((a, b) => a.a - b.a || a.s - b.s);
+        const rec = jget('o_recruits', []);
+        return `<h3>Kick candidates (${rows.length})</h3>
+          <div class="opts">${sel('kidle', 'No login for', [[14, '14 days'], [21, '21 days'], [30, '30 days'], [45, '45 days'], [60, '60 days']], 30)}${sel('klvl', 'Level at most', [20, 30, 40, 50, 60].map(v => [v, v === 60 ? 'Any level' : v]), 60)}${sel('krank', 'Rank', Array.from({ length: Math.max(1, max) }, (_, i) => [i + 1, i + 1 === max ? 'Rank ' + max + ' (lowest)' : 'Rank ' + (i + 1) + ' or lower']), 3)}</div>
+          ${tableOf(['Name', 'Last login', 'Level', 'Rank', ['Class', 'hm'], ...noteHead, ...(officerView ? [] : [''])], rows.map(m => [esc(full(m)), idleText(m), esc(m.level), rank(m.rank), cls(m.classId), ...noteCell(m), ...(officerView ? [] : [`<button class="ghost small" data-keep="${esc(m.id)}">Keep</button>`])]), 'Nobody matches.')}
+          ${kept.length ? `<p class="note">Kept off this list: ${kept.map(m => `${esc(full(m))} <button class="ghost small" data-keep="${esc(m.id)}">Undo</button>`).join(' ')}</p>` : ''}
+          <p class="note">Members below level 10 are never listed, because Blizzard hides their last login. A character can be someone's alt.</p>
+          <h3>Who to recruit</h3><p class="note">Classes with the fewest active level 60 members are at the top.</p>
+          ${tableOf(['Class', 'Active level 60', 'All level 60', 'All levels'], classes.map(c => [cls(c.id), c.a, c.s, c.n]), '')}
+          ${officerView ? '' : `<h3>Recruits (${rec.length})</h3><form class="opts" id="oRec"><label>Name<input name="n" maxlength="40" required style="max-width:none"></label><button>Add recruit</button></form>
+          ${tableOf(['Name', 'Added', 'Note', ''], rec.map(r => [esc(r.name), esc(shortDay(r.t)), noteBox('r' + r.t, r.name), `<button class="ghost small" data-unrec="${esc(r.t)}">Remove</button>`]), 'No recruits yet. Add the name of someone you are talking to.')}`}${noteInfo}`;
+      }],
+    };
+    const drawO = () => {
+      const g = guilds[pick], tab = TABS[opt('tab', 'moves')] ? opt('tab', 'moves') : 'moves';
+      $('oSub').textContent = `${g.name}, ${g.count} members. Last checked ${day(g.lastCheck)}.`;
+      $('oTabs').innerHTML = Object.entries(TABS).map(([k, [l]]) => `<button data-ot="${k}" aria-pressed="${k === tab}">${l}</button>`).join('') + (officerView ? '' : '<a class="pick" href="?view=officer#officers" target="_blank" rel="noopener">Open officer view</a>');
+      $('oBody').innerHTML = TABS[tab][1](g);
+    };
+    $('oTabs').addEventListener('click', e => { const b = e.target.closest('button[data-ot]'); if (b) { store.set('o_tab', b.dataset.ot); drawO(); } });
+    $('oBody').addEventListener('change', e => {
+      const t = e.target;
+      if (t.dataset.o) { store.set('o_' + t.dataset.o, t.value); drawO(); $('oBody').querySelector(`[data-o="${t.dataset.o}"]`)?.focus(); }
+    });
+    $('oBody').addEventListener('input', e => {
+      const id = e.target.dataset.note; if (!id) return;
+      const n = notes(); if (e.target.value.trim()) n[id] = e.target.value; else delete n[id];
+      store.set('o_notes', JSON.stringify(n));
+    });
+    $('oBody').addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.ob) { store.set('o_board', b.dataset.ob); drawO(); }
+      else if (b.dataset.keep) { const id = Number(b.dataset.keep), k = jget('o_keep', []); store.set('o_keep', JSON.stringify(k.includes(id) ? k.filter(x => x !== id) : [...k, id])); drawO(); }
+      else if (b.dataset.unrec) { store.set('o_recruits', JSON.stringify(jget('o_recruits', []).filter(r => String(r.t) !== b.dataset.unrec))); const n = notes(); delete n['r' + b.dataset.unrec]; store.set('o_notes', JSON.stringify(n)); drawO(); }
+    });
+    $('oBody').addEventListener('submit', e => { if (e.target.id !== 'oRec') return; e.preventDefault(); const name = e.target.n.value.trim(); if (name) { store.set('o_recruits', JSON.stringify([...jget('o_recruits', []), { t: Date.now(), name }])); drawO(); } });
     $('gQ').addEventListener('input', search);
     $('gPick').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (b) { pick = Number(b.dataset.g); shown = 50; draw(); } });
     $('gFilter').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (b) { filter = b.dataset.f; shown = 50; draw(); } });

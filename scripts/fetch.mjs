@@ -302,7 +302,8 @@ for (const c of chars) {
 if (progressView.length) writeSafely(progressFile, JSON.stringify(progress) + '\n');
 
 // PROBE
-{ const m = Object.values(details.members), sixty = m.filter(d => d.ony); console.log('PROBE', m.length, sixty.length, JSON.stringify(sixty.map(d => [d.t05, d.ony, d.ilvl, d.epics, Object.values(d.raids).join('/')]))); const r = raw.get('Ter Apel'); console.log('PROBEQ', JSON.stringify(r.completed.quests.filter(q => /Drakefire|Dragonkin Menace|True Masters|Windsor|Masquerade|Dragon's Eye|Seal of Asc|Black Dragon/i.test(q.name)).map(q => [q.id, q.name]))); }
+for (const id of [252605, 16667, 12344]) { const r = await call(`/data/wow/item/${id}`, 'static'); console.log('PROBEI', id, r.status, JSON.stringify(r.data)?.slice(0, 900)); }
+{ const v = Object.values(details.items); console.log('PROBEN', v.length, v.filter(x => x == null).length); const nm = {}; for (const id of Object.keys(details.members)) if (details.members[id].raids) for (const [k, n] of Object.entries(details.members[id].raids)) nm[k] = (nm[k] || 0) + (n > 0); console.log('PROBER', JSON.stringify(nm)); }
 
 // ---------- Site ----------
 mkdirSync('site', { recursive: true });
