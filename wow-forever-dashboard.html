@@ -62,6 +62,8 @@ li span:last-child{color:var(--mute);white-space:nowrap}
 .best b{font:700 clamp(24px,3vw,34px)/1.1 Cinzel,serif;color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .chips button{min-height:40px;padding:6px 12px}
+a.whi{color:inherit;text-decoration:none}a.whi:hover{text-decoration:underline}
+.chips a.pick{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;color:var(--ink);font-weight:600;text-decoration:none}.chips a.pick:hover{border-color:var(--gold)}
 .chips button[aria-pressed=false]{background:transparent;color:var(--ink);border:1px solid var(--line)}
 html{scroll-padding-top:72px}
 #ahRes li{cursor:pointer}#ahRes li:hover span:first-child{color:var(--gold)}
@@ -150,11 +152,18 @@ Kwark Tas</textarea></label>
   <p class="note" id="gHow">Blizzard only shows who is in the guild right now, so the Start dashboard window compares the roster every 10 minutes and writes down who joined and left. "Left" covers both leaving and being removed: the game doesn't say which. It can only see changes while that window is open, so a change is dated to the check that first noticed it, and a gap is shown as "between" two checks. The history is kept in guild-history.json in the dashboard folder.</p>
 </section>
 
+<script>window.whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };</script>
+<script src="https://wow.zamimg.com/js/tooltips.js" async></script>
 <script src="data.js"></script>
 <script src="guild.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
+// Mouse-over item tooltips from Wowhead's WoW: Forever database.
+// Wowhead only shows tooltips on links, so item names are links to the item's Wowhead page.
+const whUrl = id => 'https://www.wowhead.com/forever/item=' + encodeURIComponent(id);
+const wh = id => id ? ` data-wowhead="item=${encodeURIComponent(id)}&domain=forever"` : '';
+const whA = (id, html, attrs = '') => id ? `<a class="whi" href="${whUrl(id)}" target="_blank" rel="noopener"${wh(id)}${attrs}>${html}</a>` : html;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Buttons in the menu bar that open other websites. A button with an empty address is hidden.
 const EXTERNAL_LINKS = [
@@ -258,7 +267,7 @@ function card(n, d){
   const img = (d.media?.assets || []).find(a => a.key === 'main-raw') || (d.media?.assets || []).find(a => a.key === 'avatar');
   const ilvl = p.equipped_item_level ?? p.average_item_level;
   const last = p.last_login_timestamp ? new Date(p.last_login_timestamp).toLocaleString() : 'unknown';
-  const gear = (d.equip?.equipped_items || []).map(i => `<li><span class="q-${esc(String(i.quality?.type||'').toLowerCase())}">${esc(i.name)}</span><span>${esc(nm(i.slot))}</span></li>`).join('');
+  const gear = (d.equip?.equipped_items || []).map(i => `<li><span class="q-${esc(String(i.quality?.type||'').toLowerCase())}">${whA(i.item?.id, esc(i.name))}</span><span>${esc(nm(i.slot))}</span></li>`).join('');
   const profs = profRows(d.profs).map(x => `<div style="display:flex;justify-content:space-between"><span>${esc(x.name)}</span><span class="note">${esc(x.cur)} / ${esc(x.max)}</span></div><div class="meter"><i style="width:${Math.min(100, 100*Number(x.cur)/Number(x.max)) || 0}%"></i></div>`).join('');
   return `<section class="char">
     <div class="portrait">${img ? `<img alt="${esc(full)}" src="${esc(img.value)}">` : '<span>Picture not ready yet. Blizzard renders it some hours after the character first appears.</span>'}</div>
@@ -466,9 +475,9 @@ if (window.WOWF_DATA) {
       const top = sold || shown[0];
       const link = id => esc(String(rec.item_url || 'https://umbralmarket.com/forever/item/{id}').replace('{id}', id));
       $('mktBest').innerHTML = top
-        ? `<div class="best"><div><small class="note">Best pick right now${sold ? ' (sells at least once a day)' : ''}</small><br><b>${esc(top.name)}</b></div><div><small class="note">Profit each</small><br><b>${esc(g(top.profit))}</b></div><div class="note">Sells for ${esc(g(top.sell))}, materials ${esc(g(top.cost))}${top.spd != null ? ', about ' + esc(Number(top.spd).toFixed(1)) + ' sold per day in the EU' : ''}.</div></div>`
+        ? `<div class="best"><div><small class="note">Best pick right now${sold ? ' (sells at least once a day)' : ''}</small><br><b>${whA(top.product, esc(top.name))}</b></div><div><small class="note">Profit each</small><br><b>${esc(g(top.profit))}</b></div><div class="note">Sells for ${esc(g(top.sell))}, materials ${esc(g(top.cost))}${top.spd != null ? ', about ' + esc(Number(top.spd).toFixed(1)) + ' sold per day in the EU' : ''}.</div></div>`
         : '<p class="note">No leatherworking craft makes a profit at your skill right now.</p>';
-      $('mktRows').innerHTML = shown.map(r => `<tr><td><a href="${link(r.product)}">${esc(r.name)}</a>${r.taught ? ' <span class="note">(pattern)</span>' : ''}</td><td class="${r.profit >= 0 ? 'pos' : 'neg'}">${esc(g(r.profit))}</td><td>${esc(g(r.sell))}</td><td>${esc(g(r.cost))}</td><td>${r.spd != null ? esc(Number(r.spd).toFixed(1)) : '–'}</td><td>${esc(r.listed ?? 0)}</td><td>${esc(r.need ?? '–')}</td></tr>`).join('')
+      $('mktRows').innerHTML = shown.map(r => `<tr><td><a href="${link(r.product)}"${wh(r.product)}>${esc(r.name)}</a>${r.taught ? ' <span class="note">(pattern)</span>' : ''}</td><td class="${r.profit >= 0 ? 'pos' : 'neg'}">${esc(g(r.profit))}</td><td>${esc(g(r.sell))}</td><td>${esc(g(r.cost))}</td><td>${r.spd != null ? esc(Number(r.spd).toFixed(1)) : '–'}</td><td>${esc(r.listed ?? 0)}</td><td>${esc(r.need ?? '–')}</td></tr>`).join('')
         || '<tr><td colspan="7" class="note">Nothing to show with this filter.</td></tr>';
       $('mktSub').textContent = `${pr.label || 'PvP'} ruleset, ${faction === 'neutral' ? 'Blackwater (neutral)' : faction[0].toUpperCase() + faction.slice(1)} Auction House, prices from ${new Date(pr.at).toLocaleTimeString()}. Profit = sale price minus 5% AH cut minus materials bought on the AH.`;
       $('mktNote').innerHTML = 'Your highest Leatherworking skill: ' + esc(lwSkill || 'unknown') + '. "(pattern)" means you need to buy or find the recipe first. Thread and salt use vendor prices. "Sold per day" is a region-wide estimate. Prices refresh once an hour. <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>';
@@ -513,8 +522,8 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
   const qCol = ['#9d9d9d','#ffffff','#1eff00','#4a9dff','#c66bff','#ff8000','#e6cc80','#00ccff'];
   // Quick picks so the page is never empty: common leatherworking materials.
   const QUICK = [[2318,'Light Leather'],[2319,'Medium Leather'],[4234,'Heavy Leather'],[4304,'Thick Leather'],[8170,'Rugged Leather'],[4338,'Mageweave Cloth'],[14047,'Runecloth'],[15407,'Cured Rugged Hide']];
-  $('ahQuick').innerHTML = QUICK.map(([id, n]) => `<button data-id="${id}" aria-pressed="false">${esc(n)}</button>`).join('');
-  $('ahQuick').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) showItem(b.dataset.id); });
+  $('ahQuick').innerHTML = QUICK.map(([id, n]) => `<a class="pick" data-id="${id}" href="${whUrl(id)}"${wh(id)}>${esc(n)}</a>`).join('');
+  $('ahQuick').addEventListener('click', e => { const b = e.target.closest('a[data-id]'); if (b) { e.preventDefault(); showItem(b.dataset.id); } });
   let ahTimer = null, ahSel = null, ahSeq = 0;
 
   // Check the connection once when the page opens, so a problem shows before anyone types.
@@ -531,7 +540,7 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
       const r = await getJ('/search?q=' + encodeURIComponent(q) + '&limit=10');
       if (seq !== ahSeq) return;
       const items = r.items || [];
-      $('ahRes').innerHTML = items.map(i => `<li data-id="${esc(i.id)}"><span style="color:${qCol[i.q] || '#fff'}">${esc(i.name)}</span><span class="note">show price</span></li>`).join('');
+      $('ahRes').innerHTML = items.map(i => `<li data-id="${esc(i.id)}"><span style="color:${qCol[i.q] || '#fff'}">${whA(i.id, esc(i.name))}</span><span class="note">show price</span></li>`).join('');
       msg(items.length ? items.length + (items.length === 1 ? ' item' : ' items') + ' found. Click one to see its price.' : 'No item found with "' + q + '" in its name. Check the spelling.');
     } catch (e) { if (seq === ahSeq) { $('ahRes').innerHTML = ''; msg(fail(e), true); } }
   }
@@ -542,7 +551,7 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
     ahTimer = setTimeout(() => search(q), 350);
   });
   $('ahQ').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(ahTimer); const q = $('ahQ').value.trim(); if (q.length >= 2) search(q); } });
-  $('ahRes').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li) showItem(li.dataset.id); });
+  $('ahRes').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li) { e.preventDefault(); showItem(li.dataset.id); } });
 
   async function showItem(id){
     ahSel = id;
@@ -558,7 +567,7 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
       const latest = mine ? `<p style="margin:10px 0 0;font-size:18px">Latest scan (${esc(facName(mine.faction))}): <b style="color:var(--gold)">${esc(g(mine.minp))}</b> <span class="note">scanned ${esc(when(mine.ts || mine.scanned))}</span></p>` : '';
       const table = rows.length ? `<div class="scroll"><table><thead><tr><th>Auction House</th><th>Latest scanned price</th><th>Scanned at</th><th>Market value</th><th>Listed</th><th>Auctions</th></tr></thead><tbody>${rows.map(p => `<tr><td>${esc(facName(p.faction))}</td><td>${esc(g(p.minp))}</td><td>${esc(when(p.ts || p.scanned))}</td><td>${esc(g(p.mkt))}</td><td>${esc(p.qty)}</td><td>${esc(p.n)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Not listed on the PvP ruleset right now.</p>';
       const it = r.item || {};
-      $('ahItem').innerHTML = `<div class="ahcard"><h2 style="font-size:22px;color:${qCol[it.q] || '#fff'}">${esc(it.name || 'Item ' + id)}</h2>
+      $('ahItem').innerHTML = `<div class="ahcard"><h2 style="font-size:22px;color:${qCol[it.q] || '#fff'}">${whA(id, esc(it.name || 'Item ' + id))}</h2>
         <p class="note">${r.tsm && r.tsm.sold_per_day != null ? 'About ' + esc(Number(r.tsm.sold_per_day).toFixed(1)) + ' sold per day in the EU. ' : ''}<a href="${esc(r.url || ('https://umbralmarket.com/forever/item/' + id))}">Full price history</a></p>
         ${latest}
         ${table}
