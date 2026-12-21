@@ -5,6 +5,7 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 ## What it shows
 
 - Each character: picture, level, race and class, guild, professions with skill, gear in quality colours, honorable kills and PvP rank.
+- Guild history (Guild tab): who joined and left your guild, newest members by the date they were first seen, and a name search that also finds former members. Blizzard only shows the current roster, so the Start dashboard window compares it every 10 minutes and keeps the history in `%LOCALAPPDATA%\WoWForeverDashboard\guild-history.json` (never committed). The history starts on the day you install this version.
 - "Best leatherworking craft right now": every leatherworking recipe ranked by profit (sale price minus the 5% AH cut minus materials), for the Horde, Alliance or Blackwater Auction House on the PvP ruleset. Prices: [Data by Umbral Market](https://umbralmarket.com/forever), refreshed hourly from Blizzard.
 
 ## Web version
@@ -34,7 +35,7 @@ The launcher copies the page to a fixed folder, so the address in your browser i
 
 `file:///C:/Users/<you>/AppData/Local/WoWForeverDashboard/index.html`
 
-The black window prints your exact address. It also puts a **WoW Forever dashboard** shortcut on your desktop.
+The black window prints your exact address. It also puts two shortcuts on your desktop: **WoW Forever dashboard** starts the black window, and **WoW Forever dashboard page** opens the newest page in your browser.
 
 To add or remove characters, edit `characters.txt` in that same folder (`%LOCALAPPDATA%\WoWForeverDashboard`): one full name (first name and surname) per line.
 

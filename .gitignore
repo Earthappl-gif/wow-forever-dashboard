@@ -2,3 +2,5 @@ data.js
 token.js
 *.xml
 site/
+guild-history.json*
+guild.js
