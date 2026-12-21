@@ -64,20 +64,9 @@ li span:last-child{color:var(--mute);white-space:nowrap}
 .chips button{min-height:40px;padding:6px 12px}
 .chips button[aria-pressed=false]{background:transparent;color:var(--ink);border:1px solid var(--line)}
 html{scroll-padding-top:72px}
-.copybis{margin-top:10px;background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
-.copybis:hover{border-color:var(--gold)}
 #ahRes li{cursor:pointer}#ahRes li:hover span:first-child{color:var(--gold)}
 .ahcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:12px}
 .spark{position:relative;height:120px;margin-top:10px}.spark svg{position:absolute;inset:0;width:100%;height:100%}
-.bisgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}
-.bcard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:10px 14px}
-.bcard.alt{border-left-color:#f0b429}.bcard.bis{border-left-color:#c66bff}
-.bcard .t{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
-.bcard .n{font-weight:600;color:#c66bff;margin:4px 0 2px}
-.bcard .w{font-size:14px}
-.bchip{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:rgba(232,105,90,.15);color:var(--bad)}
-.bchip.alt{background:rgba(240,180,41,.15);color:#f0b429}.bchip.bis{background:rgba(198,107,255,.18);color:#c66bff}
-.pbar{height:10px;background:#2c303a;border-radius:99px;overflow:hidden;display:flex;max-width:520px;margin-top:6px}.pbar i{display:block;height:100%}
 .pg-off{display:none!important}
 #guild th,#guild td{text-align:left}#guild td{white-space:normal}
 </style>
@@ -88,17 +77,11 @@ html{scroll-padding-top:72px}
 .wfnav .wfbrand{font:700 18px/1 Cinzel,serif;color:#e2b24a;margin-right:auto}
 .wfnav .wfl{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
 .wfnav .wfl:hover,.wfnav .wfl[aria-current=page]{color:#e2b24a}
-.wfnav details{position:relative}
-.wfnav summary{list-style:none;cursor:pointer;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center;color:#ece3cf}
-.wfnav summary::-webkit-details-marker{display:none}
-.wfnav .wfdd{position:absolute;right:0;top:calc(100% + 4px);background:#1d2028;border:1px solid #2e323d;border-radius:10px;padding:6px;min-width:270px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.wfnav .wfdd a{display:block;padding:10px 12px;border-radius:6px}
-.wfnav .wfdd a:hover,.wfnav .wfdd a[aria-current=page]{background:#262a34;color:#e2b24a}
 .wfnav .wfext{background:#e2b24a;color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600}
 .wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
 </style></head>
 <body>
-<nav class="wfnav"><div class="wfin"><a class="wfbrand" href="#home">WoW Forever</a><a class="wfl" data-pg="home" href="#home">Home</a><a class="wfl" data-pg="market" href="#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html">Leatherworking specialization</a><a class="wfl" data-pg="ah" href="#ah">Auction House</a><a class="wfl" data-pg="guild" href="#guild">Guild</a><details><summary>Best in Slot &#9662;</summary><div class="wfdd"><a data-pg="bis" href="#bis">My BiS overview (automatic)</a><a href="bis-tracker.html">Enhancement Shaman BiS Tracker</a></div></details><span id="wfext"></span></div></nav>
+<nav class="wfnav"><div class="wfin"><a class="wfbrand" href="#home">WoW Forever</a><a class="wfl" data-pg="home" href="#home">Home</a><a class="wfl" data-pg="market" href="#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html">Leatherworking specialization</a><a class="wfl" data-pg="ah" href="#ah">Auction House</a><a class="wfl" data-pg="guild" href="#guild">Guild</a><span id="wfext"></span></div></nav>
 <header data-page="home">
   <h1>My WoW Forever characters</h1>
   <p class="sub" id="status">Fill in your developer client below, then press Refresh.</p>
@@ -139,13 +122,6 @@ Kwark Tas</textarea></label>
   <div class="scroll"><table><thead><tr><th>Craft</th><th>Profit each</th><th>Sells for</th><th>Materials</th><th>Sold per day</th><th>On AH now</th><th>Skill</th></tr></thead><tbody id="mktRows"></tbody></table></div>
   <p class="note" id="mktNote"></p>
 </section>
-<section class="mkt" id="bis" data-page="bis" hidden>
-  <h2>My Best in Slot progress</h2>
-  <p class="sub" id="bisSub"></p>
-  <div class="chips" id="bisChars"></div>
-  <div id="bisBody"></div>
-  <p class="note">Gear list from your <a id="bisLink" href="#">Enhancement Shaman BiS Tracker</a> (Wowhead's WoW Forever Phase 1 guide). Ticked automatically from the gear each character is wearing; bags and bank are not visible to Blizzard's API.</p>
-</section>
 <section class="mkt" id="ah" data-page="ah" hidden>
   <h2>Auction House search</h2>
   <p class="sub">Look up any item and see its price on the PvP ruleset right now. Prices refresh about once an hour.</p>
@@ -178,7 +154,6 @@ Kwark Tas</textarea></label>
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const BIS_TRACKER_URL = 'bis-tracker.html';
 // Buttons in the menu bar that open other websites. A button with an empty address is hidden.
 const EXTERNAL_LINKS = [
   { label: 'Event Scheduler', url: '' },
@@ -186,11 +161,10 @@ const EXTERNAL_LINKS = [
 const okUrl = u => /^(https:\/\/|[a-z-]+\.html$)/.test(u || '');
 const mkLink = (m, cls) => { const a = document.createElement('a'); if (cls) a.className = cls; a.href = m.url; if (/^https:/.test(m.url)) { a.target = '_blank'; a.rel = 'noopener'; } a.textContent = m.label; return a; };
 for (const m of EXTERNAL_LINKS) if (/^https:\/\//.test(m.url)) $('wfext').append(mkLink(m, 'wfext'));
-document.addEventListener('click', e => { for (const d of document.querySelectorAll('.wfnav details[open]')) if (!d.contains(e.target)) d.open = false; });
-// Pages: #home, #market, #ah, #bis, #guild
+// Pages: #home, #market, #ah, #guild
 function showPage(){
   let pg = location.hash.slice(1);
-  if (!['home','market','ah','bis','guild'].includes(pg)) pg = 'home';
+  if (!['home','market','ah','guild'].includes(pg)) pg = 'home';
   for (const el of document.querySelectorAll('[data-page]')) el.classList.toggle('pg-off', el.dataset.page !== pg);
   for (const a of document.querySelectorAll('.wfnav [data-pg]')) { if (a.dataset.pg === pg) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   window.scrollTo(0, 0);
@@ -300,7 +274,6 @@ function card(n, d){
         <div><h3>Gear</h3><ul>${gear || '<li><span class="note">No gear data.</span><span></span></li>'}</ul></div>
       </div>
       <p class="note" style="margin-top:14px">Last logged out: ${esc(last)}</p>
-      ${gear ? `<button class="copybis" data-gear="${esc((d.equip?.equipped_items || []).map(i => i.name).filter(Boolean).join('\n'))}">Copy gear for the BiS Tracker</button> <span class="note copymsg"></span>` : ''}
     </div>
   </section>`;
 }
@@ -336,13 +309,6 @@ async function refresh(){
 }
 
 $('refresh').addEventListener('click', refresh);
-$('out').addEventListener('click', async e => {
-  const b = e.target.closest('.copybis'); if (!b) return;
-  const msg = b.nextElementSibling, text = b.dataset.gear;
-  try { await navigator.clipboard.writeText(text); msg.textContent = 'Copied. In the BiS Tracker, click "Import from game", paste and press Import.'; }
-  catch (err) { msg.textContent = 'Copying was blocked. Select the list below and copy it.'; const ta = document.createElement('textarea'); ta.value = text; ta.rows = 6; ta.style.width = '100%'; msg.after(ta); ta.select(); }
-  if (okUrl(BIS_TRACKER_URL) && !msg.querySelector('a')) { const a = mkLink({ url: BIS_TRACKER_URL, label: 'Open the BiS Tracker' }); a.style.color = 'var(--gold)'; msg.append(' ', a); }
-});
 let timer = null;
 function setAuto(){ clearInterval(timer); if ($('auto').checked) timer = setInterval(refresh, 10*60*1000); store.set('auto', $('auto').checked ? '1' : '0'); }
 $('auto').addEventListener('change', setAuto);
@@ -435,69 +401,6 @@ if (window.WOWF_DATA) {
     $('err').textContent = 'This data is from ' + new Date(D.updatedIso).toLocaleString() + '. The Start dashboard window seems to be closed: double-click WoW Forever dashboard on your desktop to get fresh data.';
   // Reload for fresh data every 5 minutes, but not while you're using the Auction House search.
   setInterval(() => { if (location.hash !== '#ah' && !(location.hash === '#guild' && $('gQ').value)) location.reload(); }, 5*60*1000);
-
-  // ---------- Best in Slot (from the Enhancement Shaman BiS Tracker) ----------
-  {
-    const T5 = 'Tier 0.5 questline', LW = 'Leatherworking (craft)', PIX = 'Sold by Pix Xizzix', AV = 'Alterac Valley rep vendor';
-    const L = (...a) => a.map(x => typeof x === 'string' ? { n: x } : x);
-    const RINGS = [['Don Julio\'s Band', AV], ['Channeler\'s Ring', PIX], ['Blackstone Ring', 'Maraudon'], ['Ring of Demonic Guile', 'Dire Maul']];
-    const TRINK = [['Blackhand\'s Breadth', 'Upper Blackrock Spire'], ['Adaptive Combat Assistant', PIX], ['Hand of Justice', 'Blackrock Depths'], ['Heart of Wyrmthalak', 'Lower Blackrock Spire']];
-    const S = [
-      ['head','Head',['HEAD'],[['Coif of The Five Thunders',T5],['Black Dragonscale Helm',LW],['Skyfury Helm','Scholomance quest'],['Eye of Rend','Upper Blackrock Spire']]],
-      ['neck','Neck',['NECK'],[['Mark of Fordring','Quest: In Dreams'],['Beads of Ogre Might','Dire Maul quest'],['Nacreous Shell Necklace','Stratholme']]],
-      ['shoulders','Shoulders',['SHOULDER'],[['Pauldrons of The Five Thunders',T5],['Savage Gladiator Shoulders','Blackrock Depths'],['Death\'s Clutch','Scholomance'],['Mantle of the Timbermaw','Tailoring']]],
-      ['back','Back',['BACK'],[['Arcanoweave Cloak',PIX],['Howler\'s Furs',PIX],['Cape of the Black Baron','Stratholme'],['Heliotrope Cloak','Dire Maul']]],
-      ['chest','Chest',['CHEST'],[['Chain of The Five Thunders',T5],['Timbermaw Tunic',LW],['Savage Gladiator Chain','Blackrock Depths'],['Tombstone Breastplate','Scholomance']]],
-      ['wrists','Wrists',['WRIST'],[['Bands of The Five Thunders',T5],['Blackmist Armguards','Upper Blackrock Spire'],['Wildheart Bracers','Stratholme / Scholomance']]],
-      ['hands','Hands',['HANDS'],[['Fists of The Five Thunders',T5],['Bloodmail Gauntlets','Scholomance'],['Skyfury Gauntlets','Scholomance quest'],['Devilsaur Gauntlets',LW]]],
-      ['waist','Waist',['WAIST'],[['Girdle of The Five Thunders',T5],['Belt of the Archmage','Tailoring'],['Windseeker\'s Belt',PIX],['Clutch of Andros','Scholomance']]],
-      ['legs','Legs',['LEGS'],[['Pristine Scorpid Leggings',LW],['Ironfeather Leggings',LW],['Bloodmail Legguards','Scholomance'],['Devilsaur Leggings',LW]]],
-      ['feet','Feet',['FEET'],[['Bloodmail Boots','Scholomance'],['Treads of The Five Thunders',T5],['Greaves of Withering Despair','Blackrock Depths'],['Kayser\'s Boots of Precision','Lower Blackrock Spire']]],
-      ['ring1','Ring 1',['FINGER_1','FINGER_2'],RINGS,'Don Julio\'s Band'],
-      ['ring2','Ring 2',['FINGER_1','FINGER_2'],RINGS,'Channeler\'s Ring'],
-      ['trinket1','Trinket 1',['TRINKET_1','TRINKET_2'],TRINK,'Blackhand\'s Breadth'],
-      ['trinket2','Trinket 2',['TRINKET_1','TRINKET_2'],TRINK,'Adaptive Combat Assistant'],
-      ['weapon','Two-Hand',['MAIN_HAND'],[['The Unstoppable Force',AV],['Flameslash Crescent','Blackmaw Hold'],['Hammer of Thundering Hooves','The Shaper\'s Terrace'],['Stormcarver','Blacksmithing']]],
-      ['relic','Totem',['RANGED','RELIC'],[['Totem of the Storm','World drop or Pix Xizzix'],['Totem of Rage','Blackrock Depths'],['Polished Driftwood Icon','Enchanting']]],
-    ].map(([id, name, api, items, bis]) => ({ id, name, api, items: items.map(([n, src]) => ({ n, src })), bis: bis || items[0][0] }));
-    const norm = x => String(x || '').toLowerCase().replace(/[‘’`]/g, "'").replace(/\s+/g, ' ').trim();
-    const chars = (window.WOWF_DATA.chars || []).filter(c => c.prof && c.equip);
-    if (chars.length) {
-      $('bis').hidden = false;
-      $('bisLink').href = BIS_TRACKER_URL;
-      const isSham = c => /shaman/i.test(nm(c.prof.character_class));
-      let pick = store.get('bis_char');
-      if (!chars.some(c => c.name === pick)) pick = (chars.find(isSham) || chars[0]).name;
-      const draw = () => {
-        const c = chars.find(x => x.name === pick);
-        const eq = c.equip.equipped_items || [];
-        const worn = new Set(eq.map(i => norm(i.name)));
-        const bySlot = t => eq.filter(i => t.includes(i.slot?.type)).map(i => i.name);
-        // Rings and trinkets: an item already counted for slot 1 can't also count for slot 2.
-        const used = new Set();
-        let nb = 0, na = 0;
-        const cards = S.map(s => {
-          const listed = s.items.filter(i => worn.has(norm(i.n)) && !used.has(norm(i.n)));
-          const hasBis = listed.some(i => i.n === s.bis);
-          const got = hasBis ? s.bis : listed[0]?.n;
-          if (got) used.add(norm(got));
-          const st = hasBis ? 'bis' : got ? 'alt' : 'none';
-          if (st === 'bis') nb++; else if (st === 'alt') na++;
-          const wearing = bySlot(s.api);
-          const src = s.items.find(i => i.n === s.bis)?.src || '';
-          return `<div class="bcard ${st}"><div class="t"><span>${esc(s.name)}</span><span class="bchip ${st}">${st === 'bis' ? 'BiS ✓' : st === 'alt' ? 'On the list, not BiS' : 'Missing'}</span></div>
-            <div class="n">${esc(s.bis)}</div><div class="note">${esc(src)}</div>
-            <div class="w"><span class="note">Wearing:</span> ${esc(wearing.join(', ') || 'nothing')}</div></div>`;
-        }).join('');
-        const n = S.length;
-        $('bisSub').textContent = `${c.name}: ${nb} of ${n} slots BiS, ${na} more on an item from the list.` + (isSham(c) ? '' : ' (This list is for Enhancement Shaman.)');
-        $('bisBody').innerHTML = `<div class="pbar"><i style="width:${100 * nb / n}%;background:#c66bff"></i><i style="width:${100 * na / n}%;background:#f0b429"></i></div><div class="bisgrid">${cards}</div>`;
-        $('bisChars').innerHTML = chars.map(x => `<button data-c="${esc(x.name)}" aria-pressed="${x.name === pick}">${esc(x.name)}</button>`).join('');
-      };
-      $('bisChars').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pick = b.dataset.c; store.set('bis_char', pick); draw(); });
-      draw();
-    }
-  }
 
   // ---------- Auction House: best leatherworking craft ----------
   {

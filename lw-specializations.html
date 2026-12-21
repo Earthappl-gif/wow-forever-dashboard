@@ -33,19 +33,10 @@ a{color:inherit}
 .wfnav .wfbrand{font:700 18px/1 Cinzel,serif;color:#e2b24a;margin-right:auto}
 .wfnav .wfl{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
 .wfnav .wfl:hover,.wfnav .wfl[aria-current=page]{color:#e2b24a}
-.wfnav details{position:relative}
-.wfnav summary{list-style:none;cursor:pointer;padding:10px 4px;min-height:44px;display:inline-flex;align-items:center;color:#ece3cf}
-.wfnav summary::-webkit-details-marker{display:none}
-.wfnav .wfdd{position:absolute;right:0;top:calc(100% + 4px);background:#1d2028;border:1px solid #2e323d;border-radius:10px;padding:6px;min-width:270px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.wfnav .wfdd a{display:block;padding:10px 12px;border-radius:6px}
-.wfnav .wfdd a:hover,.wfnav .wfdd a[aria-current=page]{background:#262a34;color:#e2b24a}
 .wfnav .wfext{background:#e2b24a;color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600}
 .wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
 </style></head>
-<body><nav class="wfnav"><div class="wfin"><a class="wfbrand" href="index.html#home">WoW Forever</a><a class="wfl" href="index.html#home">Home</a><a class="wfl" href="index.html#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html" aria-current="page">Leatherworking specialization</a><a class="wfl" href="index.html#ah">Auction House</a><details><summary>Best in Slot &#9662;</summary><div class="wfdd"><a class="" href="index.html#bis">My BiS overview (automatic)</a><a class="" href="bis-tracker.html">Enhancement Shaman BiS Tracker</a></div></details><span id="wfext"></span></div></nav><script>
-// Close the Best in Slot menu when clicking elsewhere.
-document.addEventListener('click',function(e){var d=document.querySelectorAll('.wfnav details[open]');for(var i=0;i<d.length;i++)if(!d[i].contains(e.target))d[i].open=false;});
-</script>
+<body><nav class="wfnav"><div class="wfin"><a class="wfbrand" href="index.html#home">WoW Forever</a><a class="wfl" href="index.html#home">Home</a><a class="wfl" href="index.html#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html" aria-current="page">Leatherworking specialization</a><a class="wfl" href="index.html#ah">Auction House</a><a class="wfl" href="index.html#guild">Guild</a><span id="wfext"></span></div></nav>
 
 <style>
 .top{padding:28px max(4vw,16px) 14px;background:light-dark(#3a2616,#120d09);color:#f6e7c8}
