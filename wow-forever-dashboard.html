@@ -41,6 +41,8 @@ pre{background:#0e1014;padding:12px;border-radius:8px;overflow-x:auto;font-size:
 .stats{display:flex;flex-wrap:wrap;gap:24px;margin:14px 0 18px}
 .stat b{display:block;font:700 34px/1 Cinzel,serif;color:var(--gold)}
 .stat small{color:var(--mute);font-size:14px}
+button.stat{background:none;border:0;padding:0;min-height:0;text-align:left;font-weight:400}button.stat small{text-decoration:underline;text-underline-offset:3px}button.stat:hover small{color:var(--gold)}
+th button{background:none;color:inherit;padding:0;min-height:32px;font-size:inherit}th button:hover,th[aria-sort] button{color:var(--gold)}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
 h3{font-size:15px;color:var(--mute);margin:0 0 6px;font-weight:600}
 ul{list-style:none;margin:0;padding:0}
@@ -207,6 +209,7 @@ Kwark Tas</textarea></label>
   <div class="stats" id="gStats"></div>
   <div class="bar"><input id="gQ" type="search" placeholder="Search a name, current or former member" autocomplete="off" style="flex:1;min-width:220px" aria-label="Search guild members by name"></div>
   <div class="scroll" id="gFound"></div>
+  <div id="gAll" hidden></div>
   <h3 style="margin-top:22px;font-size:17px">Guild size</h3>
   <div class="chart" id="gChart"></div>
   <h3 style="margin-top:22px;font-size:17px">Guild health</h3>
@@ -573,7 +576,7 @@ setAuto();
       const week = Date.now() - 7 * 864e5;
       const recent = t => ev.filter(e => e.type === t && new Date(e.t) >= week).length;
       $('gSub').textContent = 'Tracking since ' + day(g.since) + '. Last checked ' + day(g.lastCheck) + '.' + (G.errors && G.errors.length ? ' ' + G.errors.join(' ') : '');
-      $('gStats').innerHTML = `<div class="stat"><b>${esc(g.count)}</b><small>members now</small></div><div class="stat"><b>${recent('join')}</b><small>joined in the last 7 days</small></div><div class="stat"><b>${recent('leave')}</b><small>left in the last 7 days</small></div><div class="stat"><b>${(g.members || []).filter(m => !m.inGuild).length}</b><small>former members seen</small></div>`;
+      $('gStats').innerHTML = `<button class="stat" id="gAllBtn" aria-expanded="${!$('gAll').hidden}" aria-controls="gAll"><b>${esc(g.count)}</b><small>members now</small></button><div class="stat"><b>${recent('join')}</b><small>joined in the last 7 days</small></div><div class="stat"><b>${recent('leave')}</b><small>left in the last 7 days</small></div><div class="stat"><b>${(g.members || []).filter(m => !m.inGuild).length}</b><small>former members seen</small></div>`;
       $('gFilter').innerHTML = FILTERS.map(([k, l]) => `<button data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join('');
       const list = ev.filter(e => filter === 'all' || e.type === filter);
       const what = e => e.type === 'join' ? '<span class="pos">Joined</span>' : e.type === 'leave' ? '<span class="neg">Left</span>' : 'Renamed';
@@ -598,6 +601,7 @@ setAuto();
       size.push({ t: new Date(g.since).getTime(), v: n });
       lineChart($('gChart'), size.reverse(), { name: 'Members', step: true, fmt: v => String(Math.round(v * 10) / 10) });
       health();
+      drawAll();
       search();
     };
     // Guild health: last logins come from each member's own profile (progress.js), the rest from the roster.
@@ -619,6 +623,23 @@ setAuto();
     for (const [id, k] of [['hDays', 'h_days'], ['hLvl', 'h_lvl']]) $(id).addEventListener('change', () => { store.set(k, $(id).value); hShown = 30; health(); });
     $('hFilter').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (b) { hf = b.dataset.h; hShown = 30; health(); } });
     $('hMore').addEventListener('click', () => { hShown += 100; health(); });
+    // Full member list, opened by clicking "members now". Click a column to sort, again to reverse.
+    let sortBy = 'name', back = false;
+    const COLS = [['name', 'Name', m => full(m), ''], ['cls', 'Class', m => (CLASS[m.classId] || ['?'])[0], 'hm'], ['level', 'Level', m => -(m.level || 0), ''], ['rank', 'Rank', m => m.rank ?? 99, ''], ['login', 'Last login', m => -((L[m.id] && L[m.id].login) || 0), '']];
+    const drawAll = () => {
+      if ($('gAll').hidden) return;
+      const val = COLS.find(c => c[0] === sortBy)[2], cmp = (a, b) => typeof a === 'string' ? a.localeCompare(b) : a - b;
+      const rows = (guilds[pick].members || []).filter(m => m.inGuild).sort((a, b) => (back ? -1 : 1) * cmp(val(a), val(b)) || full(a).localeCompare(full(b)));
+      $('gAll').innerHTML = `<h3 style="margin-top:18px;font-size:17px">All members (${rows.length})</h3><div class="scroll"><table><thead><tr>${COLS.map(([k, l, , c]) => `<th class="${c}"${k === sortBy ? ` aria-sort="${back ? 'descending' : 'ascending'}"` : ''}><button data-s="${k}">${l}${k === sortBy ? (back ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(m => { const t = L[m.id] && L[m.id].login; return `<tr><td>${esc(full(m))}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td>${rank(m.rank)}</td><td>${t ? esc(fmtDay(t)) : '<span class="note">unknown</span>'}</td></tr>`; }).join('')}</tbody></table></div><div class="bar"><button class="ghost" data-close>Hide member list</button></div>`;
+    };
+    const toggleAll = () => { $('gAll').hidden = !$('gAll').hidden; $('gAllBtn').setAttribute('aria-expanded', !$('gAll').hidden); drawAll(); };
+    $('gStats').addEventListener('click', e => { if (e.target.closest('#gAllBtn')) toggleAll(); });
+    $('gAll').addEventListener('click', e => {
+      if (e.target.closest('[data-close]')) { toggleAll(); $('gAllBtn').focus(); $('gAllBtn').scrollIntoView({ block: 'center' }); return; }
+      const b = e.target.closest('button[data-s]'); if (!b) return;
+      back = b.dataset.s === sortBy && !back; sortBy = b.dataset.s; drawAll();
+      $('gAll').querySelector(`[data-s=${sortBy}]`).focus();
+    });
     const search = () => {
       const g = guilds[pick], q = $('gQ').value.trim().toLowerCase();
       if (!q) { $('gFound').innerHTML = ''; return; }
@@ -655,7 +676,7 @@ if (window.WOWF_DATA) {
   if (D.source !== 'web' && D.updatedIso && Date.now() - new Date(D.updatedIso) > 30 * 60e3)
     $('err').textContent = 'This data is from ' + new Date(D.updatedIso).toLocaleString() + '. The Start dashboard window seems to be closed: double-click WoW Forever dashboard on your desktop to get fresh data.';
   // Reload for fresh data every 5 minutes, but not while you're using the Auction House search.
-  setInterval(() => { if (location.hash !== '#ah' && !(location.hash === '#guild' && $('gQ').value) && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) location.reload(); }, 5*60*1000);
+  setInterval(() => { if (location.hash !== '#ah' && !(location.hash === '#guild' && ($('gQ').value || !$('gAll').hidden)) && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) location.reload(); }, 5*60*1000);
 
   // ---------- Auction House: best leatherworking craft ----------
   {
