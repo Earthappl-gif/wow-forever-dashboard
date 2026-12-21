@@ -46,7 +46,7 @@ GitHub can start a scheduled run a few minutes late, and pauses the schedule if 
 2. **Share**: add your officers as editors, and set **General access** to **Anyone with the link**, **Viewer**.
 3. Copy the sheet's address and save it as the repository secret `OFFICER_SHEET_URL`.
 
-Write a member's full name (first name and surname). The type `Keep` takes someone off the kick list, and `Recruit` is for someone you want to invite. Anyone who has the sheet's link, or the dashboard password, can read the notes. Without a sheet, notes stay in your own browser.
+Write a member's full name (first name and surname). The type `Keep` takes someone off the kick list, `Recruit` is for someone you want to invite, and `Invited` records who invited a member: put the inviter in the `Officer` column. The Guild tab then shows "Invited by" under the name. Anyone who has the sheet's link, or the dashboard password, can read the notes. Without a sheet, notes stay in your own browser.
 
 ## Setup on your PC (Windows, optional)
 
