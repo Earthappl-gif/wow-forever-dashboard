@@ -169,7 +169,7 @@ Kwark Tas</textarea></label>
   <div class="chips" id="gFilter"></div>
   <div class="scroll"><table><thead><tr><th>When</th><th>What</th><th>Name</th><th>Class</th><th>Level</th><th>Rank</th></tr></thead><tbody id="gRows"></tbody></table></div>
   <div class="bar"><button class="ghost" id="gMore" hidden>Show older changes</button></div>
-  <p class="note">Blizzard only shows who is in the guild right now, so the Start dashboard window compares the roster every 10 minutes and writes down who joined and left. "Left" covers both leaving and being removed: the game doesn't say which. It can only see changes while that window is open, so a change is dated to the check that first noticed it, and a gap is shown as "between" two checks. The history is kept in guild-history.json in the dashboard folder.</p>
+  <p class="note" id="gHow">Blizzard only shows who is in the guild right now, so the Start dashboard window compares the roster every 10 minutes and writes down who joined and left. "Left" covers both leaving and being removed: the game doesn't say which. It can only see changes while that window is open, so a change is dated to the check that first noticed it, and a gap is shown as "between" two checks. The history is kept in guild-history.json in the dashboard folder.</p>
 </section>
 
 <script src="data.js"></script>
@@ -357,6 +357,7 @@ setAuto();
   const day = iso => iso ? new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
   const shortDay = iso => iso ? new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short' }) : '';
   const guilds = (G && Array.isArray(G.guilds)) ? G.guilds : [];
+  if (G && G.source === 'web') $('gHow').textContent = 'Blizzard only shows who is in the guild right now, so a GitHub job compares the roster about every 15 minutes and writes down who joined and left, also while your PC is off. "Left" covers both leaving and being removed: the game doesn\'t say which. A change is dated to the check that first noticed it, and a longer gap is shown as "between" two checks.';
   if (!guilds.length) {
     $('gSub').textContent = G
       ? 'None of your characters is in a guild that Blizzard can show yet.' + (G.errors && G.errors.length ? ' ' + G.errors.join(' ') : '')

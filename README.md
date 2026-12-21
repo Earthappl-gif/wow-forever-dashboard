@@ -10,14 +10,20 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 
 ## Web version
 
-**Paused for now** (the repository is private). When turned on, the page is published at https://earthappl-gif.github.io/wow-forever-dashboard/. A GitHub job (`.github/workflows/pages.yml`) fetches the characters every 15 minutes and republishes it.
+The page is published at https://earthappl-gif.github.io/wow-forever-dashboard/. A GitHub job (`.github/workflows/pages.yml`) runs about every 15 minutes, also while your PC is off. It fetches the characters in `characters.txt` and their guild roster, updates the guild history (who joined, left or was renamed) and republishes the page with the Guild, BiS and leatherworking pages.
 
-It needs two repository secrets, set once under **Settings > Secrets and variables > Actions**:
+**The web page is public.** Anyone with the address can see your characters, gear and the guild history. Free GitHub Pages needs a public repository, so the code and the guild history on the `data` branch are public too. Your Blizzard Client ID and secret are not: they stay in encrypted repository secrets and never go into the page.
 
-- `BLIZZARD_CLIENT_ID`
-- `BLIZZARD_CLIENT_SECRET`
+The guild history is kept in `guild-history.json` on the `data` branch: one commit per day, so an older day can be recovered. It is separate from the history the Start dashboard window keeps on your PC.
 
-GitHub keeps them encrypted and hides them from logs; they are never written into the page.
+Turn it on once:
+
+1. **Settings > Secrets and variables > Actions > New repository secret**: add `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET`.
+2. **Settings > General**, at the bottom: change the visibility to **Public**.
+3. **Settings > Pages**: under **Source**, choose **GitHub Actions**.
+4. **Actions > Refresh dashboard > Run workflow**. After a minute or two the page is live.
+
+GitHub can start a scheduled run a few minutes late, and pauses the schedule if the repository has had no activity for 60 days (it emails you; one click on **Enable workflow** restarts it).
 
 ## Setup on your PC (Windows, optional)
 
@@ -49,6 +55,6 @@ To add or remove characters, edit `characters.txt` in that same folder (`%LOCALA
 | `bis-tracker.html` | Your Enhancement Shaman BiS Tracker as a page of the dashboard. It ticks off the gear your Shaman is wearing. |
 | `lw-specializations.html` | Your Leatherworking specializations page. |
 | `characters.txt` | Your character names. |
-| `scripts/fetch.mjs` | The web version's fetcher, run by GitHub every 15 minutes. |
+| `scripts/fetch.mjs` | The web version's fetcher, run by GitHub every 15 minutes. Also keeps the guild history. |
 
 `data.js` is generated on your PC and is not stored in this repository.
