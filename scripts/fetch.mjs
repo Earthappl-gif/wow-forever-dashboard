@@ -352,6 +352,17 @@ function parseCsv(text) {
   rows.at(-1).push(cell);
   return rows;
 }
+// The tab "Invites" is filled by the Guild Invite Log add-on (guild-invites/). Google answers with the first
+// tab when it doesn't exist, so check the column names.
+async function readInvites(key) {
+  try {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${key}/gviz/tq?tqx=out:csv&headers=1&sheet=Invites`);
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('text/csv')) return [];
+    const [head, ...body] = parseCsv(await r.text());
+    if (head[0] !== 'Member' || head[1] !== 'Invited by') return [];
+    return body.filter(row => row[0] && row[1]).slice(-5000).map(row => ({ name: row[0].slice(0, 60), type: 'invited', note: '', officer: row[1].slice(0, 60) }));
+  } catch { return []; }
+}
 async function readSheet(link) {
   const key = link.match(/\/spreadsheets\/d\/([\w-]{20,})/)?.[1], tab = link.match(/[#&?]gid=(\d+)/)?.[1] || '0';
   if (!key) return { rows: [], error: 'The secret OFFICER_SHEET_URL is not a Google Sheets link.' };
@@ -364,12 +375,12 @@ async function readSheet(link) {
     if (col.name < 0 || col.note < 0) return { url, rows: [], error: 'The first row of the sheet must have the column names Name, Type, Note and Officer.' };
     const text = (row, k, max) => (row[col[k]] || '').trim().slice(0, max);
     const rows = body.map(row => ({ name: text(row, 'name', 60), type: text(row, 'type', 20).toLowerCase(), note: text(row, 'note', 500), officer: text(row, 'officer', 40) })).filter(x => x.name).slice(0, 3000);
-    return { url, rows };
+    return { url, rows: [...rows, ...await readInvites(key)] };
   } catch { return { url, rows: [], error: 'Google could not be reached during the last refresh.' }; }
 }
 const sheetLink = (process.env.OFFICER_SHEET_URL || '').trim();
 const sheet = sheetLink ? await readSheet(sheetLink) : null;
-if (sheet) console.log(sheet.error ? `Officer sheet: ${sheet.error}` : `Officer sheet: ${sheet.rows.length} rows`);
+if (sheet) console.log(sheet.error ? `Officer sheet: ${sheet.error}` : `Officer sheet: ${sheet.rows.length} rows, of which ${sheet.rows.filter(x => x.type === 'invited').length} invites`);
 
 // ---------- Site ----------
 mkdirSync('site', { recursive: true });
