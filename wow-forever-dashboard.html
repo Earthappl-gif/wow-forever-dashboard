@@ -776,7 +776,7 @@ setAuto();
     // Shared notes come from the officers' Google Sheet. Without a sheet, notes and recruits stay in this browser.
     const sheet = O.sheet, sheetRows = (sheet ? sheet.rows : []).filter(x => x.type !== 'invited');
     const inSheet = new Map();
-    for (const x of sheetRows) { const k = sameName(x.name); inSheet.set(k, [...(inSheet.get(k) || []), x]); }
+    for (const x of sheetRows) if (x.type !== 'alt') { const k = sameName(x.name); inSheet.set(k, [...(inSheet.get(k) || []), x]); }
     const sheetNotes = name => (inSheet.get(sameName(name)) || []).filter(x => x.note || x.officer).map(x => `<div>${esc(x.note)}${x.officer ? ` <span class="note">(${esc(x.officer)})</span>` : ''}</div>`).join('') || '–';
     const isType = (name, type) => (inSheet.get(sameName(name)) || []).some(x => x.type === type);
     const jget = (k, d) => { try { return JSON.parse(store.get(k)) ?? d; } catch (e) { return d; } };
@@ -787,8 +787,69 @@ setAuto();
     const noteInfo = sheet
       ? `<p class="note">${sheet.error ? `<span class="neg">${esc(sheet.error)}</span> ` : ''}Notes come from the officers' Google Sheet and appear here after the next refresh.${sheet.url ? ` <a href="${esc(sheet.url)}" target="_blank" rel="noopener">Open the sheet</a>` : ''}</p>`
       : officerView ? '' : '<p class="note">Notes are saved in this browser only, so other officers do not see them.</p>';
+    // ---------- Gear history, players with alts, weekly summary (guild-activity.json) ----------
+    const A = O.activity || { since: null, items: {}, gear: {}, levels: {}, away: [] };
+    const dayKey = d => { const x = new Date(d); return [x.getFullYear(), x.getMonth() + 1, x.getDate()].map(n => String(n).padStart(2, '0')).join('-'); };
+    const dayText = k => new Date(k + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'short' });
+    const itemLink = id => { const i = A.items[id]; return i ? `<span class="q-${esc(i[1])}">${whA(id, esc(i[0]))}</span>` : '–'; };
+    const slotName = k => { const t = String(k).toLowerCase().replace(/_\d$/, '').replace(/_/g, ' '); return t[0].toUpperCase() + t.slice(1); };
+    const newGear = (id, days) => (A.gear[id]?.log || []).filter(x => x[0] >= dayKey(Date.now() - days * DAY));
+    // Which characters belong to one player: rows of the sheet with the type Alt (the Note column names the main),
+    // or links made in this browser when there is no sheet.
+    const mainOf = g => {
+      const byName = new Map(g.members.filter(m => m.inGuild).map(m => [sameName(full(m)), m])), byId = new Map(g.members.map(m => [m.id, m])), up = new Map();
+      if (sheet) { for (const x of sheet.rows) if (x.type === 'alt') { const a = byName.get(sameName(x.name)), b = byName.get(sameName(x.note)); if (a && b && a !== b) up.set(a.id, b.id); } }
+      else for (const [a, b] of Object.entries(jget('o_alts', {}))) if (byId.get(+a)?.inGuild && byId.get(b)?.inGuild) up.set(+a, b);
+      return m => { let id = m.id; for (let i = 0; i < 5 && up.has(id) && up.get(id) !== m.id; i++) id = up.get(id); return byId.get(id); };
+    };
+    const playersOf = g => {
+      const main = mainOf(g), by = new Map();
+      for (const m of g.members) if (m.inGuild) { const p = main(m); if (!by.has(p.id)) by.set(p.id, { main: p, chars: [] }); by.get(p.id).chars.push(m); }
+      const list = [...by.values()];
+      for (const p of list) { p.chars.sort((a, b) => (b === p.main) - (a === p.main) || b.level - a.level); p.last = p.chars.filter(m => idleOf(m) !== null).sort((a, b) => idleOf(a) - idleOf(b))[0]; }
+      return list;
+    };
+    const altLine = g => { const of = new Map(playersOf(g).filter(p => p.chars.length > 1).flatMap(p => p.chars.map(m => [m.id, p]))); return m => { const p = of.get(m.id); return !p ? '' : `<div class="note">${p.main === m ? 'Has alts' : 'Alt of ' + esc(full(p.main))}${p.last && p.last !== m ? `, last on ${esc(full(p.last))} ${idleText(p.last)}` : ''}</div>`; }; };
+    const weekOf = (g, back) => {
+      const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (start.getDay() + 6) % 7 - 7 * back);
+      const end = new Date(start); end.setDate(end.getDate() + 7);
+      const a = dayKey(start), last = new Date(end); last.setDate(last.getDate() - 1); const z = dayKey(last), byId = new Map(g.members.map(m => [m.id, m]));
+      const ev = (g.events || []).filter(e => new Date(e.t) >= start && new Date(e.t) < end), within = k => k >= a && k <= z;
+      const ups = g.members.filter(m => m.inGuild).map(m => { const l = A.levels[m.id] || [], to = l.filter(x => x[0] <= z).at(-1), from = l.filter(x => x[0] < a).at(-1) || l[0]; return { m, from: from?.[1], to: to?.[1] }; }).filter(x => x.to > x.from).sort((x, y) => y.to - x.to || (y.to - y.from) - (x.to - x.from));
+      const away = A.away.filter(x => within(x[0]) && byId.get(x[1])?.inGuild).map(x => ({ m: byId.get(x[1]), day: x[0] }));
+      const gear = g.members.filter(m => m.inGuild).map(m => ({ m, items: (A.gear[m.id]?.log || []).filter(x => within(x[0])) })).filter(x => x.items.length).sort((x, y) => y.items.length - x.items.length);
+      return { start, last, joined: ev.filter(e => e.type === 'join'), left: ev.filter(e => e.type === 'leave'), ups, away, gear };
+    };
+    const names = (l, f, max = 15) => l.length ? l.slice(0, max).map(f).join(', ') + (l.length > max ? ` and ${l.length - max} more` : '') : 'nobody';
+    const weekText = (g, w) => [`${g.name}, ${dayText(dayKey(w.start))} to ${dayText(dayKey(w.last))}`, `Joined (${w.joined.length}): ${names(w.joined, full)}`, `Left (${w.left.length}): ${names(w.left, full)}`,
+      `Levelled up (${w.ups.length}): ${names(w.ups, x => `${full(x.m)} ${x.from} to ${x.to}`)}`, `Went inactive (${w.away.length}): ${names(w.away, x => full(x.m))}`, `Most new gear: ${names(w.gear, x => `${full(x.m)} (${x.items.length})`, 5)}`].join('\n');
     const SLOTS = 17;   // head to ranged, without shirt and tabard
     const TABS = {
+      week: ['Weekly summary', g => {
+        const back = +opt('week', 0), first = new Date(g.since), weeks = Math.min(26, Math.ceil((Date.now() - first) / (7 * DAY)) + 1), w = weekOf(g, back);
+        const box = (title, list, f) => `<h3>${title} (${list.length})</h3><p>${names(list, f, 60)}</p>`;
+        return `<div class="opts">${sel('week', 'Week', Array.from({ length: weeks }, (_, i) => { const x = weekOf(g, i); return [i, i === 0 ? 'This week' : i === 1 ? 'Last week' : `${dayText(dayKey(x.start))} to ${dayText(dayKey(x.last))}`]; }), 0)}<button type="button" data-copyweek>Copy as text</button></div>
+          <div class="stats">${[[w.joined.length, 'joined'], [w.left.length, 'left'], [w.ups.length, 'levelled up'], [w.away.length, 'went inactive']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+          ${box('Joined', w.joined, e => esc(full(e)))}${box('Left', w.left, e => esc(full(e)))}
+          ${box('Levelled up', w.ups, x => `${esc(full(x.m))} <span class="note">${x.from} to</span> ${x.to >= 60 ? `<span class="ok">${x.to}</span>` : x.to}`)}
+          ${box('Went inactive', w.away, x => `${esc(full(x.m))} <span class="note">(${esc(dayText(x.day))})</span>`)}
+          ${box('Got new gear', w.gear, x => `${esc(full(x.m))} <span class="note">(${x.items.length})</span>`)}
+          <p class="note">Weeks run from Monday to Sunday. Inactive means no login for 14 days, on the day they reached it; people who left the guild since are not listed.${A.since ? ` Levels, inactivity and gear are tracked from ${esc(day(A.since))}.` : ' Levels, inactivity and gear appear after the next refresh.'}</p>`;
+      }],
+      players: ['Players and alts', g => {
+        const all = playersOf(g), only = opt('pl', 'all') === 'alts', multi = all.filter(p => p.chars.length > 1);
+        const rows = (only ? multi : all).sort((a, b) => b.chars.length - a.chars.length || full(a.main).localeCompare(full(b.main)));
+        const last = new Map(); for (const p of all) for (const m of p.chars) { const s = full(m).split(' ').slice(1).join(' '); if (s) { const k = sameName(s); if (!last.has(k)) last.set(k, new Map()); last.get(k).set(m.id, { m, p }); } }
+        const maybe = [...last.values()].map(x => [...x.values()]).filter(x => x.length > 1 && new Set(x.map(y => y.p)).size > 1);
+        const links = Object.entries(jget('o_alts', {})), byId = new Map(g.members.map(m => [m.id, m]));
+        return `<div class="stats">${[[all.length, 'players'], [all.reduce((n, p) => n + p.chars.length, 0), 'characters'], [multi.length, 'players with alts']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+          <p class="note">${sheet ? 'To link an alt, add a row to the officer sheet: the alt as the name, Alt as the type, and the main character in the Note column.' : officerView ? 'Links between characters are made by hand, because Blizzard keeps accounts private.' : 'Blizzard keeps accounts private, so you link alts by hand. Links are saved in this browser only until the officer sheet is connected.'}</p>
+          ${sheet || officerView ? '' : `<form class="opts" id="oAlt"><label>Alt<input name="a" list="oNames" required></label><label>Main character<input name="b" list="oNames" required></label><button>Link</button></form><datalist id="oNames">${g.members.filter(m => m.inGuild).map(m => `<option value="${esc(full(m))}">`).join('')}</datalist><p class="msg" id="oAltMsg" role="alert" style="margin:0"></p>
+          ${links.length ? `<p class="note">Linked: ${links.map(([a, b]) => `${esc(full(byId.get(+a) || { name: '?' }))} to ${esc(full(byId.get(b) || { name: '?' }))} <button class="ghost small" data-unalt="${esc(a)}">Undo</button>`).join(' ')}</p>` : ''}`}
+          ${maybe.length ? `<h3>Maybe the same player (${maybe.length})</h3><p class="note">These share a surname. That can be a coincidence, so nothing is linked by itself.</p>${tableOf(['Surname', 'Characters'], maybe.map(x => [esc(full(x[0].m).split(' ').slice(1).join(' ')), x.map(y => esc(full(y.m)) + ` <span class="note">(${esc(y.m.level)})</span>`).join(', ')]), '')}` : ''}
+          <h3>Roster by player</h3><div class="opts">${sel('pl', 'Show', [['all', 'Everyone'], ['alts', 'Only players with alts']], 'all')}</div>
+          ${tableOf(['Player', 'Characters', 'Last login', ['On', 'hm']], rows.map(p => [esc(full(p.main)), p.chars.map(m => `<div>${p.chars.length > 1 ? esc(full(m)) + ' ' : ''}${cls(m.classId)} ${esc(m.level)}</div>`).join(''), p.last ? idleText(p.last) : '<span class="note">unknown</span>', p.last ? esc(full(p.last)) : '–']), 'No linked alts yet.')}`;
+      }],
       moves: ['Joined and left', g => {
         const days = +opt('days', 30), ev = (g.events || []).filter(e => e.type !== 'rename' && new Date(e.t) >= Date.now() - days * DAY).reverse();
         const byId = new Map((g.members || []).map(m => [m.id, m]));
@@ -815,7 +876,7 @@ setAuto();
       board: ['Progress board', g => {
         const all = g.members.filter(m => m.inGuild).map(m => ({ m, d: info[m.id] })), sixty = all.filter(x => x.m.level >= 60);
         const sub = opt('board', 'raid'), prof = opt('prof', 'Leatherworking'), minBlue = +opt('blue', 14), act = x => idleOf(x.m) !== null && idleOf(x.m) <= 14;
-        const nav = `<div class="chips">${[['raid', 'Raid readiness'], ['t05', 'Tier 0.5'], ['prof', 'Professions']].map(([k, l]) => `<button data-ob="${k}" aria-pressed="${k === sub}">${l}</button>`).join('')}</div>`;
+        const nav = `<div class="chips">${[['raid', 'Raid readiness'], ['gear', 'Gear history'], ['t05', 'Tier 0.5'], ['prof', 'Professions']].map(([k, l]) => `<button data-ob="${k}" aria-pressed="${k === sub}">${l}</button>`).join('')}</div>`;
         if (!Object.keys(info).length) return nav + '<p class="note">Member details are not loaded yet. They appear after the next refresh.</p>';
         if (sub === 'prof') {
           const names = [...new Set(Object.values(info).flatMap(d => (d.profs || []).map(p => p[0])))].sort();
@@ -824,6 +885,17 @@ setAuto();
           return nav + `<div class="opts">${sel('prof', 'Profession', names.map(n => [n, `${n} (${has(n).length})`]), pick)}</div>
             <div class="stats"><div class="stat"><b>${rows.length}</b><small>members have it</small></div><div class="stat"><b>${rows.filter(x => x.s >= 300).length}</b><small>at 300 skill</small></div><div class="stat"><b>${rows.filter(act).length}</b><small>active in the last 14 days</small></div></div>
             ${tableOf(['Name', 'Skill', 'Level', ['Class', 'hm'], 'Last login'], rows.map(x => [esc(full(x.m)), x.s, esc(x.m.level), cls(x.m.classId), idleText(x.m)]), 'Nobody has this profession.')}`;
+        }
+        if (sub === 'gear') {
+          const days = +opt('gdays', 30), open = +opt('gear', 0), rows = all.filter(x => A.gear[x.m.id]).map(x => ({ ...x, n: newGear(x.m.id, days) })).sort((a, b) => b.n.length - a.n.length || b.m.level - a.m.level || full(a.m).localeCompare(full(b.m)));
+          if (!rows.length) return nav + '<p class="note">Gear is saved from the next refresh on.</p>';
+          const o = rows.find(x => x.m.id === open), G = o && A.gear[open];
+          const detail = !o ? '' : `<h3>${esc(full(o.m))} <button class="ghost small" data-gear="0">Close</button></h3>
+            ${tableOf(['First seen', 'Slot', 'New item', 'Replaced'], G.log.slice().reverse().map(x => [esc(dayText(x[0])), esc(slotName(x[1])), itemLink(x[2]), x[3] ? itemLink(x[3]) : '–']), `No new gear since ${esc(dayText(G.since))}.`)}
+            <h3>Wearing at last logout</h3>${tableOf(['Slot', 'Item'], Object.entries(G.now).map(([k, id]) => [esc(slotName(k)), itemLink(id)]), 'Nothing.')}`;
+          return nav + `<div class="opts">${sel('gdays', 'Period', [[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [3650, 'Since tracking started']], 30)}</div>${detail}
+            <h3>Who is gearing up</h3>${tableOf(['Name', 'New items', 'Latest', ['Blue gear', 'hm'], ['Epics', 'hm'], 'Level', ['Class', 'hm']], rows.map(x => [`<button class="ghost small" data-gear="${esc(x.m.id)}">${esc(full(x.m))}</button>`, x.n.length, x.n.length ? `${itemLink(x.n.at(-1)[2])} <span class="note">${esc(dayText(x.n.at(-1)[0]))}</span>` : '–', x.d?.blue != null ? x.d.blue + ' of ' + SLOTS : '–', x.d?.epics ?? '–', esc(x.m.level), cls(x.m.classId)]), '')}
+            <p class="note">Click a name for all changes. An item counts on the first day someone is seen wearing it at logout, compared with their gear when tracking started. It can be a side set and not always an upgrade. Blizzard only shares gear from level 10.</p>`;
         }
         if (sub === 't05') {
           const T = (window.WOWF_PROGRESS || {}).t05, rows = all.filter(x => x.d?.t05 > 0 || x.d?.t05now >= 0).sort((a, b) => b.d.t05 - a.d.t05 || full(a.m).localeCompare(full(b.m)));
@@ -842,18 +914,18 @@ setAuto();
         const max = Math.max(...g.members.filter(m => m.inGuild).map(m => m.rank ?? 0));
         const all = g.members.filter(m => m.inGuild), cand = all.filter(m => m.rank >= from && m.level <= lvl && idleOf(m) !== null && idleOf(m) >= idle);
         const rows = cand.filter(m => !isKept(m)).sort((a, b) => idleOf(b) - idleOf(a));
-        const kept = cand.filter(isKept);
+        const kept = cand.filter(isKept), alt = altLine(g);
         const classes = Object.keys(CLASS).map(Number).map(id => { const c = all.filter(m => m.classId === id); return { id, n: c.length, s: c.filter(m => m.level >= 60).length, a: c.filter(m => m.level >= 60 && idleOf(m) !== null && idleOf(m) <= 14).length }; }).sort((a, b) => a.a - b.a || a.s - b.s);
         const rec = jget('o_recruits', []), found = sheetRows.filter(x => x.type === 'recruit');
-        const members = new Set(all.map(m => sameName(full(m)))), strangers = [...new Set(sheetRows.filter(x => x.type !== 'recruit' && !members.has(sameName(x.name))).map(x => x.name))];
+        const members = new Set(all.map(m => sameName(full(m)))), strangers = [...new Set(sheetRows.filter(x => x.type !== 'recruit' && x.type !== 'alt' && !members.has(sameName(x.name))).map(x => x.name))];
         const recruits = sheet ? `<h3>Recruits (${found.length})</h3>${tableOf(['Name', 'Note', 'Status'], found.map(x => [esc(x.name), esc(x.note) + (x.officer ? ` <span class="note">(${esc(x.officer)})</span>` : ''), members.has(sameName(x.name)) ? '<span class="ok">In the guild</span>' : 'Not in the guild']), 'No recruits yet. Add a row to the sheet with the type Recruit.')}
           ${strangers.length ? `<p class="note">In the sheet, but not in the guild: ${strangers.map(esc).join(', ')}. Check the spelling, or remove the row if they left.</p>` : ''}
-          <p class="note">In the sheet, write Keep as the type to take someone off the kick list, Recruit for someone you want to invite, and Invited for a new member, with who invited them in the Officer column.</p>` : null;
+          <p class="note">In the sheet, write Keep as the type to take someone off the kick list, Recruit for someone you want to invite, Alt to link an alt (with the main character as the note), and Invited for a new member, with who invited them in the Officer column.</p>` : null;
         return `<h3>Kick candidates (${rows.length})</h3>
           <div class="opts">${sel('kidle', 'No login for', [[14, '14 days'], [21, '21 days'], [30, '30 days'], [45, '45 days'], [60, '60 days']], 30)}${sel('klvl', 'Level at most', [20, 30, 40, 50, 60].map(v => [v, v === 60 ? 'Any level' : v]), 60)}${sel('krank', 'Rank', Array.from({ length: Math.max(1, max) }, (_, i) => [i + 1, i + 1 === max ? 'Rank ' + max + ' (lowest)' : 'Rank ' + (i + 1) + ' or lower']), 3)}</div>
-          ${tableOf(['Name', 'Last login', 'Level', ['Rank', 'hm'], ['Class', 'hm'], ...noteHead], rows.map(m => [esc(full(m)), idleText(m), esc(m.level), rank(m.rank), cls(m.classId), ...noteCell(m).map(c => sheet ? c : `<div class="nk">${c}<button class="ghost small" data-keep="${esc(m.id)}">Keep</button></div>`)]), 'Nobody matches.')}
+          ${tableOf(['Name', 'Last login', 'Level', ['Rank', 'hm'], ['Class', 'hm'], ...noteHead], rows.map(m => [esc(full(m)) + alt(m), idleText(m), esc(m.level), rank(m.rank), cls(m.classId), ...noteCell(m).map(c => sheet ? c : `<div class="nk">${c}<button class="ghost small" data-keep="${esc(m.id)}">Keep</button></div>`)]), 'Nobody matches.')}
           ${kept.length ? `<p class="note">Kept off this list: ${kept.map(m => `${esc(full(m))}${sheet || officerView ? '' : ` <button class="ghost small" data-keep="${esc(m.id)}">Undo</button>`}`).join(sheet || officerView ? ', ' : ' ')}</p>` : ''}
-          <p class="note">Members below level 10 are never listed, because Blizzard hides their last login. A character can be someone's alt.</p>
+          <p class="note">Members below level 10 are never listed, because Blizzard hides their last login. A character can be someone's alt: linked alts say so under the name.</p>
           <h3>Who to recruit</h3><p class="note">Classes with the fewest active level 60 members are at the top.</p>
           ${tableOf(['Class', 'Active level 60', 'All level 60', 'All levels'], classes.map(c => [cls(c.id), c.a, c.s, c.n]), '')}
           ${recruits ?? (officerView ? '' : `<h3>Recruits (${rec.length})</h3><form class="opts" id="oRec"><label>Name<input name="n" maxlength="40" required style="max-width:none"></label><button>Add recruit</button></form>
@@ -861,7 +933,7 @@ setAuto();
       }],
     };
     const drawO = () => {
-      const g = guilds[pick], tab = TABS[opt('tab', 'moves')] ? opt('tab', 'moves') : 'moves';
+      const g = guilds[pick], tab = TABS[opt('tab', 'week')] ? opt('tab', 'week') : 'week';
       $('oSub').textContent = `${g.name}, ${g.count} members. Last checked ${day(g.lastCheck)}.`;
       $('oTabs').innerHTML = Object.entries(TABS).map(([k, [l]]) => `<button data-ot="${k}" aria-pressed="${k === tab}">${l}</button>`).join('') + (officerView ? '' : '<a class="pick" href="?view=officer#officers" target="_blank" rel="noopener">Open officer view</a>');
       $('oBody').innerHTML = TABS[tab][1](g);
@@ -878,9 +950,19 @@ setAuto();
     });
     $('oBody').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.ob) { store.set('o_board', b.dataset.ob); drawO(); }
+      if (b.dataset.gear) { store.set('o_gear', b.dataset.gear); drawO(); }
+      else if (b.dataset.unalt) { const l = jget('o_alts', {}); delete l[b.dataset.unalt]; store.set('o_alts', JSON.stringify(l)); drawO(); }
+      else if ('copyweek' in b.dataset) { const g = guilds[pick]; navigator.clipboard.writeText(weekText(g, weekOf(g, +opt('week', 0)))).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Could not copy'; }); }
+      else if (b.dataset.ob) { store.set('o_board', b.dataset.ob); drawO(); }
       else if (b.dataset.keep) { const id = Number(b.dataset.keep), k = jget('o_keep', []); store.set('o_keep', JSON.stringify(k.includes(id) ? k.filter(x => x !== id) : [...k, id])); drawO(); }
       else if (b.dataset.unrec) { store.set('o_recruits', JSON.stringify(jget('o_recruits', []).filter(r => String(r.t) !== b.dataset.unrec))); const n = notes(); delete n['r' + b.dataset.unrec]; store.set('o_notes', JSON.stringify(n)); drawO(); }
+    });
+    $('oBody').addEventListener('submit', e => {
+      if (e.target.id !== 'oAlt') return;
+      e.preventDefault();
+      const find = v => guilds[pick].members.find(m => m.inGuild && sameName(full(m)) === sameName(v)), a = find(e.target.a.value), b = find(e.target.b.value);
+      if (!a || !b || a === b) { $('oAltMsg').textContent = a && a === b ? 'Pick two different characters.' : 'Pick both names from the list of members.'; return; }
+      store.set('o_alts', JSON.stringify({ ...jget('o_alts', {}), [a.id]: b.id })); drawO();
     });
     $('oBody').addEventListener('submit', e => { if (e.target.id !== 'oRec') return; e.preventDefault(); const name = e.target.n.value.trim(); if (name) { store.set('o_recruits', JSON.stringify([...jget('o_recruits', []), { t: Date.now(), name }])); drawO(); } });
     $('gQ').addEventListener('input', search);

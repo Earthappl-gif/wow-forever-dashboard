@@ -9,14 +9,14 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 - Tier 0.5 tracker (Home): every step of the quest chain as done, in progress or to do, with the date where known, and how often you killed the last boss of each dungeon.
 - Progress history (Progress tab): finished quests, boss kills and levels with dates. Blizzard gives no quest dates, so they count from the day this was added.
 - Guild health (Guild tab): guild size over time, and members who have not logged in for a while or are low level. You choose the limits. Blizzard hides logins below level 10.
-- Officers (Officers tab): who joined and left, members to promote, a progress board (raid readiness, Tier 0.5, professions), kick candidates and recruits. "Open officer view" gives a link (`?view=officer`) without your gold, watchlist and characters. It only hides them on the page: anyone with the dashboard password can open the full page too.
+- Officers (Officers tab): a weekly summary to copy into chat (joined, left, levelled up, went inactive, new gear), the roster by player with linked alts, gear history per member with dates, who joined and left, members to promote, a progress board (raid readiness, Tier 0.5, professions), kick candidates and recruits. "Open officer view" gives a link (`?view=officer`) without your gold, watchlist and characters. It only hides them on the page: anyone with the dashboard password can open the full page too.
 - Gold (Gold tab): type in your gold and get a graph. Blizzard doesn't share gold, so it can't fill in by itself. Kept in your browser only.
 - Alerts (Home): a recipe you know that makes at least the profit you set, and items on your watchlist that pass your price. The watchlist and price history (24 hours to since launch) are on the Auction House tab, kept in your browser only.
 - "Best leatherworking craft right now": every leatherworking recipe ranked by profit (sale price minus the 5% AH cut minus materials), for the Horde, Alliance or Blackwater Auction House on the PvP ruleset. Prices: [Data by Umbral Market](https://umbralmarket.com/forever), refreshed hourly from Blizzard.
 
 ## Web version
 
-The page is published at https://earthappl-gif.github.io/wow-forever-dashboard/. A GitHub job (`.github/workflows/pages.yml`) runs about every 15 minutes, also while your PC is off. It fetches the characters in `characters.txt` and their guild roster, updates the guild history (who joined, left or was renamed) and republishes the page with the Guild and leatherworking pages.
+The page is published at https://earthappl-gif.github.io/wow-forever-dashboard/. A GitHub job (`.github/workflows/pages.yml`, started by `timer.yml`) runs about every 15 minutes, also while your PC is off. It fetches the characters in `characters.txt` and their guild roster, updates the guild history (who joined, left or was renamed) and republishes the page with the Guild and leatherworking pages.
 
 **The data is locked with a password.** Free GitHub Pages needs a public repository, so anyone can open the page and download its files. The job therefore encrypts all fetched data (characters, guild roster, joins and leaves, last logins, progress) with the shared password, on the page and on the `data` branch (AES-256-GCM, key from the password with PBKDF2). The page asks for the password and decrypts in the browser; "Remember on this device" keeps the key there until you press **Lock**.
 
@@ -29,7 +29,7 @@ What that means:
 
 To change the password (for example when an officer leaves): add the current one as the secret `DASHBOARD_PASSWORD_OLD`, change `DASHBOARD_PASSWORD` to the new one, and run **Actions > Refresh dashboard**. When it is green, delete `DASHBOARD_PASSWORD_OLD`. Everyone then needs the new password. If you skip the old one, the run stops and nothing is lost.
 
-The histories are kept in `guild-history.json`, `progress-history.json` and `guild-logins.json` on the `data` branch: one commit per day, so an older day can be recovered. It is separate from the history the Start dashboard window keeps on your PC.
+The histories are kept in `guild-history.json`, `progress-history.json`, `guild-logins.json`, `guild-details.json` and `guild-activity.json` on the `data` branch: one commit per day, so an older day can be recovered. It is separate from the history the Start dashboard window keeps on your PC.
 
 Turn it on once:
 
@@ -38,7 +38,9 @@ Turn it on once:
 3. **Settings > Pages**: under **Source**, choose **GitHub Actions**.
 4. **Actions > Refresh dashboard > Run workflow**. After a minute or two the page is live.
 
-GitHub can start a scheduled run a few minutes late, and pauses the schedule if the repository has had no activity for 60 days (it emails you; one click on **Enable workflow** restarts it).
+GitHub's own schedule proved unreliable, so **Refresh timer** (`timer.yml`) starts each refresh and then queues itself for the next round. If the page stops refreshing, click **Run workflow** on *Refresh dashboard* once: that also restarts the timer. To stop the refreshes, disable both workflows in the **Actions** tab.
+
+Optional: under **Settings > Environments > refresh-timer**, set a **Wait timer** of 14 minutes. GitHub then does the waiting itself instead of keeping a machine busy.
 
 ### Shared officer notes (optional)
 
@@ -46,7 +48,7 @@ GitHub can start a scheduled run a few minutes late, and pauses the schedule if 
 2. **Share**: add your officers as editors, and set **General access** to **Anyone with the link**, **Viewer**.
 3. Copy the sheet's address and save it as the repository secret `OFFICER_SHEET_URL`.
 
-Write a member's full name (first name and surname). The type `Keep` takes someone off the kick list, `Recruit` is for someone you want to invite, and `Invited` records who invited a member: put the inviter in the `Officer` column. The Guild tab then shows "Invited by" under the name. Anyone who has the sheet's link, or the dashboard password, can read the notes. Without a sheet, notes stay in your own browser.
+Write a member's full name (first name and surname). The type `Keep` takes someone off the kick list, `Recruit` is for someone you want to invite, `Alt` links an alt to a main character (write the main's full name in `Note`), and `Invited` records who invited a member: put the inviter in the `Officer` column. The Guild tab then shows "Invited by" under the name. Anyone who has the sheet's link, or the dashboard password, can read the notes. Without a sheet, notes stay in your own browser.
 
 ### Who invited whom, automatically (optional)
 
