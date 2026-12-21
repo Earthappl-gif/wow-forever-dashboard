@@ -48,6 +48,17 @@ GitHub can start a scheduled run a few minutes late, and pauses the schedule if 
 
 Write a member's full name (first name and surname). The type `Keep` takes someone off the kick list, `Recruit` is for someone you want to invite, and `Invited` records who invited a member: put the inviter in the `Officer` column. The Guild tab then shows "Invited by" under the name. Anyone who has the sheet's link, or the dashboard password, can read the notes. Without a sheet, notes stay in your own browser.
 
+### Who invited whom, automatically (optional)
+
+Blizzard's website data has no inviter, but the game keeps the last 100 guild events on its server, also from while you were offline. The small add-on in `guild-invites/` reads that log whenever you play, and Windows sends new invites to the tab `Invites` of the officer sheet after you log out.
+
+1. In the officer sheet: **Extensions > Apps Script**. Replace what is there with the text of `guild-invites/sheet-script.gs` and save.
+2. **Deploy > New deployment**, type **Web app**, execute as **Me**, access **Anyone**. Copy the web app address, and keep it to yourself: whoever has it can add rows to that tab.
+3. Double-click `guild-invites/Install guild invites.bat` and paste the address.
+4. Restart the game, log in and log out once.
+
+`%LOCALAPPDATA%\WoWForeverDashboard\guild-invites.log` shows the last result. **Remove guild invites.bat** undoes it. If more than 100 guild events happen between two of your logins, the oldest are lost.
+
 ## Setup on your PC (Windows, optional)
 
 1. Create a free client at [develop.battle.net](https://develop.battle.net/access/clients). Any name works; leave the redirect URL empty.

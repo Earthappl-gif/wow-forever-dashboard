@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Guild Invite Log
+## Notes: Remembers who invited whom to your guild, for the WoW Forever dashboard.
+## Version: 1.0.0
+## SavedVariables: GuildInviteLogDB
+
+GuildInviteLog.lua
