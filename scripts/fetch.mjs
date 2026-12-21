@@ -363,7 +363,7 @@ async function readSheet(link) {
     const col = Object.fromEntries(['name', 'type', 'note', 'officer'].map(k => [k, head.findIndex(h => h.trim().toLowerCase() === k)]));
     if (col.name < 0 || col.note < 0) return { url, rows: [], error: 'The first row of the sheet must have the column names Name, Type, Note and Officer.' };
     const text = (row, k, max) => (row[col[k]] || '').trim().slice(0, max);
-    const rows = body.map(row => ({ name: text(row, 'name', 60), type: text(row, 'type', 20).toLowerCase(), note: text(row, 'note', 500), officer: text(row, 'officer', 40) })).filter(x => x.name).slice(0, 1000);
+    const rows = body.map(row => ({ name: text(row, 'name', 60), type: text(row, 'type', 20).toLowerCase(), note: text(row, 'note', 500), officer: text(row, 'officer', 40) })).filter(x => x.name).slice(0, 3000);
     return { url, rows };
   } catch { return { url, rows: [], error: 'Google could not be reached during the last refresh.' }; }
 }

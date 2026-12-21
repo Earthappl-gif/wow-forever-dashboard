@@ -675,6 +675,10 @@ setAuto();
     const own = new Set(((window.WOWF_DATA || {}).chars || []).map(c => c.prof && c.prof.guild && c.prof.guild.name).filter(Boolean));
     const firstOwn = guilds.findIndex(g => own.has(g.name));
     if (firstOwn > 0) pick = firstOwn;
+    // Who invited whom: rows of the officer sheet with the type Invited, where the Officer column names the inviter.
+    const sameName = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const inviter = new Map((window.WOWF_OFFICERS?.sheet?.rows || []).filter(x => x.type === 'invited' && x.officer).map(x => [sameName(x.name), x.officer]));
+    const byWho = x => { const o = inviter.get(sameName(full(x))); return o ? `<div class="note">Invited by ${esc(o)}</div>` : ''; };
     const FILTERS = [['all', 'Everything'], ['join', 'Joined'], ['leave', 'Left'], ['rename', 'Renamed']];
     const draw = () => {
       const g = guilds[pick];
@@ -689,7 +693,7 @@ setAuto();
       const list = ev.filter(e => filter === 'all' || e.type === filter);
       const what = e => e.type === 'join' ? '<span class="pos">Joined</span>' : e.type === 'leave' ? '<span class="neg">Left</span>' : 'Renamed';
       const when = e => esc(spanText(e.after, e.t));
-      $('gRows').innerHTML = list.length ? list.slice(0, shown).map(e => `<tr><td>${when(e)}</td><td>${what(e)}</td><td>${esc(e.type === 'rename' ? e.name : full(e))}${e.oldName ? ` <span class="note">(was ${esc(e.oldName)})</span>` : ''}</td><td class="hm">${cls(e.classId)}</td><td>${esc(e.level ?? '')}</td><td class="hm">${rank(e.rank)}</td></tr>`).join('')
+      $('gRows').innerHTML = list.length ? list.slice(0, shown).map(e => `<tr><td>${when(e)}</td><td>${what(e)}</td><td>${esc(e.type === 'rename' ? e.name : full(e))}${e.oldName ? ` <span class="note">(was ${esc(e.oldName)})</span>` : ''}${e.type === 'join' ? byWho(e) : ''}</td><td class="hm">${cls(e.classId)}</td><td>${esc(e.level ?? '')}</td><td class="hm">${rank(e.rank)}</td></tr>`).join('')
         : '<tr><td colspan="6" class="note">No changes noticed yet. Every member present on ' + esc(day(g.since)) + ' counts as the starting roster.</td></tr>';
       $('gMore').hidden = list.length <= shown;
       // Newest members: the date each current member was first seen in the roster. Blizzard gives no join date,
@@ -700,7 +704,7 @@ setAuto();
         .map(m => ({ m, e: lastJoin[m.id], t: (lastJoin[m.id] || {}).t || m.firstSeen }))
         .sort((a, b) => new Date(b.t) - new Date(a.t));
       $('gNewNote').textContent = 'Sorted by the date the dashboard first saw them in the guild, newest first. Blizzard does not share real join dates, so the ' + (g.members || []).filter(m => m.before).length + ' members who were already in on ' + shortDay(g.since) + ' (when tracking started) are not listed here.';
-      $('gNew').innerHTML = fresh.length ? fresh.slice(0, 50).map(({ m, e }) => `<tr><td>${e ? when(e) : esc(day(m.firstSeen))}</td><td>${esc(full(m))}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td class="hm">${rank(m.rank)}</td></tr>`).join('')
+      $('gNew').innerHTML = fresh.length ? fresh.slice(0, 50).map(({ m, e }) => `<tr><td>${e ? when(e) : esc(day(m.firstSeen))}</td><td>${esc(full(m))}${byWho(m)}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td class="hm">${rank(m.rank)}</td></tr>`).join('')
         : '<tr><td colspan="5" class="note">Nobody new since tracking started.</td></tr>';
       // Guild size, worked out backwards from today's count with the joins and leaves.
       let n = g.count; const size = [{ t: new Date(g.lastCheck).getTime(), v: n }], byTime = new Map();
@@ -756,7 +760,7 @@ setAuto();
         || (g.events || []).some(e => e.id === m.id && e.oldName && e.oldName.toLowerCase().includes(q)))
         .sort((a, b) => (a.inGuild === b.inGuild ? 0 : a.inGuild ? 1 : -1) || String(a.name).localeCompare(b.name));
       $('gFound').innerHTML = hits.length
-        ? `<table><thead><tr><th>Name</th><th>Status</th><th class="hm">Class</th><th>Level</th><th class="hm">Rank</th><th class="hm">First seen</th></tr></thead><tbody>${hits.slice(0, 100).map(m => `<tr><td>${esc(full(m))}</td><td>${m.inGuild ? 'In the guild' : `<span class="neg">Left ${esc(day(m.leftAt))}</span>`}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td class="hm">${rank(m.rank)}</td><td class="hm">${m.before ? 'already in on ' + esc(shortDay(g.since)) : esc(day(m.firstSeen))}</td></tr>`).join('')}</tbody></table>`
+        ? `<table><thead><tr><th>Name</th><th>Status</th><th class="hm">Class</th><th>Level</th><th class="hm">Rank</th><th class="hm">First seen</th></tr></thead><tbody>${hits.slice(0, 100).map(m => `<tr><td>${esc(full(m))}${byWho(m)}</td><td>${m.inGuild ? 'In the guild' : `<span class="neg">Left ${esc(day(m.leftAt))}</span>`}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td class="hm">${rank(m.rank)}</td><td class="hm">${m.before ? 'already in on ' + esc(shortDay(g.since)) : esc(day(m.firstSeen))}</td></tr>`).join('')}</tbody></table>`
         : '<p class="note">Nobody with that name has been in the guild since tracking started.</p>';
     };
     // ---------- Officers ----------
@@ -770,9 +774,9 @@ setAuto();
     const sel = (k, label, vals, d) => `<label>${label}<select data-o="${k}">${vals.map(([v, l]) => `<option value="${v}"${String(v) === String(opt(k, d)) ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
     const tableOf = (heads, rows, none) => `<div class="scroll"><table><thead><tr>${heads.map(h => { const [t, c] = [].concat(h); return `<th${c ? ` class="${c}"` : ''}>${t}</th>`; }).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map((c, i) => `<td${Array.isArray(heads[i]) ? ` class="${heads[i][1]}"` : ''}>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}" class="note">${none}</td></tr>`}</tbody></table></div>`;
     // Shared notes come from the officers' Google Sheet. Without a sheet, notes and recruits stay in this browser.
-    const sheet = O.sheet, sameName = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const sheet = O.sheet, sheetRows = (sheet ? sheet.rows : []).filter(x => x.type !== 'invited');
     const inSheet = new Map();
-    for (const x of sheet ? sheet.rows : []) { const k = sameName(x.name); inSheet.set(k, [...(inSheet.get(k) || []), x]); }
+    for (const x of sheetRows) { const k = sameName(x.name); inSheet.set(k, [...(inSheet.get(k) || []), x]); }
     const sheetNotes = name => (inSheet.get(sameName(name)) || []).filter(x => x.note || x.officer).map(x => `<div>${esc(x.note)}${x.officer ? ` <span class="note">(${esc(x.officer)})</span>` : ''}</div>`).join('') || '–';
     const isType = (name, type) => (inSheet.get(sameName(name)) || []).some(x => x.type === type);
     const jget = (k, d) => { try { return JSON.parse(store.get(k)) ?? d; } catch (e) { return d; } };
@@ -789,7 +793,7 @@ setAuto();
         const days = +opt('days', 30), ev = (g.events || []).filter(e => e.type !== 'rename' && new Date(e.t) >= Date.now() - days * DAY).reverse();
         const byId = new Map((g.members || []).map(m => [m.id, m]));
         const joined = ev.filter(e => e.type === 'join'), left = ev.filter(e => e.type === 'leave');
-        const row = e => { const m = byId.get(e.id); return [esc(spanText(e.after, e.t)), esc(full(e)), cls(e.classId), esc((e.type === 'join' && m ? m.level : e.level) ?? ''), rank(e.type === 'join' && m ? m.rank : e.rank)]; };
+        const row = e => { const m = byId.get(e.id); return [esc(spanText(e.after, e.t)), esc(full(e)) + (e.type === 'join' ? byWho(e) : ''), cls(e.classId), esc((e.type === 'join' && m ? m.level : e.level) ?? ''), rank(e.type === 'join' && m ? m.rank : e.rank)]; };
         const stay = e => { const m = byId.get(e.id); if (!m) return ''; const joins = (g.events || []).filter(x => x.id === e.id && x.type === 'join' && new Date(x.t) < new Date(e.t)); const from = joins.at(-1)?.t || m.firstSeen, d = Math.floor((new Date(e.t) - new Date(from)) / DAY); return joins.length || !m.before ? (d < 1 ? 'less than a day' : d + (d === 1 ? ' day' : ' days')) : 'since before ' + esc(shortDay(g.since)); };
         const still = joined.filter(e => byId.get(e.id)?.inGuild).length;
         return `<div class="opts">${sel('days', 'Period', [[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [3650, 'Since tracking started']], 30)}</div>
@@ -840,11 +844,11 @@ setAuto();
         const rows = cand.filter(m => !isKept(m)).sort((a, b) => idleOf(b) - idleOf(a));
         const kept = cand.filter(isKept);
         const classes = Object.keys(CLASS).map(Number).map(id => { const c = all.filter(m => m.classId === id); return { id, n: c.length, s: c.filter(m => m.level >= 60).length, a: c.filter(m => m.level >= 60 && idleOf(m) !== null && idleOf(m) <= 14).length }; }).sort((a, b) => a.a - b.a || a.s - b.s);
-        const rec = jget('o_recruits', []), found = (sheet ? sheet.rows : []).filter(x => x.type === 'recruit');
-        const members = new Set(all.map(m => sameName(full(m)))), strangers = [...new Set((sheet ? sheet.rows : []).filter(x => x.type !== 'recruit' && !members.has(sameName(x.name))).map(x => x.name))];
+        const rec = jget('o_recruits', []), found = sheetRows.filter(x => x.type === 'recruit');
+        const members = new Set(all.map(m => sameName(full(m)))), strangers = [...new Set(sheetRows.filter(x => x.type !== 'recruit' && !members.has(sameName(x.name))).map(x => x.name))];
         const recruits = sheet ? `<h3>Recruits (${found.length})</h3>${tableOf(['Name', 'Note', 'Status'], found.map(x => [esc(x.name), esc(x.note) + (x.officer ? ` <span class="note">(${esc(x.officer)})</span>` : ''), members.has(sameName(x.name)) ? '<span class="ok">In the guild</span>' : 'Not in the guild']), 'No recruits yet. Add a row to the sheet with the type Recruit.')}
           ${strangers.length ? `<p class="note">In the sheet, but not in the guild: ${strangers.map(esc).join(', ')}. Check the spelling, or remove the row if they left.</p>` : ''}
-          <p class="note">In the sheet, write Keep as the type to take someone off the kick list, and Recruit for someone you want to invite.</p>` : null;
+          <p class="note">In the sheet, write Keep as the type to take someone off the kick list, Recruit for someone you want to invite, and Invited for a new member, with who invited them in the Officer column.</p>` : null;
         return `<h3>Kick candidates (${rows.length})</h3>
           <div class="opts">${sel('kidle', 'No login for', [[14, '14 days'], [21, '21 days'], [30, '30 days'], [45, '45 days'], [60, '60 days']], 30)}${sel('klvl', 'Level at most', [20, 30, 40, 50, 60].map(v => [v, v === 60 ? 'Any level' : v]), 60)}${sel('krank', 'Rank', Array.from({ length: Math.max(1, max) }, (_, i) => [i + 1, i + 1 === max ? 'Rank ' + max + ' (lowest)' : 'Rank ' + (i + 1) + ' or lower']), 3)}</div>
           ${tableOf(['Name', 'Last login', 'Level', ['Rank', 'hm'], ['Class', 'hm'], ...noteHead], rows.map(m => [esc(full(m)), idleText(m), esc(m.level), rank(m.rank), cls(m.classId), ...noteCell(m).map(c => sheet ? c : `<div class="nk">${c}<button class="ghost small" data-keep="${esc(m.id)}">Keep</button></div>`)]), 'Nobody matches.')}
