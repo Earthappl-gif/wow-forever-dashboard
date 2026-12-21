@@ -39,9 +39,6 @@
     { "id": 15031, "short": "Stratholme", "name": "Stratholme", "boss": "Baron Rivendare", "why": "" },
     { "id": 6146, "short": "Dire Maul", "name": "Dire Maul (King Gordok side)", "boss": "King Gordok", "why": "" }
   ],
-  "known": [
-    { "character": "Ter Apel", "after": "2026-12-21T15:30:13Z", "t": "2026-12-21T20:02:00Z", "quests": ["I See Alcaz Island In Your Future...", "More Components of Importance", "The Right Piece of Lord Valthalak's Amulet", "Final Preparations"] }
-  ],
   "onyxia": {
     "last": ["Drakefire Amulet", "Blood of the Black Dragon Champion"],
     "steps": ["Dragonkin Menace", "The True Masters", "Marshal Windsor", "Abandoned Hope", "A Crumpled Up Note", "A Shred of Hope", "Jail Break!", "Stormwind Rendezvous", "The Great Masquerade", "The Dragon's Eye", "Drakefire Amulet", "Warlord's Command", "Eitrigg's Wisdom", "For The Horde!", "What the Wind Carries", "The Champion of the Horde", "The Testament of Rexxar", "Oculus Illusions", "Emberstrife", "Ascension...", "Blood of the Black Dragon Champion"]

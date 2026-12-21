@@ -6,10 +6,24 @@
 <!-- Same drawing as icon.svg, kept inside the page so it also works from a file on your PC -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZD0iTTMyIDIgNTggMTB2MjBjMCAxNi0xMSAyNi0yNiAzMkMxNyA1NiA2IDQ2IDYgMzBWMTB6IiBmaWxsPSIjMWQyNDMzIiBzdHJva2U9IiNlMmIyNGEiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMiAzMGMtNS03LTgtOS0xMi05YTkgOSAwIDAgMCAwIDE4YzQgMCA3LTIgMTItOXM4LTkgMTItOWE5IDkgMCAwIDEgMCAxOGMtNCAwLTctMi0xMi05eiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTJiMjRhIiBzdHJva2Utd2lkdGg9IjUuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMiA3bDQuNTAwIDZ2MjhoLTlWMTN6IiBmaWxsPSIjZjRmMWU2IiBzdHJva2U9IiMxZDI0MzMiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0yMyA0MWgxOHY1SDIzeiIgZmlsbD0iI2UyYjI0YSIgc3Ryb2tlPSIjMWQyNDMzIiBzdHJva2Utd2lkdGg9IjEuNTAwIi8+PHBhdGggZD0iTTMwIDQ2aDR2OGgtNHoiIGZpbGw9IiNlMmIyNGEiLz48L3N2Zz4=">
 <link rel="apple-touch-icon" href="icon-180.png">
+<meta name="robots" content="noindex">
 <title>WoW Forever characters</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
+/* Until the data is unlocked only the password form shows; "waiting" avoids a flash while a remembered key opens it */
+html.locked body>:not(#gate),html.waiting body{visibility:hidden}
+html.locked body>:not(#gate){display:none!important}
+#gate{max-width:420px;margin:12vh auto 0;padding:24px 20px}
+#gate.inline{max-width:1180px;margin:0 auto;padding:20px max(4vw,16px) 0}
+body:has(#gate.inline){overflow-anchor:none}
+#gate h1{margin:0 0 6px}
+#gate form{display:grid;gap:12px;margin-top:14px}
+#gate.inline form{grid-template-columns:minmax(0,1fr) auto;align-items:end;max-width:560px}
+#gate .chk{display:flex;gap:8px;align-items:center;color:var(--ink)}
+#gate .chk input{min-height:0;width:20px;height:20px}
+#gate.inline h1{font-size:18px}
+#gate.inline .chk,#gate.inline .msg{grid-column:1/-1}
 /* VOICE: a quiet character sheet, the facts big and readable
    IDEA: the in-game character pane laid on a dark stone table
    PICTURE: each character's own render, beside level, item level and gear
@@ -244,15 +258,89 @@ Kwark Tas</textarea></label>
   <p class="note" id="gHow">Blizzard only shows who is in the guild right now, so the Start dashboard window compares the roster every 10 minutes and writes down who joined and left. "Left" covers both leaving and being removed: the game doesn't say which. It can only see changes while that window is open, so a change is dated to the check that first noticed it, and a gap is shown as "between" two checks. The history is kept in guild-history.json in the dashboard folder.</p>
 </section>
 
+<section id="gate" hidden>
+  <h1 id="gateTitle">Guild dashboard</h1>
+  <p class="sub" id="gateSub">Enter the password you got from the guild leadership.</p>
+  <form id="gateForm">
+    <label>Password<input id="gatePw" type="password" autocomplete="current-password" required></label>
+    <button id="gateBtn">Open</button>
+    <label class="chk"><input id="gateKeep" type="checkbox" checked> Remember on this device</label>
+    <p class="msg" id="gateMsg" role="alert" style="margin:0"></p>
+  </form>
+</section>
+
 <script>window.whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };</script>
 <script src="https://wow.zamimg.com/js/tooltips.js" async></script>
 <script src="data.js"></script>
 <script src="guild.js"></script>
 <!-- The progress history and last logins are kept by the web version only; the copy on your PC reads them from there. -->
 <script>document.write('<script src="' + (location.protocol === 'file:' ? 'https://earthappl-gif.github.io/wow-forever-dashboard/' : '') + 'progress.js"><\/script><script src="' + (location.protocol === 'file:' ? 'https://earthappl-gif.github.io/wow-forever-dashboard/' : '') + 'officers.js"><\/script>');</script>
+<script>document.documentElement.classList.add('waiting');</script>
 <script>
-{
+(async () => {
 const $ = id => document.getElementById(id);
+// ---------- Password ----------
+// The web version encrypts its data files (scripts/fetch.mjs). Each one arrives in window.WOWF_LOCKED and is
+// decrypted here into window.WOWF_DATA, WOWF_GUILD, and so on. The key, never the password, can be remembered.
+// The copy on your PC has its own readable data.js and guild.js; only the parts it loads from the web are locked.
+await (async () => {
+  const root = document.documentElement, KEY = 'wowf_key';
+  const open = () => root.classList.remove('waiting', 'locked');
+  const parts = Object.entries(window.WOWF_LOCKED || {});
+  if (!parts.length) return open();
+  const stores = ['localStorage', 'sessionStorage'];
+  const each = f => { for (const s of stores) { try { const v = f(window[s]); if (v) return v; } catch (e) {} } };
+  const forget = () => each(s => { s.removeItem(KEY); });
+  const bytes = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+  const { salt, iterations } = parts[0][1];
+  const unlock = async rawKey => {
+    const key = await crypto.subtle.importKey('raw', rawKey, 'AES-GCM', false, ['decrypt']);
+    const got = await Promise.all(parts.map(async ([name, box]) => [name, JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, key, bytes(box.data))))]));
+    for (const [name, v] of got) window[name] = v;
+  };
+  const lockLink = () => {
+    const b = document.createElement('a');
+    b.className = 'wfl'; b.href = '#'; b.textContent = 'Lock';
+    b.title = 'Forget the password on this device';
+    b.addEventListener('click', e => { e.preventDefault(); forget(); location.reload(); });
+    document.querySelector('.wfin').append(b);
+  };
+  const saved = each(s => s.getItem(KEY));
+  let changed = false;
+  if (saved) {
+    try { await unlock(bytes(saved)); lockLink(); return open(); }
+    catch (e) { changed = true; forget(); }
+  }
+  const local = location.protocol === 'file:';   // the PC copy: show the page, and ask above it for the locked parts
+  if (local && !window.WOWF_DATA) return open();   // nothing fetched on this PC yet: the page explains that first
+  if (local) {
+    $('gate').className = 'inline';
+    $('gateTitle').textContent = 'Progress and last logins are locked';
+    document.querySelector('.wfnav').after($('gate'));
+  } else root.classList.add('locked');
+  $('gateSub').textContent = changed ? 'The password has changed. Enter the new one.' : local ? 'They come from the web version. Enter its password once on this PC.' : $('gateSub').textContent;
+  $('gate').hidden = false;
+  root.classList.remove('waiting');
+  if (!local) $('gatePw').focus();
+  const entered = new Promise(done => $('gateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('gateBtn').disabled = true; $('gateMsg').textContent = '';
+    try {
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode($('gatePw').value.trim().normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
+      const rawKey = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(salt), iterations }, base, 256));
+      await unlock(rawKey);
+      try { window[$('gateKeep').checked ? 'localStorage' : 'sessionStorage'].setItem(KEY, btoa(String.fromCharCode(...rawKey))); } catch (err) {}
+      $('gatePw').value = '';
+      if (local) { location.reload(); return; }
+      $('gate').hidden = true; lockLink(); open(); done();
+    } catch (err) {
+      $('gateMsg').textContent = window.crypto?.subtle ? 'That password is not right. Capital letters count.' : 'This browser cannot open the data. Use a recent version of Chrome, Edge, Firefox or Safari.';
+      $('gatePw').select();
+    }
+    $('gateBtn').disabled = false;
+  }));
+  if (!local) await entered;
+})();
 // Mouse-over item tooltips from Wowhead's WoW: Forever database.
 // Wowhead only shows tooltips on links, so item names are links to the item's Wowhead page.
 const whUrl = id => 'https://www.wowhead.com/forever/item=' + encodeURIComponent(id);
@@ -523,7 +611,7 @@ setAuto();
   }).join('');
 
   if (!list.length) {
-    $('pSub').textContent = location.protocol === 'file:' ? 'Could not load the history from the web version. Check your internet connection and reload.' : 'The history starts with the next refresh, within about 15 minutes.';
+    $('pSub').textContent = (window.WOWF_LOCKED || {}).WOWF_PROGRESS ? 'Locked. Enter the dashboard password at the top of the page.' : location.protocol === 'file:' ? 'Could not load the history from the web version. Check your internet connection and reload.' : 'The history starts with the next refresh, within about 15 minutes.';
     for (const el of $('progress').querySelectorAll('h3, .scroll, .note')) el.hidden = true;
   } else {
     let who = 0, kind = 'all', shown = 40;
@@ -681,12 +769,20 @@ setAuto();
     const idleText = m => { const d = idleOf(m); return d === null ? '<span class="note">unknown</span>' : d < 1 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
     const sel = (k, label, vals, d) => `<label>${label}<select data-o="${k}">${vals.map(([v, l]) => `<option value="${v}"${String(v) === String(opt(k, d)) ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
     const tableOf = (heads, rows, none) => `<div class="scroll"><table><thead><tr>${heads.map(h => { const [t, c] = [].concat(h); return `<th${c ? ` class="${c}"` : ''}>${t}</th>`; }).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map((c, i) => `<td${Array.isArray(heads[i]) ? ` class="${heads[i][1]}"` : ''}>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}" class="note">${none}</td></tr>`}</tbody></table></div>`;
-    // Notes and recruits are kept in this browser until there is shared storage.
+    // Shared notes come from the officers' Google Sheet. Without a sheet, notes and recruits stay in this browser.
+    const sheet = O.sheet, sameName = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const inSheet = new Map();
+    for (const x of sheet ? sheet.rows : []) { const k = sameName(x.name); inSheet.set(k, [...(inSheet.get(k) || []), x]); }
+    const sheetNotes = name => (inSheet.get(sameName(name)) || []).filter(x => x.note || x.officer).map(x => `<div>${esc(x.note)}${x.officer ? ` <span class="note">(${esc(x.officer)})</span>` : ''}</div>`).join('') || '–';
+    const isType = (name, type) => (inSheet.get(sameName(name)) || []).some(x => x.type === type);
     const jget = (k, d) => { try { return JSON.parse(store.get(k)) ?? d; } catch (e) { return d; } };
     const notes = () => jget('o_notes', {});
     const noteBox = (id, name) => `<textarea rows="1" maxlength="500" data-note="${esc(id)}" aria-label="Note for ${esc(name)}">${esc(notes()[id] || '')}</textarea>`;
-    const noteHead = officerView ? [] : ['Note'], noteCell = m => officerView ? [] : [noteBox(m.id, full(m))];
-    const noteInfo = officerView ? '' : '<p class="note">Notes are saved in this browser only, so other officers do not see them yet.</p>';
+    const showNotes = sheet || !officerView, noteHead = showNotes ? ['Note'] : [];
+    const noteCell = m => !showNotes ? [] : [sheet ? sheetNotes(full(m)) : noteBox(m.id, full(m))];
+    const noteInfo = sheet
+      ? `<p class="note">${sheet.error ? `<span class="neg">${esc(sheet.error)}</span> ` : ''}Notes come from the officers' Google Sheet and appear here after the next refresh.${sheet.url ? ` <a href="${esc(sheet.url)}" target="_blank" rel="noopener">Open the sheet</a>` : ''}</p>`
+      : officerView ? '' : '<p class="note">Notes are saved in this browser only, so other officers do not see them.</p>';
     const SLOTS = 17;   // head to ranged, without shirt and tabard
     const TABS = {
       moves: ['Joined and left', g => {
@@ -738,22 +834,26 @@ setAuto();
           <p class="note">Ready means level 60, logged in during the last 14 days, and at least the number of blue or better slots you choose, out of 17. It counts what they wore at their last logout, and a two-handed weapon counts as two. Blizzard doesn't share item levels for most classic gear, so this page can't show one. Onyxia means the Drakefire Amulet quest is finished. It can't show whether the amulet is in their bags, or their fire resistance.</p>`;
       }],
       people: ['Kick and recruit', g => {
-        const idle = +opt('kidle', 30), lvl = +opt('klvl', 60), from = +opt('krank', 3), marked = jget('o_keep', []);
+        const idle = +opt('kidle', 30), lvl = +opt('klvl', 60), from = +opt('krank', 3), marked = jget('o_keep', []), isKept = m => sheet ? isType(full(m), 'keep') : marked.includes(m.id);
         const max = Math.max(...g.members.filter(m => m.inGuild).map(m => m.rank ?? 0));
         const all = g.members.filter(m => m.inGuild), cand = all.filter(m => m.rank >= from && m.level <= lvl && idleOf(m) !== null && idleOf(m) >= idle);
-        const rows = cand.filter(m => !marked.includes(m.id)).sort((a, b) => idleOf(b) - idleOf(a));
-        const kept = cand.filter(m => marked.includes(m.id));
+        const rows = cand.filter(m => !isKept(m)).sort((a, b) => idleOf(b) - idleOf(a));
+        const kept = cand.filter(isKept);
         const classes = Object.keys(CLASS).map(Number).map(id => { const c = all.filter(m => m.classId === id); return { id, n: c.length, s: c.filter(m => m.level >= 60).length, a: c.filter(m => m.level >= 60 && idleOf(m) !== null && idleOf(m) <= 14).length }; }).sort((a, b) => a.a - b.a || a.s - b.s);
-        const rec = jget('o_recruits', []);
+        const rec = jget('o_recruits', []), found = (sheet ? sheet.rows : []).filter(x => x.type === 'recruit');
+        const members = new Set(all.map(m => sameName(full(m)))), strangers = [...new Set((sheet ? sheet.rows : []).filter(x => x.type !== 'recruit' && !members.has(sameName(x.name))).map(x => x.name))];
+        const recruits = sheet ? `<h3>Recruits (${found.length})</h3>${tableOf(['Name', 'Note', 'Status'], found.map(x => [esc(x.name), esc(x.note) + (x.officer ? ` <span class="note">(${esc(x.officer)})</span>` : ''), members.has(sameName(x.name)) ? '<span class="ok">In the guild</span>' : 'Not in the guild']), 'No recruits yet. Add a row to the sheet with the type Recruit.')}
+          ${strangers.length ? `<p class="note">In the sheet, but not in the guild: ${strangers.map(esc).join(', ')}. Check the spelling, or remove the row if they left.</p>` : ''}
+          <p class="note">In the sheet, write Keep as the type to take someone off the kick list, and Recruit for someone you want to invite.</p>` : null;
         return `<h3>Kick candidates (${rows.length})</h3>
           <div class="opts">${sel('kidle', 'No login for', [[14, '14 days'], [21, '21 days'], [30, '30 days'], [45, '45 days'], [60, '60 days']], 30)}${sel('klvl', 'Level at most', [20, 30, 40, 50, 60].map(v => [v, v === 60 ? 'Any level' : v]), 60)}${sel('krank', 'Rank', Array.from({ length: Math.max(1, max) }, (_, i) => [i + 1, i + 1 === max ? 'Rank ' + max + ' (lowest)' : 'Rank ' + (i + 1) + ' or lower']), 3)}</div>
-          ${tableOf(['Name', 'Last login', 'Level', ['Rank', 'hm'], ['Class', 'hm'], ...noteHead], rows.map(m => [esc(full(m)), idleText(m), esc(m.level), rank(m.rank), cls(m.classId), ...noteCell(m).map(c => `<div class="nk">${c}<button class="ghost small" data-keep="${esc(m.id)}">Keep</button></div>`)]), 'Nobody matches.')}
-          ${kept.length ? `<p class="note">Kept off this list: ${kept.map(m => `${esc(full(m))} <button class="ghost small" data-keep="${esc(m.id)}">Undo</button>`).join(' ')}</p>` : ''}
+          ${tableOf(['Name', 'Last login', 'Level', ['Rank', 'hm'], ['Class', 'hm'], ...noteHead], rows.map(m => [esc(full(m)), idleText(m), esc(m.level), rank(m.rank), cls(m.classId), ...noteCell(m).map(c => sheet ? c : `<div class="nk">${c}<button class="ghost small" data-keep="${esc(m.id)}">Keep</button></div>`)]), 'Nobody matches.')}
+          ${kept.length ? `<p class="note">Kept off this list: ${kept.map(m => `${esc(full(m))}${sheet || officerView ? '' : ` <button class="ghost small" data-keep="${esc(m.id)}">Undo</button>`}`).join(sheet || officerView ? ', ' : ' ')}</p>` : ''}
           <p class="note">Members below level 10 are never listed, because Blizzard hides their last login. A character can be someone's alt.</p>
           <h3>Who to recruit</h3><p class="note">Classes with the fewest active level 60 members are at the top.</p>
           ${tableOf(['Class', 'Active level 60', 'All level 60', 'All levels'], classes.map(c => [cls(c.id), c.a, c.s, c.n]), '')}
-          ${officerView ? '' : `<h3>Recruits (${rec.length})</h3><form class="opts" id="oRec"><label>Name<input name="n" maxlength="40" required style="max-width:none"></label><button>Add recruit</button></form>
-          ${tableOf(['Name', 'Added', 'Note', ''], rec.map(r => [esc(r.name), esc(shortDay(r.t)), noteBox('r' + r.t, r.name), `<button class="ghost small" data-unrec="${esc(r.t)}">Remove</button>`]), 'No recruits yet. Add the name of someone you are talking to.')}`}${noteInfo}`;
+          ${recruits ?? (officerView ? '' : `<h3>Recruits (${rec.length})</h3><form class="opts" id="oRec"><label>Name<input name="n" maxlength="40" required style="max-width:none"></label><button>Add recruit</button></form>
+          ${tableOf(['Name', 'Added', 'Note', ''], rec.map(r => [esc(r.name), esc(shortDay(r.t)), noteBox('r' + r.t, r.name), `<button class="ghost small" data-unrec="${esc(r.t)}">Remove</button>`]), 'No recruits yet. Add the name of someone you are talking to.')}`)}${noteInfo}`;
       }],
     };
     const drawO = () => {
@@ -1053,7 +1153,7 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
   }
   drawWatch();
 }
-}
+})();
 </script>
 </body>
 </html>

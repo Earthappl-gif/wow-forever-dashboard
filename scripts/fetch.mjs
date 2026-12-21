@@ -1,14 +1,18 @@
 // Web version of the Start dashboard launcher. Runs in GitHub Actions every 15 minutes.
 // Fetches every character in characters.txt from Blizzard's WoW Forever API, updates the guild
 // history, and builds the site/ folder that GitHub Pages publishes.
-// Needs BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET (repository secrets).
+// Needs BLIZZARD_CLIENT_ID, BLIZZARD_CLIENT_SECRET and DASHBOARD_PASSWORD (repository secrets).
+// OFFICER_SHEET_URL is optional: the Google Sheet with the officers' notes.
+// Everything it fetches is encrypted with that password, both on the page and on the data branch,
+// because both are public. Never print guild members to the log: the Actions log is public too.
 // HISTORY_FILE (default history/guild-history.json) is the guild history kept between runs;
 // the workflow loads it from, and saves it to, the "data" branch. Next to it are
 // progress-history.json (finished quests, boss kills and levels, with dates) and
 // guild-logins.json (last login per guild member), and guild-details.json (professions, gear,
 // Tier 0.5 and Onyxia progress per guild member).
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, renameSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync, copyFileSync, existsSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { webcrypto as crypto } from 'node:crypto';
 
 const region = 'eu', locale = 'en_GB';
 const id = process.env.BLIZZARD_CLIENT_ID, secret = process.env.BLIZZARD_CLIENT_SECRET;
@@ -17,6 +21,41 @@ const progressFile = join(dirname(histFile), 'progress-history.json');
 const loginsFile = join(dirname(histFile), 'guild-logins.json');
 const detailsFile = join(dirname(histFile), 'guild-details.json');
 if (!id || !secret) { console.error('Missing BLIZZARD_CLIENT_ID or BLIZZARD_CLIENT_SECRET repository secret.'); process.exit(1); }
+
+// ---------- Encryption ----------
+// AES-256-GCM with a key made from the shared password (PBKDF2). The page does the same in the browser.
+// The salt stays the same until the password changes, so a browser can remember the key.
+const ITERATIONS = 600000, MIN_LENGTH = 12;
+const password = (process.env.DASHBOARD_PASSWORD || '').trim().normalize('NFC');
+const oldPassword = (process.env.DASHBOARD_PASSWORD_OLD || '').trim().normalize('NFC');
+if (!password) { console.error('Missing DASHBOARD_PASSWORD repository secret. Nothing is published without it.'); process.exit(1); }
+if (password.length < MIN_LENGTH) { console.error(`DASHBOARD_PASSWORD is too short: use at least ${MIN_LENGTH} characters.`); process.exit(1); }
+const b64 = buf => Buffer.from(buf).toString('base64');
+const keys = new Map();
+function keyFor(pass, salt, iterations) {
+  const k = [pass, salt, iterations].join('\n');
+  if (!keys.has(k)) keys.set(k, crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey'])
+    .then(base => crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: Buffer.from(salt, 'base64'), iterations }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])));
+  return keys.get(k);
+}
+let salt = null;          // taken from the saved histories, or new
+let startFresh = false;   // true when the data branch still holds something readable without the current password
+async function encrypt(obj) {
+  salt ??= b64(crypto.getRandomValues(new Uint8Array(16)));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyFor(password, salt, ITERATIONS), new TextEncoder().encode(JSON.stringify(obj)));
+  return { encrypted: 1, salt, iterations: ITERATIONS, iv: b64(iv), data: b64(data) };
+}
+async function decrypt(box) {
+  for (const pass of [password, oldPassword].filter(Boolean)) {
+    try {
+      const text = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: Buffer.from(box.iv, 'base64') }, await keyFor(pass, box.salt, box.iterations), Buffer.from(box.data, 'base64'));
+      if (pass === password && box.iterations === ITERATIONS) salt ??= box.salt; else startFresh = true;
+      return JSON.parse(new TextDecoder().decode(text));
+    } catch { }
+  }
+  return null;
+}
 
 const tr = await fetch('https://oauth.battle.net/token', {
   method: 'POST',
@@ -62,11 +101,19 @@ for (const name of names) {
 // Same format and rules as the Start dashboard window (start-dashboard.ps1): Blizzard only shows who
 // is in the guild right now, so every run compares the roster with the last one and writes down who
 // joined, left or was renamed. A failed or empty roster never counts as everyone leaving.
-function readSaved(file, valid, empty) {
+const loaded = new Map();   // history file -> its contents
+async function readSaved(file, valid, empty) {
   if (!existsSync(file)) return empty;
   let h;
   try { h = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch { h = null; }
-  if (h && valid(h)) return h;
+  if (h && h.encrypted) {
+    h = await decrypt(h);
+    if (!h) {
+      console.error(`${file} does not open with DASHBOARD_PASSWORD. If you changed the password, add the previous one as the secret DASHBOARD_PASSWORD_OLD and run this again.`);
+      process.exit(1);
+    }
+  } else startFresh = true;   // saved before the password was added
+  if (h && valid(h)) { loaded.set(file, h); return h; }
   // Never throw a history away: stop instead of starting a new one over it.
   console.error(`${file} could not be read. Fix or remove it on the data branch.`);
   process.exit(1);
@@ -170,9 +217,9 @@ for (const c of chars) {
   if (path) guildPaths.set(path.replace(/\/+$/, ''), String(g.name));
 }
 
-const hist = readSaved(histFile, h => Array.isArray(h.guilds), { version: 1, guilds: [] });
-const logins = readSaved(loginsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
-const details = readSaved(detailsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
+const hist = await readSaved(histFile, h => Array.isArray(h.guilds), { version: 1, guilds: [] });
+const logins = await readSaved(loginsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
+const details = await readSaved(detailsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
 const now = new Date().toISOString();
 const errors = [];
 for (const [path, gname] of guildPaths) {
@@ -234,20 +281,20 @@ for (const [path, gname] of guildPaths) {
   console.log(first ? `Guild ${gh.name}: ${list.length} members. History starts now.` : `Guild ${gh.name}: ${list.length} members, ${joined} joined, ${left} left since last check`);
 }
 
-function writeSafely(path, text) {
+async function saveHistory(path, obj) {
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path + '.tmp', text);
+  writeFileSync(path + '.tmp', JSON.stringify(await encrypt(obj)) + '\n');
   renameSync(path + '.tmp', path);
 }
-if (guildPaths.size > 0 && errors.length < guildPaths.size) writeSafely(histFile, JSON.stringify(hist, null, 1) + '\n');
+if (guildPaths.size > 0 && errors.length < guildPaths.size) await saveHistory(histFile, hist);
 
-if (Object.keys(logins.members).length) writeSafely(loginsFile, JSON.stringify(logins) + '\n');
-if (Object.keys(details.members).length) writeSafely(detailsFile, JSON.stringify(details) + '\n');
+if (Object.keys(logins.members).length) await saveHistory(loginsFile, logins);
+if (Object.keys(details.members).length) await saveHistory(detailsFile, details);
 
 // ---------- Progress history: finished quests, boss kills and levels ----------
 // Blizzard gives no completion dates for quests, so every run compares with the last one. A quest is
 // dated to the check that first saw it. A boss kill has its own date from Blizzard.
-const progress = readSaved(progressFile, h => h.chars && typeof h.chars === 'object', { version: 1, chars: {} });
+const progress = await readSaved(progressFile, h => h.chars && typeof h.chars === 'object', { version: 1, chars: {} });
 const progressView = [];
 for (const c of chars) {
   const r = raw.get(c.name);
@@ -260,8 +307,6 @@ for (const c of chars) {
     const first = !p;
     if (first) {
       p = progress.chars[c.name] = { since: now, lastCheck: null, level: c.prof.level, done: [], bosses: {}, days: [], events: [] };
-      for (const k of T05.known.filter(k => k.character === c.name)) for (const name of k.quests)
-        if (quests.some(q => q.name === name)) p.events.push({ t: k.t, after: k.after, type: 'quest', name });
     } else {
       const had = new Set(p.done), names = new Set();
       // One hand-in can complete several copies of a quest (one per class or faction): count the name once.
@@ -286,14 +331,62 @@ for (const c of chars) {
   const p = progress.chars[c.name];
   if (p) { const { done, ...view } = p; progressView.push({ name: c.name, ...view }); }
 }
-if (progressView.length) writeSafely(progressFile, JSON.stringify(progress) + '\n');
+if (progressView.length) await saveHistory(progressFile, progress);
+
+// ---------- Officer notes: a Google Sheet that anyone with the link can view ----------
+// The first row names the columns: Name, Type, Note, Officer. OFFICER_SHEET_URL is a secret, because whoever
+// has the link can read the notes. Never print the link or the notes.
+function parseCsv(text) {
+  const rows = [[]];
+  let cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (text[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ',' || c === '\n') { rows.at(-1).push(cell); cell = ''; if (c === '\n') rows.push([]); }
+    else if (c !== '\r') cell += c;
+  }
+  rows.at(-1).push(cell);
+  return rows;
+}
+async function readSheet(link) {
+  const key = link.match(/\/spreadsheets\/d\/([\w-]{20,})/)?.[1], tab = link.match(/[#&?]gid=(\d+)/)?.[1] || '0';
+  if (!key) return { rows: [], error: 'The secret OFFICER_SHEET_URL is not a Google Sheets link.' };
+  const url = `https://docs.google.com/spreadsheets/d/${key}/edit#gid=${tab}`;
+  try {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${key}/export?format=csv&gid=${tab}`);
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('text/csv')) return { url, rows: [], error: 'Google did not let the dashboard read the sheet. Set its sharing to "Anyone with the link" as viewer.' };
+    const [head, ...body] = parseCsv(await r.text());
+    const col = Object.fromEntries(['name', 'type', 'note', 'officer'].map(k => [k, head.findIndex(h => h.trim().toLowerCase() === k)]));
+    if (col.name < 0 || col.note < 0) return { url, rows: [], error: 'The first row of the sheet must have the column names Name, Type, Note and Officer.' };
+    const text = (row, k, max) => (row[col[k]] || '').trim().slice(0, max);
+    const rows = body.map(row => ({ name: text(row, 'name', 60), type: text(row, 'type', 20).toLowerCase(), note: text(row, 'note', 500), officer: text(row, 'officer', 40) })).filter(x => x.name).slice(0, 1000);
+    return { url, rows };
+  } catch { return { url, rows: [], error: 'Google could not be reached during the last refresh.' }; }
+}
+const sheetLink = (process.env.OFFICER_SHEET_URL || '').trim();
+const sheet = sheetLink ? await readSheet(sheetLink) : null;
+if (sheet) console.log(sheet.error ? `Officer sheet: ${sheet.error}` : `Officer sheet: ${sheet.rows.length} rows`);
 
 // ---------- Site ----------
 mkdirSync('site', { recursive: true });
-writeFileSync('site/data.js', 'window.WOWF_DATA = ' + JSON.stringify({ updatedIso: now, source: 'web', chars, problem }) + ';\n');
-writeFileSync('site/guild.js', 'window.WOWF_GUILD = ' + JSON.stringify({ updatedIso: now, source: 'web', errors, guilds: hist.guilds }) + ';\n');
-writeFileSync('site/progress.js', 'window.WOWF_PROGRESS = ' + JSON.stringify({ updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members }) + ';\n');
-writeFileSync('site/officers.js', 'window.WOWF_OFFICERS = ' + JSON.stringify({ updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members }) + ';\n');
+// Every page file is encrypted: the page asks for the password and then sets window[name].
+async function sitePart(file, name, obj) {
+  writeFileSync('site/' + file, `(window.WOWF_LOCKED ||= {}).${name} = ${JSON.stringify(await encrypt(obj))};\n`);
+}
+await sitePart('data.js', 'WOWF_DATA', { updatedIso: now, source: 'web', chars, problem });
+await sitePart('guild.js', 'WOWF_GUILD', { updatedIso: now, source: 'web', errors, guilds: hist.guilds });
+await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members });
+await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members, sheet });
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
 for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
 writeFileSync('site/.nojekyll', '');
+// The data branch still has something readable without this password: save every history again, also those
+// that did not change in this run, and tell the workflow to drop the branch's older commits.
+if (startFresh) {
+  for (const [file, h] of loaded) await saveHistory(file, h);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'fresh=true\n');
+}
