@@ -78,7 +78,7 @@ html{scroll-padding-top:72px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
 .tile{background:#262a34;border-radius:10px;padding:10px 12px}.tile b{display:block;font-size:26px;line-height:1.1}.tile small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
 .t05 details{border-top:1px solid var(--line);padding:8px 0}.t05 summary,.chart summary{cursor:pointer;min-height:32px;line-height:32px}
-.t05 li{justify-content:flex-start;align-items:baseline}.t05 li .mk{flex:0 0 20px;color:var(--mute)}.t05 li .tx{flex:1;color:var(--ink);white-space:normal}.t05 li .dt{color:var(--mute);font-size:14px;white-space:nowrap}
+.t05 li{justify-content:flex-start;align-items:baseline}.t05 li .mk{flex:0 0 20px;color:var(--mute)}.t05 li .tx{flex:1;color:var(--ink);white-space:normal}.t05 li .tx span{white-space:normal}.t05 li .dt{color:var(--mute);font-size:14px;white-space:nowrap}
 .t05 li.done .mk{color:#7fd67a}.t05 li.now{background:#2b2618;border-radius:8px;padding-left:6px;padding-right:6px}.t05 li.now .mk{color:var(--gold)}
 .chart{margin-top:8px}.chart .plot{position:relative;touch-action:pan-y}.chart svg{display:block;width:100%}.chart svg:focus-visible{outline:2px solid var(--gold)}
 .chart text{fill:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}.chart text.end{fill:var(--ink);font-weight:600}
@@ -100,6 +100,8 @@ header{padding-top:16px;padding-bottom:14px}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .chips button,.chips a.pick,button.small{min-height:44px}
 .t05 li{flex-wrap:wrap}.t05 li .dt{margin-left:30px;flex-basis:100%;white-space:normal}
+.t05 li.done .dt{flex-basis:auto;margin-left:0;font-size:13px}.t05 li.done{flex-wrap:nowrap}
+#wList thead{display:none}#wList table,#wList tbody{display:block}#wList tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:end}#wList td{border:0;padding:0;text-align:left}#wList td[data-l]::before{content:attr(data-l);display:block;color:var(--mute);font-size:13px}#wList td input{width:100%;min-height:44px;text-align:left}
 .opts label{flex:1 1 130px}.opts select,.opts input{width:100%;max-width:none}
 }
 </style>
@@ -111,7 +113,7 @@ header{padding-top:16px;padding-bottom:14px}
 .wfnav .wfl{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
 .wfnav .wfl:hover,.wfnav .wfl[aria-current=page]{color:#e2b24a}
 .wfnav .wfext{background:#e2b24a;color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600}
-@media(max-width:700px){.wfnav .wfin{flex-wrap:nowrap;overflow-x:auto;gap:4px 16px;padding:2px 14px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.wfnav .wfin::-webkit-scrollbar{display:none}.wfnav .wfbrand{display:none}.wfnav .wfl{white-space:nowrap}.wfnav .wfin::after{content:"";flex:0 0 16px}}
+@media(max-width:700px){.wfnav .wfin{flex-wrap:nowrap;overflow-x:auto;gap:4px 16px;padding:2px 14px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.wfnav .wfin::-webkit-scrollbar{display:none}.wfnav .wfbrand{display:none}.wfnav .wfl{white-space:nowrap;flex:0 0 auto}.wfnav .wfin::after{content:"";flex:0 0 16px}}
 .wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
 </style></head>
 <body>
@@ -315,7 +317,8 @@ const fmtTime = t => new Date(t).toLocaleString([], { day: 'numeric', month: 'sh
 const spanText = (after, t) => {
   if (!after || new Date(t) - new Date(after) <= 45 * 60e3) return fmtTime(t);
   const same = new Date(after).toDateString() === new Date(t).toDateString();
-  return same ? fmtDay(t) : 'between ' + fmtDay(after) + ' and ' + fmtDay(t);
+  const hm = x => new Date(x).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return same ? new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', between ' + hm(after) + ' and ' + hm(t) : 'between ' + fmtDay(after) + ' and ' + fmtDay(t);
 };
 
 // Pages: #home, #progress, #market, #ah, #gold, #guild
@@ -482,13 +485,13 @@ setAuto();
   // Tracker: for characters that started the chain, or can (level 58)
   $('t05').innerHTML = list.filter(c => c.t05 && (c.t05.some(x => x !== 'todo') || c.level >= 58)).map(c => {
     const { parts, steps, dungeons } = P.t05, st = c.t05;
-    const dateOf = s => { const e = (c.events || []).find(e => e.type === 'quest' && (e.name === s.q || e.name === s.alt)); return e ? spanText(e.after, e.t) : ''; };
+    const dateOf = s => { const e = (c.events || []).find(e => e.type === 'quest' && (e.name === s.q || e.name === s.alt)); if (!e) return ''; const text = spanText(e.after, e.t); return text.startsWith('between') ? text : new Date(e.t).toLocaleDateString([], { day: 'numeric', month: 'short' }); };
     const title = s => s.alt && String(profOf(c.name)?.faction?.type).toUpperCase() === 'HORDE' ? s.alt : s.q;
     const done = st.filter(x => x === 'done').length;
     let next = st.indexOf('now'); if (next < 0) next = st.indexOf('todo');
     const shaman = /shaman/i.test(nm(profOf(c.name)?.character_class));
     const how = s => esc(s.how) + (s.q === 'Saving the Best for Last' && shaman ? ' For you: Coif of Elements (Darkmaster Gandling, Scholomance) and Vest of Elements (General Drakkisath, UBRS).' : '');
-    const row = i => `<li class="${st[i]}"><span class="mk" aria-hidden="true">${{ done: '✓', now: '▶', todo: '○' }[st[i]]}</span><span class="tx">${esc(title(steps[i]))}${st[i] === 'done' ? '' : `<br><span class="note">${how(steps[i])}</span>`}</span><span class="dt">${{ done: 'Done' + (dateOf(steps[i]) ? ' · ' + esc(dateOf(steps[i])) : ''), now: 'In progress', todo: 'To do' }[st[i]]}</span></li>`;
+    const row = i => `<li class="${st[i]}"><span class="mk" aria-hidden="true">${{ done: '✓', now: '▶', todo: '○' }[st[i]]}</span><span class="tx">${esc(title(steps[i]))}${st[i] === 'done' ? '' : `<br><span class="note">${how(steps[i])}</span>`}</span><span class="dt">${{ done: '' + (dateOf(steps[i]) ? esc(dateOf(steps[i])) : 'Done'), now: 'In progress', todo: 'To do' }[st[i]]}</span></li>`;
     return `<div class="panel t05"><h2>Tier 0.5 quest chain: ${esc(c.name)}</h2>
       <p class="sub" style="margin:6px 0">${done} of ${steps.length} steps done. ${next < 0 ? 'The whole chain is finished.' : `${st[next] === 'now' ? 'Now' : 'Next'}: <b style="color:var(--gold)">${esc(title(steps[next]))}</b>. ${how(steps[next])}`}</p>
       <div class="meter" role="img" aria-label="${done} of ${steps.length} steps done"><i style="width:${100 * done / steps.length}%"></i></div>
@@ -574,8 +577,7 @@ setAuto();
       $('gFilter').innerHTML = FILTERS.map(([k, l]) => `<button data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join('');
       const list = ev.filter(e => filter === 'all' || e.type === filter);
       const what = e => e.type === 'join' ? '<span class="pos">Joined</span>' : e.type === 'leave' ? '<span class="neg">Left</span>' : 'Renamed';
-      const when = e => e.after && (new Date(e.t) - new Date(e.after)) > 30 * 60e3
-        ? `between ${esc(shortDay(e.after))} and ${esc(day(e.t))}` : esc(day(e.t));
+      const when = e => esc(spanText(e.after, e.t));
       $('gRows').innerHTML = list.length ? list.slice(0, shown).map(e => `<tr><td>${when(e)}</td><td>${what(e)}</td><td>${esc(e.type === 'rename' ? e.name : full(e))}${e.oldName ? ` <span class="note">(was ${esc(e.oldName)})</span>` : ''}</td><td class="hm">${cls(e.classId)}</td><td>${esc(e.level ?? '')}</td><td class="hm">${rank(e.rank)}</td></tr>`).join('')
         : '<tr><td colspan="6" class="note">No changes noticed yet. Every member present on ' + esc(day(g.since)) + ' counts as the starting roster.</td></tr>';
       $('gMore').hidden = list.length <= shown;
@@ -765,7 +767,7 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
   };
   const cache = { get(k, maxAge){ try { const v = JSON.parse(localStorage.getItem('wowf_m_'+k)); return v && Date.now() - v.t < maxAge ? v.d : null; } catch(e){ return null; } },
                   set(k, d){ try { localStorage.setItem('wowf_m_'+k, JSON.stringify({ t: Date.now(), d })); } catch(e){} } };
-  const g = c => { if (c == null) return '–'; const neg = c < 0; c = Math.abs(Math.round(c)); const gold = Math.floor(c/10000), sil = Math.floor(c/100)%100, cop = c%100; return (neg?'-':'') + (gold ? gold+'g ' : '') + (gold||sil ? sil+'s' : cop+'c'); };
+  const g = money;
   const myFaction = () => { const c = (window.WOWF_DATA?.chars || []).find(c => c.prof); return store.get('m_faction') || String(c?.prof?.faction?.type || '').toLowerCase() || 'horde'; };
   const pvpSet = async () => {
     let houses = cache.get('houses', 864e5);
@@ -818,7 +820,7 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
   function drawWatch(){
     const l = watch();
     $('wNote').textContent = l.length ? 'Type a price in gold (0.15 is 15 silver) to get an alert on Home when the lowest price goes below or above it. The list is saved in this browser only.' : 'Nothing here yet. Open an item above and choose "Add to watchlist".';
-    $('wList').innerHTML = l.length ? `<table><thead><tr><th>Item</th><th>Lowest price</th><th>Alert below</th><th>Alert above</th><th></th></tr></thead><tbody>${l.map(w => `<tr data-id="${esc(w.id)}"><td><a class="whi" href="${whUrl(w.id)}"${wh(w.id)} data-open style="color:${qCol[w.q] || '#fff'}">${esc(w.name)}</a></td><td>${prices[w.id] ? (prices[w.id].err ? 'no answer' : prices[w.id].minp == null ? 'not listed' : esc(money(prices[w.id].minp))) : '…'}${hit(w) ? ' <span class="warn">alert</span>' : ''}</td><td><input type="number" inputmode="decimal" min="0" step="any" data-k="below" value="${gold(w.below)}" aria-label="Alert below, in gold, for ${esc(w.name)}"></td><td><input type="number" inputmode="decimal" min="0" step="any" data-k="above" value="${gold(w.above)}" aria-label="Alert above, in gold, for ${esc(w.name)}"></td><td><button class="ghost small" data-del aria-label="Remove ${esc(w.name)}">Remove</button></td></tr>`).join('')}</tbody></table>` : '';
+    $('wList').innerHTML = l.length ? `<table><thead><tr><th>Item</th><th>Lowest price</th><th>Alert below (gold)</th><th>Alert above (gold)</th><th></th></tr></thead><tbody>${l.map(w => `<tr data-id="${esc(w.id)}"><td><a class="whi" href="${whUrl(w.id)}"${wh(w.id)} data-open style="color:${qCol[w.q] || '#fff'}">${esc(w.name)}</a></td><td>${prices[w.id] ? (prices[w.id].err ? 'no answer' : prices[w.id].minp == null ? 'not listed' : esc(money(prices[w.id].minp))) : '…'}${hit(w) ? ' <span class="warn">alert</span>' : ''}</td><td data-l="Alert below (gold)"><input type="number" inputmode="decimal" min="0" step="any" data-k="below" value="${gold(w.below)}" aria-label="Alert below, in gold, for ${esc(w.name)}"></td><td data-l="Alert above (gold)"><input type="number" inputmode="decimal" min="0" step="any" data-k="above" value="${gold(w.above)}" aria-label="Alert above, in gold, for ${esc(w.name)}"></td><td><button class="ghost small" data-del aria-label="Remove ${esc(w.name)}">Remove</button></td></tr>`).join('')}</tbody></table>` : '';
     watchAlerts();
     loadWatch();
   }
