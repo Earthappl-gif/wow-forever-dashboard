@@ -1,13 +1,13 @@
 name: Refresh dashboard
 
-# Every 15 minutes: fetch the characters and guild roster from Blizzard, update the guild and progress
+# About every 15 minutes (started by timer.yml): fetch the characters and guild roster from Blizzard, update the guild and progress
 # histories (kept on the "data" branch so they keep growing between runs), and publish the page to GitHub Pages.
 # Started from another branch than main it is a dry run: it fetches and builds, but saves and publishes nothing.
 # The page and the data branch are public, so all data in them is encrypted with DASHBOARD_PASSWORD.
 # Needs repository secrets BLIZZARD_CLIENT_ID, BLIZZARD_CLIENT_SECRET and DASHBOARD_PASSWORD, and Pages set to "GitHub Actions".
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'   # not on the hour: GitHub often skips runs at busy moments
+    - cron: '26 * * * *'   # only a backup for timer.yml, because GitHub often starts these late or not at all
   workflow_dispatch:
   push:
     branches: [main]   # publish a merged change right away
@@ -90,3 +90,18 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # Start the timer again if its chain broke, for example during a GitHub outage.
+  timer:
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          busy=$(gh api "repos/$GH_REPO/actions/workflows/timer.yml/runs?per_page=5" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+          if [ "$busy" = 0 ]; then gh workflow run timer.yml --ref main; else echo "The timer is running."; fi
