@@ -149,5 +149,5 @@ mkdirSync('site', { recursive: true });
 writeFileSync('site/data.js', 'window.WOWF_DATA = ' + JSON.stringify({ updatedIso: now, source: 'web', chars, problem }) + ';\n');
 writeFileSync('site/guild.js', 'window.WOWF_GUILD = ' + JSON.stringify({ updatedIso: now, source: 'web', errors, guilds: hist.guilds }) + ';\n');
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
-for (const f of ['bis-tracker.html', 'lw-specializations.html']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
+for (const f of ['lw-specializations.html']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
 writeFileSync('site/.nojekyll', '');

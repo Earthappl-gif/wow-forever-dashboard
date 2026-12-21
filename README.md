@@ -10,7 +10,7 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 
 ## Web version
 
-The page is published at https://earthappl-gif.github.io/wow-forever-dashboard/. A GitHub job (`.github/workflows/pages.yml`) runs about every 15 minutes, also while your PC is off. It fetches the characters in `characters.txt` and their guild roster, updates the guild history (who joined, left or was renamed) and republishes the page with the Guild, BiS and leatherworking pages.
+The page is published at https://earthappl-gif.github.io/wow-forever-dashboard/. A GitHub job (`.github/workflows/pages.yml`) runs about every 15 minutes, also while your PC is off. It fetches the characters in `characters.txt` and their guild roster, updates the guild history (who joined, left or was renamed) and republishes the page with the Guild and leatherworking pages.
 
 **The web page is public.** Anyone with the address can see your characters, gear and the guild history. Free GitHub Pages needs a public repository, so the code and the guild history on the `data` branch are public too. Your Blizzard Client ID and secret are not: they stay in encrypted repository secrets and never go into the page.
 
@@ -52,7 +52,6 @@ To add or remove characters, edit `characters.txt` in that same folder (`%LOCALA
 | `Start dashboard.bat` | What you double-click. Runs the launcher. |
 | `start-dashboard.ps1` | Gets a Blizzard token, fetches your characters, writes `data.js`, opens the page. |
 | `wow-forever-dashboard.html` | The dashboard page. Also fetches Auction House prices from Umbral Market. |
-| `bis-tracker.html` | Your Enhancement Shaman BiS Tracker as a page of the dashboard. It ticks off the gear your Shaman is wearing. |
 | `lw-specializations.html` | Your Leatherworking specializations page. |
 | `characters.txt` | Your character names. |
 | `scripts/fetch.mjs` | The web version's fetcher, run by GitHub every 15 minutes. Also keeps the guild history. |

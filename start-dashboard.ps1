@@ -19,7 +19,8 @@ $region = 'eu'; $locale = 'en_GB'
 $home2 = Join-Path $env:LOCALAPPDATA 'WoWForeverDashboard'
 New-Item -ItemType Directory -Force -Path $home2 | Out-Null
 Copy-Item -Force (Join-Path $dir 'wow-forever-dashboard.html') (Join-Path $home2 'index.html')
-foreach ($f in 'bis-tracker.html','lw-specializations.html') { $src = Join-Path $dir $f; if (Test-Path $src) { Copy-Item -Force $src (Join-Path $home2 $f) } }
+foreach ($f in @('lw-specializations.html')) { $src = Join-Path $dir $f; if (Test-Path $src) { Copy-Item -Force $src (Join-Path $home2 $f) } }
+Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $home2 'bis-tracker.html')  # Best in Slot page was removed
 $namesFile = Join-Path $home2 'characters.txt'
 if (-not (Test-Path $namesFile)) {
   $src = Join-Path $dir 'characters.txt'
