@@ -302,8 +302,9 @@ for (const c of chars) {
 if (progressView.length) writeSafely(progressFile, JSON.stringify(progress) + '\n');
 
 // PROBE
-for (const id of [252605, 16667, 12344]) { const r = await call(`/data/wow/item/${id}`, 'static'); console.log('PROBEI', id, r.status, JSON.stringify(r.data)?.slice(0, 900)); }
-{ const v = Object.values(details.items); console.log('PROBEN', v.length, v.filter(x => x == null).length); const nm = {}; for (const id of Object.keys(details.members)) if (details.members[id].raids) for (const [k, n] of Object.entries(details.members[id].raids)) nm[k] = (nm[k] || 0) + (n > 0); console.log('PROBER', JSON.stringify(nm)); }
+for (const id of [8170, 16667, 12344, 252605, 16866]) { try { const r = await fetch(`https://umbralmarket.com/api/forever/v1/item/${id}?region=eu`); const t = await r.text(); console.log('PROBEU', id, r.status, t.slice(0, 300)); } catch (e) { console.log('PROBEU', id, String(e.cause || e)); } }
+{ let e = null; const ms = Object.keys(details.members).filter(i => details.members[i].epics != null).slice(0, 1); const ch = (globalThis.PL || []).find(c => String(c.id) === ms[0]);
+  for (const c of chars) { const r = await call(`/profile/wow/character/${c.slug || encodeURIComponent(c.name.toLowerCase().replace(/ /g, '-'))}/equipment`, 'profile'); for (const i of r.data?.equipped_items || []) console.log('PROBEQ', i.item.id, i.slot?.type, i.quality?.type, i.level?.value, i.requirements?.level?.value, details.items[i.item.id], Object.keys(i).join()); } }
 
 // ---------- Site ----------
 mkdirSync('site', { recursive: true });
