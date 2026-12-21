@@ -1,7 +1,7 @@
 name: Refresh dashboard
 
-# Every 15 minutes: fetch the characters and guild roster from Blizzard, update the guild history
-# (kept on the "data" branch so it keeps growing between runs), and publish the page to GitHub Pages.
+# Every 15 minutes: fetch the characters and guild roster from Blizzard, update the guild and progress
+# histories (kept on the "data" branch so they keep growing between runs), and publish the page to GitHub Pages.
 # Started from another branch than main it is a dry run: it fetches and builds, but saves and publishes nothing.
 # Needs repository secrets BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET, and Pages set to "GitHub Actions".
 on:
@@ -29,7 +29,7 @@ jobs:
         with:
           node-version: 20
 
-      - name: Load guild history from the data branch
+      - name: Load the histories from the data branch
         run: |
           if git ls-remote --exit-code --heads origin data >/dev/null; then
             git fetch --depth=2 origin data
@@ -40,14 +40,14 @@ jobs:
             git worktree add --orphan -b data history
           fi
 
-      - name: Fetch characters and guild from Blizzard
+      - name: Fetch characters, progress and guild from Blizzard
         run: node scripts/fetch.mjs
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
           HISTORY_FILE: history/guild-history.json
 
-      - name: Save guild history to the data branch
+      - name: Save the histories to the data branch
         # One commit per day (later runs that day update it), so the branch stays small
         # and each day's history can still be recovered.
         if: github.ref == 'refs/heads/main'
@@ -56,7 +56,7 @@ jobs:
           [ -f guild-history.json ] || { echo "No guild history to save."; exit 0; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898+github-actions[bot]@users.noreply.github.com'
-          git add guild-history.json
+          git add -- *.json
           git diff --cached --quiet && { echo "Nothing changed."; exit 0; }
           msg="Guild history $(date -u +%F)"
           if [ "$(git log -1 --format=%s 2>/dev/null)" = "$msg" ] && git rev-parse -q --verify HEAD~1 >/dev/null; then
@@ -65,13 +65,6 @@ jobs:
             git commit -q -m "$msg"
           fi
           git push --force origin HEAD:data
-
-      - name: PROBE
-        if: github.ref != 'refs/heads/main'
-        run: node scripts/probe.mjs
-        env:
-          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
-          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

@@ -1,0 +1,45 @@
+{
+  "parts": ["Bracers", "Belt and gloves", "Boots, legs and shoulders", "Helm and chest"],
+  "steps": [
+    { "part": 0, "q": "An Earnest Proposition", "how": "Hand in your Tier 0 bracers, 15 samples (Winterspring for Alliance, Silithus for Horde) and 20 gold." },
+    { "part": 1, "q": "A Supernatural Device", "how": "Take the sealed container to Mux Manascrambler in Gadgetzan." },
+    { "part": 1, "q": "The Ectoplasmic Distiller", "how": "Bring Mux the arcanite converter, essences, oil, volcanic ash and 40 gold." },
+    { "part": 1, "q": "Hunting for Ectoplasm", "how": "Collect 12 ectoplasm each in Silithus, Winterspring and the Eastern Plaguelands." },
+    { "part": 1, "q": "A Portable Power Source", "how": "Kill Magma Lord Bokk in the Burning Steppes." },
+    { "part": 1, "q": "A Shifty Merchant", "how": "Buy the Fel Elemental Rod from Vi'el in Darkwhisper Gorge, Winterspring." },
+    { "part": 1, "q": "Return to Deliana", "alt": "Return to Mokvar", "how": "Bring back the Ghost Revealer." },
+    { "part": 1, "q": "Just Compensation", "how": "Hand in your Tier 0 belt and gloves." },
+    { "part": 2, "q": "In Search of Anthion", "how": "Use the Ghost Revealer at the gate of Stratholme and talk to Anthion." },
+    { "part": 2, "q": "Dead Man's Plea", "how": "Stratholme: reach Baron Rivendare in time and free Ysida." },
+    { "part": 2, "q": "Proof of Life", "how": "Bring Ysida's Locket to Anthion." },
+    { "part": 2, "q": "Anthion's Strange Request", "how": "Bring Anthion the bars, enchanted leather, mooncloth and hides." },
+    { "part": 2, "q": "Anthion's Old Friend", "how": "Talk to Falrin in Dire Maul." },
+    { "part": 2, "q": "Falrin's Vendetta", "how": "Collect the ogre beads for Falrin in Blackrock Spire or Dire Maul." },
+    { "part": 2, "q": "The Instigator's Enchantment", "how": "Bring Falrin what he needs to enchant the banner." },
+    { "part": 2, "q": "The Challenge", "how": "Blackrock Depths: plant the banner in the Ring of the Law and beat Theldren's team." },
+    { "part": 2, "q": "Anthion's Parting Words", "how": "Hand in your Tier 0 boots, legs and shoulders." },
+    { "part": 3, "q": "Bodley's Unfortunate Fate", "how": "Find Bodley's ghost outside Blackrock Spire." },
+    { "part": 3, "q": "Three Kings of Flame", "how": "Kill Lord Incendius, Pyroguard Emberseer and Executor Asharell, and buy the Hallowed Brazier." },
+    { "part": 3, "q": "Components of Importance", "how": "Collect the first component Bodley asks for." },
+    { "part": 3, "q": "The Left Piece of Lord Valthalak's Amulet", "how": "Summon and kill the first spirit in the dungeon your quest names." },
+    { "part": 3, "q": "I See Alcaz Island In Your Future...", "how": "Collect 20 Bloodkelp on Alcaz Island, Dustwallow Marsh." },
+    { "part": 3, "q": "More Components of Importance", "how": "Collect the second component Bodley asks for." },
+    { "part": 3, "q": "The Right Piece of Lord Valthalak's Amulet", "how": "Summon and kill the second spirit in the dungeon your quest names." },
+    { "part": 3, "q": "Final Preparations", "how": "Collect 40 Blackrock Bracers in Blackrock Spire and bring a Flask of Supreme Power." },
+    { "part": 3, "q": "Mea Culpa, Lord Valthalak", "how": "UBRS: clear The Beast, use the brazier in its room, kill Lord Valthalak and use the amulet on his body. Talk to his spirit before anyone leaves." },
+    { "part": 3, "q": "Return to Bodley", "how": "Give the brazier back to Bodley and get your own." },
+    { "part": 3, "q": "Back to the Beginning", "how": "Tell Deliana (Alliance) or Mokvar (Horde) what happened." },
+    { "part": 3, "q": "Saving the Best for Last", "how": "Hand in your Tier 0 helm and chest." }
+  ],
+  "dungeons": [
+    { "id": 1096, "short": "UBRS", "name": "Upper Blackrock Spire", "boss": "General Drakkisath", "why": "Tier 0 chest, Lord Valthalak" },
+    { "id": 6145, "short": "LBRS", "name": "Lower Blackrock Spire", "boss": "Overlord Wyrmthalak", "why": "" },
+    { "id": 15030, "short": "Scholomance", "name": "Scholomance", "boss": "Darkmaster Gandling", "why": "Tier 0 helm" },
+    { "id": 1095, "short": "BRD", "name": "Blackrock Depths", "boss": "Emperor Dagran Thaurissan", "why": "" },
+    { "id": 15031, "short": "Stratholme", "name": "Stratholme", "boss": "Baron Rivendare", "why": "" },
+    { "id": 6146, "short": "Dire Maul", "name": "Dire Maul (King Gordok side)", "boss": "King Gordok", "why": "" }
+  ],
+  "known": [
+    { "character": "Ter Apel", "after": "2026-12-21T15:30:13Z", "t": "2026-12-21T20:02:00Z", "quests": ["I See Alcaz Island In Your Future...", "More Components of Importance", "The Right Piece of Lord Valthalak's Amulet", "Final Preparations"] }
+  ]
+}
