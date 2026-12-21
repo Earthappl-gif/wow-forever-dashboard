@@ -1,0 +1,43 @@
+name: Refresh timer
+
+# GitHub's own schedule is unreliable: it can start hours late, or never. So this workflow waits until 14 minutes
+# after it was started, starts "Refresh dashboard", and then starts itself again for the next round.
+# "Refresh dashboard" starts it again if the chain ever breaks.
+# Waiting costs nothing in a public repository. With a wait timer of 14 minutes on the environment "refresh-timer"
+# (Settings > Environments) GitHub does the waiting and no machine is kept busy. It works without that too.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/timer.yml]
+
+permissions:
+  actions: write
+
+concurrency:
+  group: refresh-timer   # one runs, at most one waits: there is never more than one chain
+  cancel-in-progress: false
+
+jobs:
+  wait:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: refresh-timer
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Wait until 14 minutes after the start
+        run: |
+          started=$(gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at) || started=$(date -u +%FT%TZ)
+          left=$(( $(date -d "$started" +%s) + 840 - $(date +%s) ))
+          if [ "$left" -gt 0 ]; then sleep "$left"; fi
+      - name: Start the next round
+        if: always()
+        run: |
+          for wf in pages.yml timer.yml; do
+            for try in 1 2 3 4 5; do
+              gh workflow run "$wf" --ref main && break
+              sleep $((try * 20))
+            done
+          done
