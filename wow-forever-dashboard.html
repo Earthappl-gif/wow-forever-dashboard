@@ -122,11 +122,13 @@ Kwark Tas</textarea></label>
   <div class="scroll"><table><thead><tr><th>Craft</th><th>Profit each</th><th>Sells for</th><th>Materials</th><th>Sold per day</th><th>On AH now</th><th>Skill</th></tr></thead><tbody id="mktRows"></tbody></table></div>
   <p class="note" id="mktNote"></p>
 </section>
-<section class="mkt" id="ah" data-page="ah" hidden>
+<section class="mkt" id="ah" data-page="ah">
   <h2>Auction House search</h2>
   <p class="sub">Look up any item and see its price on the PvP ruleset right now. Prices refresh about once an hour.</p>
   <div class="bar"><input id="ahQ" type="search" placeholder="Item name, for example Rugged Leather" autocomplete="off" style="flex:1;min-width:220px"></div>
+  <p class="note" id="ahMsg" role="status" style="margin-top:8px">Connecting to Umbral Market…</p>
   <ul id="ahRes" style="margin-top:8px"></ul>
+  <div class="chips" id="ahQuick" aria-label="Common materials"></div>
   <div id="ahItem"></div>
   <p class="note"><a href="https://umbralmarket.com/forever">Data by Umbral Market</a></p>
 </section>
@@ -478,64 +480,107 @@ if (window.WOWF_DATA) {
     $('mktFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; onlyMine = b.dataset.m === '1'; store.set('m_mine', onlyMine ? '1' : '0'); run(); });
     function run(){ load().catch(err => { $('mktSub').textContent = 'Could not load Auction House prices (' + err.message + '). They will try again at the next reload.'; }); }
     run();
-
-    // ---------- Auction House search ----------
-    $('ah').hidden = false;
-    let ahTimer = null, ahSel = null;
-    const pvpSet = async () => {
-      let houses = cache.get('houses', 864e5);
-      if (!houses) { houses = await getJ('/houses?region=eu'); cache.set('houses', houses); }
-      return (houses.sets || []).find(x => String(x.ruleset).toLowerCase() === 'pvp' || String(x.label).toLowerCase() === 'pvp');
-    };
-    const qCol = ['#9d9d9d','#ffffff','#1eff00','#4a9dff','#c66bff','#ff8000','#e6cc80','#00ccff'];
-    $('ahQ').addEventListener('input', () => {
-      clearTimeout(ahTimer);
-      const q = $('ahQ').value.trim();
-      if (q.length < 2) { $('ahRes').innerHTML = ''; return; }
-      ahTimer = setTimeout(async () => {
-        try {
-          const r = await getJ('/search?q=' + encodeURIComponent(q) + '&limit=10');
-          $('ahRes').innerHTML = (r.items || []).map(i => `<li data-id="${esc(i.id)}"><span style="color:${qCol[i.q] || '#fff'}">${esc(i.name)}</span><span></span></li>`).join('') || '<li><span class="note">Nothing listed with that name right now.</span><span></span></li>';
-        } catch (e) { $('ahRes').innerHTML = '<li><span class="note">Search failed (' + esc(e.message) + ').</span><span></span></li>'; }
-      }, 350);
-    });
-    $('ahRes').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li) showItem(li.dataset.id); });
-    async function showItem(id){
-      ahSel = id;
-      $('ahItem').innerHTML = '<p class="note">Loading…</p>';
-      try {
-        const [set, r] = await Promise.all([pvpSet(), getJ('/item/' + encodeURIComponent(id) + '?region=eu')]);
-        if (ahSel !== id) return;
-        const rows = (r.prices || []).filter(p => (!set || p.set === set.set) && !p.bkey);
-        const facName = f => f === 'neutral' ? 'Blackwater' : String(f)[0].toUpperCase() + String(f).slice(1);
-        const mine = rows.find(p => p.faction === faction) || rows[0];
-        const when = t => { if (!t) return '–'; const d = new Date(t * 1000), m = Math.round((Date.now() - d) / 60000); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (m >= 0 && m < 1440 ? ' (' + (m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min') + ' ago)' : ''); };
-        const latest = mine ? `<p style="margin:10px 0 0;font-size:18px">Latest scan (${esc(facName(mine.faction))}): <b style="color:var(--gold)">${esc(g(mine.minp))}</b> <span class="note">scanned ${esc(when(mine.ts || mine.scanned))}</span></p>` : '';
-        const table = rows.length ? `<div class="scroll"><table><thead><tr><th>Auction House</th><th>Latest scanned price</th><th>Scanned at</th><th>Market value</th><th>Listed</th><th>Auctions</th></tr></thead><tbody>${rows.map(p => `<tr><td>${esc(facName(p.faction))}</td><td>${esc(g(p.minp))}</td><td>${esc(when(p.ts || p.scanned))}</td><td>${esc(g(p.mkt))}</td><td>${esc(p.qty)}</td><td>${esc(p.n)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Not listed on the PvP ruleset right now.</p>';
-        const it = r.item || {};
-        $('ahItem').innerHTML = `<div class="ahcard"><h2 style="font-size:22px;color:${qCol[it.q] || '#fff'}">${esc(it.name || 'Item ' + id)}</h2>
-          <p class="note">${r.tsm && r.tsm.sold_per_day != null ? 'About ' + esc(Number(r.tsm.sold_per_day).toFixed(1)) + ' sold per day in the EU. ' : ''}<a href="${esc(r.url || ('https://umbralmarket.com/forever/item/' + id))}">Full price history</a></p>
-          ${latest}
-          ${table}
-          ${mine ? `<h3 style="margin-top:14px">Last 7 days, ${esc(facName(mine.faction))} market value</h3><div class="spark" id="ahSpark"></div>` : ''}</div>`;
-        if (mine) {
-          const h = await getJ(`/history/${encodeURIComponent(id)}?region=eu&house=${encodeURIComponent(mine.house)}&period=7d`);
-          if (ahSel !== id) return;
-          const col = Object.fromEntries((h.fields || []).map((n, i) => [n, i]));
-          const pts = (h.points || []).map(p => [p[col.ts], p[col.mkt] ?? p[col.minp]]).filter(p => p[1] != null);
-          const box = $('ahSpark'); if (!box || pts.length < 2) { if (box) box.innerHTML = '<p class="note">Not enough history yet.</p>'; return; }
-          const W = box.clientWidth, H = box.clientHeight, x0 = pts[0][0], x1 = pts[pts.length - 1][0];
-          const ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), pad = 18;
-          const X = t => pad + (W - 2 * pad) * (t - x0) / ((x1 - x0) || 1), Y = v => H - pad - (H - 2 * pad) * (v - lo) / ((hi - lo) || 1);
-          const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
-          box.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#e2b24a" stroke-width="2"/><text x="${pad}" y="12" fill="#a59d8c" font-size="12">high ${esc(g(hi))}</text><text x="${pad}" y="${H - 2}" fill="#a59d8c" font-size="12">low ${esc(g(lo))}</text><text x="${W - pad}" y="12" fill="#ece3cf" font-size="12" text-anchor="end">now ${esc(g(ys[ys.length - 1]))}</text></svg>`;
-        }
-      } catch (e) { if (ahSel === id) $('ahItem').innerHTML = '<p class="note">Could not load this item (' + esc(e.message) + ').</p>'; }
-    }
   }
 }
 else if (window.WOWF_TOKEN) { $('status').textContent = 'Signed in by the Start dashboard launcher.'; refresh(); }
 else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
+// ---------- Auction House search ----------
+// Works on its own, with or without character data, and always says what it is doing or what went wrong.
+{
+  const U = 'https://umbralmarket.com/api/forever/v1';
+  const msg = (text, bad) => { const m = $('ahMsg'); m.textContent = text; m.className = bad ? 'msg' : 'note'; };
+  const fail = e => {
+    const s = String(e && e.message || e);
+    if (e && e.name === 'AbortError') return 'Umbral Market did not answer within 15 seconds. Try again in a minute.';
+    if (/429/.test(s)) return 'Umbral Market says we asked too often. Wait a minute and try again.';
+    if (/failed to fetch|networkerror|load failed/i.test(s)) return 'Could not reach Umbral Market. Check your internet connection, or whether an ad blocker or privacy setting blocks umbralmarket.com, then try again.';
+    return 'Umbral Market answered with a problem (' + s + '). Try again in a minute.';
+  };
+  const getJ = async u => {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
+    try { const r = await fetch(U + u, { signal: ctl.signal }); if (!r.ok) throw new Error('error ' + r.status); return await r.json(); }
+    finally { clearTimeout(t); }
+  };
+  const cache = { get(k, maxAge){ try { const v = JSON.parse(localStorage.getItem('wowf_m_'+k)); return v && Date.now() - v.t < maxAge ? v.d : null; } catch(e){ return null; } },
+                  set(k, d){ try { localStorage.setItem('wowf_m_'+k, JSON.stringify({ t: Date.now(), d })); } catch(e){} } };
+  const g = c => { if (c == null) return '–'; const neg = c < 0; c = Math.abs(Math.round(c)); const gold = Math.floor(c/10000), sil = Math.floor(c/100)%100, cop = c%100; return (neg?'-':'') + (gold ? gold+'g ' : '') + (gold||sil ? sil+'s' : cop+'c'); };
+  const myFaction = () => { const c = (window.WOWF_DATA?.chars || []).find(c => c.prof); return store.get('m_faction') || String(c?.prof?.faction?.type || '').toLowerCase() || 'horde'; };
+  const pvpSet = async () => {
+    let houses = cache.get('houses', 864e5);
+    if (!houses) { houses = await getJ('/houses?region=eu'); cache.set('houses', houses); }
+    return (houses.sets || []).find(x => String(x.ruleset).toLowerCase() === 'pvp' || String(x.label).toLowerCase() === 'pvp');
+  };
+  const qCol = ['#9d9d9d','#ffffff','#1eff00','#4a9dff','#c66bff','#ff8000','#e6cc80','#00ccff'];
+  // Quick picks so the page is never empty: common leatherworking materials.
+  const QUICK = [[2318,'Light Leather'],[2319,'Medium Leather'],[4234,'Heavy Leather'],[4304,'Thick Leather'],[8170,'Rugged Leather'],[4338,'Mageweave Cloth'],[14047,'Runecloth'],[15407,'Cured Rugged Hide']];
+  $('ahQuick').innerHTML = QUICK.map(([id, n]) => `<button data-id="${id}" aria-pressed="false">${esc(n)}</button>`).join('');
+  $('ahQuick').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if (b) showItem(b.dataset.id); });
+  let ahTimer = null, ahSel = null, ahSeq = 0;
+
+  // Check the connection once when the page opens, so a problem shows before anyone types.
+  pvpSet().then(set => {
+    if (!set) return msg('Umbral Market has no PvP Auction House listed right now. Search still works, but prices may be missing.', true);
+    const t = Math.max(...Object.values(set.scanned || {}).map(Number).filter(Boolean), Number(set.updated) || 0);
+    msg('Type at least 2 letters of an item name, or pick one below.' + (t ? ' Latest Auction House scan: ' + new Date(t * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.' : ''));
+  }).catch(e => msg(fail(e), true));
+
+  async function search(q){
+    const seq = ++ahSeq;
+    msg('Searching for "' + q + '"…');
+    try {
+      const r = await getJ('/search?q=' + encodeURIComponent(q) + '&limit=10');
+      if (seq !== ahSeq) return;
+      const items = r.items || [];
+      $('ahRes').innerHTML = items.map(i => `<li data-id="${esc(i.id)}"><span style="color:${qCol[i.q] || '#fff'}">${esc(i.name)}</span><span class="note">show price</span></li>`).join('');
+      msg(items.length ? items.length + (items.length === 1 ? ' item' : ' items') + ' found. Click one to see its price.' : 'No item found with "' + q + '" in its name. Check the spelling.');
+    } catch (e) { if (seq === ahSeq) { $('ahRes').innerHTML = ''; msg(fail(e), true); } }
+  }
+  $('ahQ').addEventListener('input', () => {
+    clearTimeout(ahTimer);
+    const q = $('ahQ').value.trim();
+    if (q.length < 2) { ahSeq++; $('ahRes').innerHTML = ''; msg(q ? 'Type at least 2 letters.' : 'Type at least 2 letters of an item name, or pick one below.'); return; }
+    ahTimer = setTimeout(() => search(q), 350);
+  });
+  $('ahQ').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(ahTimer); const q = $('ahQ').value.trim(); if (q.length >= 2) search(q); } });
+  $('ahRes').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li) showItem(li.dataset.id); });
+
+  async function showItem(id){
+    ahSel = id;
+    $('ahItem').innerHTML = '<p class="note">Loading…</p>';
+    try {
+      const [set, r] = await Promise.all([pvpSet(), getJ('/item/' + encodeURIComponent(id) + '?region=eu')]);
+      if (ahSel !== id) return;
+      const faction = myFaction();
+      const rows = (r.prices || []).filter(p => (!set || p.set === set.set) && !p.bkey);
+      const facName = f => f === 'neutral' ? 'Blackwater' : String(f)[0].toUpperCase() + String(f).slice(1);
+      const mine = rows.find(p => p.faction === faction) || rows[0];
+      const when = t => { if (!t) return '–'; const d = new Date(t * 1000), m = Math.round((Date.now() - d) / 60000); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (m >= 0 && m < 1440 ? ' (' + (m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min') + ' ago)' : ''); };
+      const latest = mine ? `<p style="margin:10px 0 0;font-size:18px">Latest scan (${esc(facName(mine.faction))}): <b style="color:var(--gold)">${esc(g(mine.minp))}</b> <span class="note">scanned ${esc(when(mine.ts || mine.scanned))}</span></p>` : '';
+      const table = rows.length ? `<div class="scroll"><table><thead><tr><th>Auction House</th><th>Latest scanned price</th><th>Scanned at</th><th>Market value</th><th>Listed</th><th>Auctions</th></tr></thead><tbody>${rows.map(p => `<tr><td>${esc(facName(p.faction))}</td><td>${esc(g(p.minp))}</td><td>${esc(when(p.ts || p.scanned))}</td><td>${esc(g(p.mkt))}</td><td>${esc(p.qty)}</td><td>${esc(p.n)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Not listed on the PvP ruleset right now.</p>';
+      const it = r.item || {};
+      $('ahItem').innerHTML = `<div class="ahcard"><h2 style="font-size:22px;color:${qCol[it.q] || '#fff'}">${esc(it.name || 'Item ' + id)}</h2>
+        <p class="note">${r.tsm && r.tsm.sold_per_day != null ? 'About ' + esc(Number(r.tsm.sold_per_day).toFixed(1)) + ' sold per day in the EU. ' : ''}<a href="${esc(r.url || ('https://umbralmarket.com/forever/item/' + id))}">Full price history</a></p>
+        ${latest}
+        ${table}
+        ${mine ? `<h3 style="margin-top:14px">Last 7 days, ${esc(facName(mine.faction))} market value</h3><div class="spark" id="ahSpark"></div>` : ''}</div>`;
+      if (mine) {
+        const box = $('ahSpark');
+        let h;
+        try { h = await getJ(`/history/${encodeURIComponent(id)}?region=eu&house=${encodeURIComponent(mine.house)}&period=7d`); }
+        catch (e) { if (box) box.innerHTML = '<p class="msg">Could not load the price history. ' + esc(fail(e)) + '</p>'; return; }
+        if (ahSel !== id) return;
+        const col = Object.fromEntries((h.fields || []).map((n, i) => [n, i]));
+        const pts = (h.points || []).map(p => [p[col.ts], p[col.mkt] ?? p[col.minp]]).filter(p => p[1] != null);
+        if (!box || pts.length < 2) { if (box) box.innerHTML = '<p class="note">Not enough history yet.</p>'; return; }
+        const W = box.clientWidth || 600, H = box.clientHeight || 120, x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+        const ys = pts.map(p => p[1]), lo = Math.min(...ys), hi = Math.max(...ys), pad = 18;
+        const X = t => pad + (W - 2 * pad) * (t - x0) / ((x1 - x0) || 1), Y = v => H - pad - (H - 2 * pad) * (v - lo) / ((hi - lo) || 1);
+        const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+        box.innerHTML = `<svg viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#e2b24a" stroke-width="2"/><text x="${pad}" y="12" fill="#a59d8c" font-size="12">high ${esc(g(hi))}</text><text x="${pad}" y="${H - 2}" fill="#a59d8c" font-size="12">low ${esc(g(lo))}</text><text x="${W - pad}" y="12" fill="#ece3cf" font-size="12" text-anchor="end">now ${esc(g(ys[ys.length - 1]))}</text></svg>`;
+      }
+    } catch (e) { if (ahSel === id) $('ahItem').innerHTML = '<p class="msg">Could not load this item. ' + esc(fail(e)) + '</p>'; }
+  }
+}
 }
 </script>
 </body>
