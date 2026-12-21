@@ -1,21 +1,21 @@
 name: Refresh dashboard
 
-# Paused while the repository is private. To turn the web version on:
-# make the repository public, set Pages to "GitHub Actions", add the two
-# secrets, and put the schedule back:
-#   schedule:
-#     - cron: '*/15 * * * *'
+# Every 15 minutes: fetch the characters and guild roster from Blizzard, update the guild history
+# (kept on the "data" branch so it keeps growing between runs), and publish the page to GitHub Pages.
+# Needs repository secrets BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET, and Pages set to "GitHub Actions".
 on:
+  schedule:
+    - cron: '*/15 * * * *'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # to save the guild history on the data branch
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false   # never stop a run halfway through saving the history
 
 jobs:
   build:
@@ -28,11 +28,43 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Fetch characters from Blizzard
+
+      - name: Load guild history from the data branch
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch --depth=2 origin data
+            git worktree add history FETCH_HEAD
+            git -C history checkout -B data
+          else
+            echo "No data branch yet: the guild history starts with this run."
+            git worktree add --orphan -b data history
+          fi
+
+      - name: Fetch characters and guild from Blizzard
         run: node scripts/fetch.mjs
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+          HISTORY_FILE: history/guild-history.json
+
+      - name: Save guild history to the data branch
+        # One commit per day (later runs that day update it), so the branch stays small
+        # and each day's history can still be recovered.
+        working-directory: history
+        run: |
+          [ -f guild-history.json ] || { echo "No guild history to save."; exit 0; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898+github-actions[bot]@users.noreply.github.com'
+          git add guild-history.json
+          git diff --cached --quiet && { echo "Nothing changed."; exit 0; }
+          msg="Guild history $(date -u +%F)"
+          if [ "$(git log -1 --format=%s 2>/dev/null)" = "$msg" ] && git rev-parse -q --verify HEAD~1 >/dev/null; then
+            git commit -q --amend -m "$msg"
+          else
+            git commit -q -m "$msg"
+          fi
+          git push --force origin HEAD:data
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
