@@ -687,6 +687,7 @@ setAuto();
     const noteBox = (id, name) => `<textarea rows="1" maxlength="500" data-note="${esc(id)}" aria-label="Note for ${esc(name)}">${esc(notes()[id] || '')}</textarea>`;
     const noteHead = officerView ? [] : ['Note'], noteCell = m => officerView ? [] : [noteBox(m.id, full(m))];
     const noteInfo = officerView ? '' : '<p class="note">Notes are saved in this browser only, so other officers do not see them yet.</p>';
+    const SLOTS = 17;   // head to ranged, without shirt and tabard
     const TABS = {
       moves: ['Joined and left', g => {
         const days = +opt('days', 30), ev = (g.events || []).filter(e => e.type !== 'rename' && new Date(e.t) >= Date.now() - days * DAY).reverse();
@@ -709,11 +710,11 @@ setAuto();
         return `<p class="note">Active members whose rank is still low for their level. Rank 0 is the guild master, and a higher number is a lower rank. Blizzard doesn't share the rank names.</p>
           <div class="opts">${sel('plvl', 'Level at least', [20, 30, 40, 50, 60].map(v => [v, v]), 50)}${sel('pidle', 'Logged in within', [[3, '3 days'], [7, '7 days'], [14, '14 days'], [30, '30 days']], 7)}${sel('prank', 'Rank now', Array.from({ length: Math.max(1, max) }, (_, i) => [i + 1, i + 1 === max ? 'Rank ' + max + ' (lowest)' : 'Rank ' + (i + 1) + ' or lower']), 4)}</div>
           <h3>${rows.length} ${rows.length === 1 ? 'member' : 'members'} to consider</h3>
-          ${tableOf(['Name', ['Class', 'hm'], 'Level', ['Rank', 'hm'], 'Last login', ['Item level', 'hm'], ['Tier 0.5', 'hm'], ...noteHead], rows.map(m => { const d = info[m.id] || {}; return [esc(full(m)), cls(m.classId), esc(m.level), rank(m.rank), idleText(m), d.ilvl ?? '–', d.t05 ? d.t05 + ' of ' + O.steps : '–', ...noteCell(m)]; }), 'Nobody matches. Try a lower level or a longer period.')}${noteInfo}`;
+          ${tableOf(['Name', ['Class', 'hm'], 'Level', ['Rank', 'hm'], 'Last login', ['Blue gear', 'hm'], ['Tier 0.5', 'hm'], ...noteHead], rows.map(m => { const d = info[m.id] || {}; return [esc(full(m)), cls(m.classId), esc(m.level), rank(m.rank), idleText(m), d.blue != null ? d.blue + ' of ' + SLOTS : '–', d.t05 ? d.t05 + ' of ' + O.steps : '–', ...noteCell(m)]; }), 'Nobody matches. Try a lower level or a longer period.')}${noteInfo}`;
       }],
       board: ['Progress board', g => {
         const all = g.members.filter(m => m.inGuild).map(m => ({ m, d: info[m.id] })), sixty = all.filter(x => x.m.level >= 60);
-        const sub = opt('board', 'raid'), prof = opt('prof', 'Leatherworking'), minIl = +opt('ilvl', 55), act = x => idleOf(x.m) !== null && idleOf(x.m) <= 14;
+        const sub = opt('board', 'raid'), prof = opt('prof', 'Leatherworking'), minBlue = +opt('blue', 14), act = x => idleOf(x.m) !== null && idleOf(x.m) <= 14;
         const nav = `<div class="chips">${[['raid', 'Raid readiness'], ['t05', 'Tier 0.5'], ['prof', 'Professions']].map(([k, l]) => `<button data-ob="${k}" aria-pressed="${k === sub}">${l}</button>`).join('')}</div>`;
         if (!Object.keys(info).length) return nav + '<p class="note">Member details are not loaded yet. They appear after the next refresh.</p>';
         if (sub === 'prof') {
@@ -729,12 +730,12 @@ setAuto();
           return nav + `<div class="stats"><div class="stat"><b>${rows.length}</b><small>started the chain</small></div><div class="stat"><b>${rows.filter(x => x.d.t05 === O.steps).length}</b><small>finished it</small></div></div>
             ${tableOf(['Name', 'Steps done', 'Now on', ['Class', 'hm'], ['Last login', 'hm']], rows.map(x => [esc(full(x.m)), `${x.d.t05} of ${O.steps}<div class="meter" style="margin:4px 0 0;max-width:140px"><i style="width:${100 * x.d.t05 / O.steps}%"></i></div>`, x.d.t05 === O.steps ? '<span class="ok">Finished</span>' : x.d.t05now >= 0 && T ? esc(T.steps[x.d.t05now].q) : '–', cls(x.m.classId), idleText(x.m)]), 'Nobody has started the Tier 0.5 chain.')}`;
         }
-        const ready = x => x.d?.ilvl != null && x.d.ilvl >= minIl && act(x);
-        const rows = sixty.slice().sort((a, b) => ready(b) - ready(a) || (b.d?.ilvl ?? 0) - (a.d?.ilvl ?? 0));
-        return nav + `<div class="opts">${sel('ilvl', 'Raid ready from item level', [50, 53, 55, 57, 58, 60, 62, 65].map(v => [v, v]), 55)}</div>
+        const ready = x => x.d?.blue != null && x.d.blue >= minBlue && act(x);
+        const rows = sixty.slice().sort((a, b) => ready(b) - ready(a) || (b.d?.blue ?? 0) - (a.d?.blue ?? 0));
+        return nav + `<div class="opts">${sel('blue', 'Raid ready from', [8, 10, 12, 13, 14, 15, 16, 17].map(v => [v, v + ' slots with blue or better gear']), 14)}</div>
           <div class="stats">${[[sixty.length, 'level 60'], [sixty.filter(ready).length, 'raid ready'], [sixty.filter(x => x.d?.ony === 'done').length, 'can enter Onyxia']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
-          ${tableOf(['Name', 'Ready', 'Item level', 'Onyxia', ['Class', 'hm'], ['Epics', 'hm'], ['Tier 0.5', 'hm'], ['Last login', 'hm']], rows.map(x => { const d = x.d || {}; return [esc(full(x.m)), ready(x) ? '<span class="ok">✓ Ready</span>' : d.ilvl == null ? '<span class="note">unknown</span>' : act(x) ? 'Gear' : 'Inactive', d.ilvl ?? '–', { done: '<span class="ok">✓ Done</span>', now: 'Started', todo: 'No' }[d.ony] || '–', cls(x.m.classId), d.epics ?? '–', d.t05 != null ? d.t05 + ' of ' + O.steps : '–', idleText(x.m)]; }), 'No level 60 members yet.')}
-          <p class="note">Ready means level 60, logged in during the last 14 days, and at least the item level you choose. Item level is the average of what they wore at their last logout, worked out by this page, so it can differ a little from the game. Onyxia means the Drakefire Amulet quest is finished. It can't show whether the amulet is in their bags, or their fire resistance.</p>`;
+          ${tableOf(['Name', 'Ready', 'Blue gear', 'Onyxia', ['Class', 'hm'], ['Epics', 'hm'], ['Tier 0.5', 'hm'], ['Last login', 'hm']], rows.map(x => { const d = x.d || {}; return [esc(full(x.m)), ready(x) ? '<span class="ok">✓ Ready</span>' : d.blue == null ? '<span class="note">unknown</span>' : act(x) ? 'Gear' : 'Inactive', d.blue != null ? d.blue + ' of ' + SLOTS : '–', { done: '<span class="ok">✓ Done</span>', now: 'Started', todo: 'No' }[d.ony] || '–', cls(x.m.classId), d.epics ?? '–', d.t05 != null ? d.t05 + ' of ' + O.steps : '–', idleText(x.m)]; }), 'No level 60 members yet.')}
+          <p class="note">Ready means level 60, logged in during the last 14 days, and at least the number of blue or better slots you choose, out of 17. It counts what they wore at their last logout, and a two-handed weapon counts as two. Blizzard doesn't share item levels for most classic gear, so this page can't show one. Onyxia means the Drakefire Amulet quest is finished. It can't show whether the amulet is in their bags, or their fire resistance.</p>`;
       }],
       people: ['Kick and recruit', g => {
         const idle = +opt('kidle', 30), lvl = +opt('klvl', 60), from = +opt('krank', 3), marked = jget('o_keep', []);

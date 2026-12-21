@@ -109,7 +109,6 @@ const LOGIN_EVERY = 6 * 3600e3;
 const MAX_DETAILS = 150;
 const DETAILS_VERSION = 1;   // raise this to read everyone again after changing what is stored
 const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
-const GEAR_SLOTS = 17;       // head to ranged, without shirt and tabard
 function chainState(questNames, activeNames) {
   return T05.steps.map(s => {
     const is = set => set.has(s.q) || (s.alt && set.has(s.alt));
@@ -118,14 +117,6 @@ function chainState(questNames, activeNames) {
 }
 const BOSS_KILLS = 14821;
 const statsOf = st => (st?.categories || []).flatMap(c => [c, ...(c.sub_categories || [])]).flatMap(c => (c.statistics || []).map(x => ({ ...x, group: c.id })));
-async function itemLevel(id) {
-  if (details.items[id] === undefined) {
-    const r = await call(`/data/wow/item/${id}`, 'static');
-    if (r.status !== 200 && r.status !== 404) return null;
-    details.items[id] = r.data?.level ?? null;
-  }
-  return details.items[id];
-}
 async function updateDetails(list) {
   const present = new Set(list.map(x => String(x.character?.id)));
   for (const id of Object.keys(details.members)) if (!present.has(id)) delete details.members[id];
@@ -153,14 +144,10 @@ async function updateDetails(list) {
       d.t05now = chain.includes('now') ? chain.indexOf('now') : -1;
       d.ony = T05.onyxia.last.some(q => done.has(q)) ? 'done' : T05.onyxia.steps.some(q => done.has(q) || active.has(q)) ? 'now' : 'todo';
       const items = (equip.equipped_items || []).filter(i => i?.item?.id && !['SHIRT', 'TABARD'].includes(i.slot?.type));
-      let sum = 0, known = true;
-      for (const i of items) {
-        const lvl = await itemLevel(i.item.id);
-        if (lvl == null) { known = false; continue; }
-        const twoHands = i.inventory_type?.type === 'TWOHWEAPON' && !items.some(o => o.slot?.type === 'OFF_HAND');
-        sum += lvl * (twoHands ? 2 : 1);
-      }
-      d.ilvl = known && items.length ? Math.round(sum / GEAR_SLOTS) : null;
+      // Slots with rare or better gear. A two-handed weapon fills both hands.
+      const GOOD = ['RARE', 'EPIC', 'LEGENDARY'];
+      d.blue = items.filter(i => GOOD.includes(i.quality?.type)).reduce((n, i) =>
+        n + (i.inventory_type?.type === 'TWOHWEAPON' && !items.some(o => o.slot?.type === 'OFF_HAND') ? 2 : 1), 0);
       d.epics = items.filter(i => ['EPIC', 'LEGENDARY'].includes(i.quality?.type)).length;
       const bosses = statsOf(stats).filter(x => x.group === BOSS_KILLS);
       d.raids = Object.fromEntries(T05.raids.map(r => [r, bosses.filter(b => b.name.includes(`(${r})`)).reduce((n, b) => n + b.quantity, 0)]));
@@ -185,7 +172,7 @@ for (const c of chars) {
 
 const hist = readSaved(histFile, h => Array.isArray(h.guilds), { version: 1, guilds: [] });
 const logins = readSaved(loginsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
-const details = readSaved(detailsFile, h => h.members && h.items, { version: 1, members: {}, items: {} });
+const details = readSaved(detailsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
 const now = new Date().toISOString();
 const errors = [];
 for (const [path, gname] of guildPaths) {
@@ -300,11 +287,6 @@ for (const c of chars) {
   if (p) { const { done, ...view } = p; progressView.push({ name: c.name, ...view }); }
 }
 if (progressView.length) writeSafely(progressFile, JSON.stringify(progress) + '\n');
-
-// PROBE
-for (const id of [8170, 16667, 12344, 252605, 16866]) { try { const r = await fetch(`https://umbralmarket.com/api/forever/v1/item/${id}?region=eu`); const t = await r.text(); console.log('PROBEU', id, r.status, t.slice(0, 300)); } catch (e) { console.log('PROBEU', id, String(e.cause || e)); } }
-{ let e = null; const ms = Object.keys(details.members).filter(i => details.members[i].epics != null).slice(0, 1); const ch = (globalThis.PL || []).find(c => String(c.id) === ms[0]);
-  for (const c of chars) { const r = await call(`/profile/wow/character/${c.slug || encodeURIComponent(c.name.toLowerCase().replace(/ /g, '-'))}/equipment`, 'profile'); for (const i of r.data?.equipped_items || []) console.log('PROBEQ', i.item.id, i.slot?.type, i.quality?.type, i.level?.value, i.requirements?.level?.value, details.items[i.item.id], Object.keys(i).join()); } }
 
 // ---------- Site ----------
 mkdirSync('site', { recursive: true });
