@@ -3,7 +3,8 @@ name: Refresh dashboard
 # Every 15 minutes: fetch the characters and guild roster from Blizzard, update the guild and progress
 # histories (kept on the "data" branch so they keep growing between runs), and publish the page to GitHub Pages.
 # Started from another branch than main it is a dry run: it fetches and builds, but saves and publishes nothing.
-# Needs repository secrets BLIZZARD_CLIENT_ID and BLIZZARD_CLIENT_SECRET, and Pages set to "GitHub Actions".
+# The page and the data branch are public, so all data in them is encrypted with DASHBOARD_PASSWORD.
+# Needs repository secrets BLIZZARD_CLIENT_ID, BLIZZARD_CLIENT_SECRET and DASHBOARD_PASSWORD, and Pages set to "GitHub Actions".
 on:
   schedule:
     - cron: '7,22,37,52 * * * *'   # not on the hour: GitHub often skips runs at busy moments
@@ -41,10 +42,13 @@ jobs:
           fi
 
       - name: Fetch characters, progress and guild from Blizzard
+        id: fetch
         run: node scripts/fetch.mjs
         env:
           BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+          DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
+          DASHBOARD_PASSWORD_OLD: ${{ secrets.DASHBOARD_PASSWORD_OLD }}   # only while changing the password
           HISTORY_FILE: history/guild-history.json
 
       - name: Save the histories to the data branch
@@ -52,14 +56,18 @@ jobs:
         # and each day's history can still be recovered.
         if: github.ref == 'refs/heads/main'
         working-directory: history
+        env:
+          FRESH: ${{ steps.fetch.outputs.fresh }}
         run: |
           [ -f guild-history.json ] || { echo "No guild history to save."; exit 0; }
           git config user.name 'github-actions[bot]'
           git config user.email '41898+github-actions[bot]@users.noreply.github.com'
+          # Older commits can be read without the current password: start the branch again without them.
+          [ "$FRESH" = true ] && git checkout -q --orphan fresh
           git add -- *.json
           git diff --cached --quiet && { echo "Nothing changed."; exit 0; }
           msg="Guild history $(date -u +%F)"
-          if [ "$(git log -1 --format=%s 2>/dev/null)" = "$msg" ] && git rev-parse -q --verify HEAD~1 >/dev/null; then
+          if [ "$FRESH" != true ] && [ "$(git log -1 --format=%s 2>/dev/null)" = "$msg" ] && git rev-parse -q --verify HEAD~1 >/dev/null; then
             git commit -q --amend -m "$msg"
           else
             git commit -q -m "$msg"

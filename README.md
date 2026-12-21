@@ -17,13 +17,22 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 
 The page is published at https://earthappl-gif.github.io/wow-forever-dashboard/. A GitHub job (`.github/workflows/pages.yml`) runs about every 15 minutes, also while your PC is off. It fetches the characters in `characters.txt` and their guild roster, updates the guild history (who joined, left or was renamed) and republishes the page with the Guild and leatherworking pages.
 
-**The web page is public.** Anyone with the address can see your characters, gear, quest progress, the guild history and when guild members last logged in. Free GitHub Pages needs a public repository, so the code and the guild history on the `data` branch are public too. Your Blizzard Client ID and secret are not: they stay in encrypted repository secrets and never go into the page.
+**The data is locked with a password.** Free GitHub Pages needs a public repository, so anyone can open the page and download its files. The job therefore encrypts all fetched data (characters, guild roster, joins and leaves, last logins, progress) with the shared password, on the page and on the `data` branch (AES-256-GCM, key from the password with PBKDF2). The page asks for the password and decrypts in the browser; "Remember on this device" keeps the key there until you press **Lock**.
+
+What that means:
+
+- Everyone with the password can read everything. There are no separate accounts, and you can't see who used it.
+- Strangers can still download the locked files and guess at them, so the password must be long: at least 12 characters, for example four or five random words. A shorter one is refused.
+- The code, `characters.txt` and the Actions log (character names, guild name, member counts) stay public. Never print member names in the log.
+- Your Blizzard Client ID and secret and the password stay in encrypted repository secrets and never go into the page.
+
+To change the password (for example when an officer leaves): add the current one as the secret `DASHBOARD_PASSWORD_OLD`, change `DASHBOARD_PASSWORD` to the new one, and run **Actions > Refresh dashboard**. When it is green, delete `DASHBOARD_PASSWORD_OLD`. Everyone then needs the new password. If you skip the old one, the run stops and nothing is lost.
 
 The histories are kept in `guild-history.json`, `progress-history.json` and `guild-logins.json` on the `data` branch: one commit per day, so an older day can be recovered. It is separate from the history the Start dashboard window keeps on your PC.
 
 Turn it on once:
 
-1. **Settings > Secrets and variables > Actions > New repository secret**: add `BLIZZARD_CLIENT_ID` and `BLIZZARD_CLIENT_SECRET`.
+1. **Settings > Secrets and variables > Actions > New repository secret**: add `BLIZZARD_CLIENT_ID`, `BLIZZARD_CLIENT_SECRET` and `DASHBOARD_PASSWORD` (the password you share with your officers).
 2. **Settings > General**, at the bottom: change the visibility to **Public**.
 3. **Settings > Pages**: under **Source**, choose **GitHub Actions**.
 4. **Actions > Refresh dashboard > Run workflow**. After a minute or two the page is live.
@@ -62,6 +71,6 @@ To add or remove characters, edit `characters.txt` in that same folder (`%LOCALA
 | `t05.json` | The steps of the Tier 0.5 quest chain. |
 | `scripts/fetch.mjs` | The web version's fetcher, run by GitHub every 15 minutes. Also keeps the guild history. |
 
-`data.js` is generated on your PC and is not stored in this repository. The progress history and last logins are made by the web version only; the page on your PC loads them from there.
+`data.js` is generated on your PC and is not stored in this repository. The progress history and last logins are made by the web version only; the page on your PC loads them from there, and asks for the web version's password once. The rest of the page on your PC needs no password.
 
 To test a change without publishing it, run the workflow from another branch: it fetches and builds, but saves and publishes nothing.
