@@ -201,7 +201,16 @@ const fields = ['names','region','cid','secret','token'];
 const store = { get(k){ try { return localStorage.getItem('wowf_'+k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('wowf_'+k,v); } catch(e){} } };
 for (const f of fields) { const v = store.get(f); if (v !== null) $(f).value = v; }
 $('auto').checked = store.get('auto') === '1';
-if (!window.WOWF_TOKEN && !$('cid').value && !$('token').value) $('setup').open = true;
+// Without the Start dashboard window there is no data.js: point to the launcher instead of asking for a Client ID.
+if (!window.WOWF_DATA && !window.WOWF_TOKEN && !$('cid').value && !$('token').value) {
+  $('status').innerHTML = '<b style="color:var(--gold)">No character data yet.</b> Double-click <b>WoW Forever dashboard</b> (or <b>Start dashboard</b>) on your desktop and keep the black window open. It signs in to Blizzard for you, so you never type your Client ID here. This page fills in by itself within a minute.';
+  $('refresh').textContent = 'Reload page';
+  $('refresh').replaceWith($('refresh').cloneNode(true));
+  $('refresh').addEventListener('click', () => location.reload());
+  $('auto').closest('label').style.display = 'none';
+  $('setup').querySelector('summary').textContent = 'Advanced: sign in from the browser instead (not needed with Start dashboard)';
+  setInterval(() => location.reload(), 60 * 1000);
+}
 
 function save(){ for (const f of fields) store.set(f, $(f).value.trim()); store.set('auto', $('auto').checked ? '1' : '0'); }
 $('save').addEventListener('click', () => { save(); $('status').textContent = 'Settings saved.'; });
@@ -421,6 +430,8 @@ if (window.WOWF_DATA) {
     ? 'Characters updated at ' + when + '. They refresh about every 15 minutes, and this page reloads itself.'
     : 'Updated ' + when + ' by the Start dashboard window. Keep that window open (you can minimise it): it fetches new data every 10 minutes and this page reloads itself.';
   if (D.problem) $('err').textContent = D.problem;
+  if (D.source !== 'web' && D.updatedIso && Date.now() - new Date(D.updatedIso) > 30 * 60e3)
+    $('err').textContent = 'This data is from ' + new Date(D.updatedIso).toLocaleString() + '. The Start dashboard window seems to be closed: double-click WoW Forever dashboard on your desktop to get fresh data.';
   // Reload for fresh data every 5 minutes, but not while you're using the Auction House search.
   setInterval(() => { if (location.hash !== '#ah' && !(location.hash === '#guild' && $('gQ').value)) location.reload(); }, 5*60*1000);
 

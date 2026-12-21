@@ -235,7 +235,7 @@ while ($true) {
     $chars += $c
   }
   try { Update-GuildHistory $chars } catch { Write-Host ('  Guild history: could not update (' + $_ + ')') -ForegroundColor Yellow }
-  $obj = @{ updated = (Get-Date).ToString('HH:mm'); chars = $chars; problem = $problem }
+  $obj = @{ updated = (Get-Date).ToString('HH:mm'); updatedIso = (Get-Date).ToUniversalTime().ToString('o'); source = 'launcher'; chars = $chars; problem = $problem }
   $json = $obj | ConvertTo-Json -Depth 30 -Compress
   Set-Content -Path (Join-Path $home2 'data.js') -Value ("window.WOWF_DATA = " + $json + ";") -Encoding UTF8
   Write-Host ("Updated at {0}. Next update in 10 minutes. Keep this window open (minimise it); close it to stop." -f (Get-Date).ToString('HH:mm'))
