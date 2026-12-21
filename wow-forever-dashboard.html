@@ -79,6 +79,7 @@ html{scroll-padding-top:72px}
 .bchip.alt{background:rgba(240,180,41,.15);color:#f0b429}.bchip.bis{background:rgba(198,107,255,.18);color:#c66bff}
 .pbar{height:10px;background:#2c303a;border-radius:99px;overflow:hidden;display:flex;max-width:520px;margin-top:6px}.pbar i{display:block;height:100%}
 .pg-off{display:none!important}
+#guild th,#guild td{text-align:left}#guild td{white-space:normal}
 </style>
 <style id="wfnav-css">
 .wfnav{position:sticky;top:0;z-index:50;background:rgba(20,22,27,.96);border-bottom:1px solid #2e323d;font:15px/1.4 "Source Sans 3",Inter,system-ui,sans-serif}
@@ -97,7 +98,7 @@ html{scroll-padding-top:72px}
 .wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
 </style></head>
 <body>
-<nav class="wfnav"><div class="wfin"><a class="wfbrand" href="#home">WoW Forever</a><a class="wfl" data-pg="home" href="#home">Home</a><a class="wfl" data-pg="market" href="#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html">Leatherworking specialization</a><a class="wfl" data-pg="ah" href="#ah">Auction House</a><details><summary>Best in Slot &#9662;</summary><div class="wfdd"><a data-pg="bis" href="#bis">My BiS overview (automatic)</a><a href="bis-tracker.html">Enhancement Shaman BiS Tracker</a></div></details><span id="wfext"></span></div></nav>
+<nav class="wfnav"><div class="wfin"><a class="wfbrand" href="#home">WoW Forever</a><a class="wfl" data-pg="home" href="#home">Home</a><a class="wfl" data-pg="market" href="#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html">Leatherworking specialization</a><a class="wfl" data-pg="ah" href="#ah">Auction House</a><a class="wfl" data-pg="guild" href="#guild">Guild</a><details><summary>Best in Slot &#9662;</summary><div class="wfdd"><a data-pg="bis" href="#bis">My BiS overview (automatic)</a><a href="bis-tracker.html">Enhancement Shaman BiS Tracker</a></div></details><span id="wfext"></span></div></nav>
 <header data-page="home">
   <h1>My WoW Forever characters</h1>
   <p class="sub" id="status">Fill in your developer client below, then press Refresh.</p>
@@ -154,9 +155,29 @@ Kwark Tas</textarea></label>
   <p class="note"><a href="https://umbralmarket.com/forever">Data by Umbral Market</a></p>
 </section>
 
+<section class="mkt" id="guild" data-page="guild" hidden>
+  <h2 id="gTitle">Guild history</h2>
+  <p class="sub" id="gSub"></p>
+  <div class="chips" id="gPick"></div>
+  <div class="stats" id="gStats"></div>
+  <div class="bar"><input id="gQ" type="search" placeholder="Search a name, current or former member" autocomplete="off" style="flex:1;min-width:220px" aria-label="Search guild members by name"></div>
+  <div class="scroll" id="gFound"></div>
+  <h3 style="margin-top:22px;font-size:17px">Newest members</h3>
+  <p class="note" id="gNewNote"></p>
+  <div class="scroll"><table><thead><tr><th>Joined</th><th>Name</th><th>Class</th><th>Level</th><th>Rank</th></tr></thead><tbody id="gNew"></tbody></table></div>
+  <h3 style="margin-top:22px;font-size:17px">Joined and left</h3>
+  <div class="chips" id="gFilter"></div>
+  <div class="scroll"><table><thead><tr><th>When</th><th>What</th><th>Name</th><th>Class</th><th>Level</th><th>Rank</th></tr></thead><tbody id="gRows"></tbody></table></div>
+  <div class="bar"><button class="ghost" id="gMore" hidden>Show older changes</button></div>
+  <p class="note">Blizzard only shows who is in the guild right now, so the Start dashboard window compares the roster every 10 minutes and writes down who joined and left. "Left" covers both leaving and being removed: the game doesn't say which. It can only see changes while that window is open, so a change is dated to the check that first noticed it, and a gap is shown as "between" two checks. The history is kept in guild-history.json in the dashboard folder.</p>
+</section>
+
 <script src="data.js"></script>
+<script src="guild.js"></script>
 <script>
 {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BIS_TRACKER_URL = 'bis-tracker.html';
 // Buttons in the menu bar that open other websites. A button with an empty address is hidden.
 const EXTERNAL_LINKS = [
@@ -166,10 +187,10 @@ const okUrl = u => /^(https:\/\/|[a-z-]+\.html$)/.test(u || '');
 const mkLink = (m, cls) => { const a = document.createElement('a'); if (cls) a.className = cls; a.href = m.url; if (/^https:/.test(m.url)) { a.target = '_blank'; a.rel = 'noopener'; } a.textContent = m.label; return a; };
 for (const m of EXTERNAL_LINKS) if (/^https:\/\//.test(m.url)) $('wfext').append(mkLink(m, 'wfext'));
 document.addEventListener('click', e => { for (const d of document.querySelectorAll('.wfnav details[open]')) if (!d.contains(e.target)) d.open = false; });
-// Pages: #home, #market, #ah, #bis
+// Pages: #home, #market, #ah, #bis, #guild
 function showPage(){
   let pg = location.hash.slice(1);
-  if (!['home','market','ah','bis'].includes(pg)) pg = 'home';
+  if (!['home','market','ah','bis','guild'].includes(pg)) pg = 'home';
   for (const el of document.querySelectorAll('[data-page]')) el.classList.toggle('pg-off', el.dataset.page !== pg);
   for (const a of document.querySelectorAll('.wfnav [data-pg]')) { if (a.dataset.pg === pg) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   window.scrollTo(0, 0);
@@ -317,6 +338,73 @@ let timer = null;
 function setAuto(){ clearInterval(timer); if ($('auto').checked) timer = setInterval(refresh, 10*60*1000); store.set('auto', $('auto').checked ? '1' : '0'); }
 $('auto').addEventListener('change', setAuto);
 setAuto();
+// ---------- Guild history (written by the Start dashboard window into guild.js) ----------
+{
+  const G = window.WOWF_GUILD;
+  $('guild').hidden = false;
+  const CLASS = { 1: ['Warrior', '#c79c6e'], 2: ['Paladin', '#f58cba'], 3: ['Hunter', '#abd473'], 4: ['Rogue', '#fff569'], 5: ['Priest', '#ffffff'], 7: ['Shaman', '#0070de'], 8: ['Mage', '#69ccf0'], 9: ['Warlock', '#9482c9'], 11: ['Druid', '#ff7d0a'] };
+  const cls = id => { const c = CLASS[id]; return c ? `<span style="color:${c[1]}">${c[0]}</span>` : '<span class="note">?</span>'; };
+  const rank = r => r === 0 ? 'Guild Master' : (r === null || r === undefined ? '' : 'Rank ' + esc(r));
+  const day = iso => iso ? new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+  const shortDay = iso => iso ? new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short' }) : '';
+  const guilds = (G && Array.isArray(G.guilds)) ? G.guilds : [];
+  if (!guilds.length) {
+    $('gSub').textContent = G
+      ? 'None of your characters is in a guild that Blizzard can show yet.' + (G.errors && G.errors.length ? ' ' + G.errors.join(' ') : '')
+      : 'Guild history starts once the updated Start dashboard window is running. Double-click Start dashboard on your desktop, then come back here.';
+    for (const id of ['gQ', 'gFilter']) $(id).closest('.bar, .chips').style.display = 'none';
+  } else {
+    let pick = 0, filter = 'all', shown = 50;
+    const own = new Set(((window.WOWF_DATA || {}).chars || []).map(c => c.prof && c.prof.guild && c.prof.guild.name).filter(Boolean));
+    const firstOwn = guilds.findIndex(g => own.has(g.name));
+    if (firstOwn > 0) pick = firstOwn;
+    const FILTERS = [['all', 'Everything'], ['join', 'Joined'], ['leave', 'Left'], ['rename', 'Renamed']];
+    const draw = () => {
+      const g = guilds[pick];
+      $('gTitle').textContent = 'Guild history: ' + g.name;
+      $('gPick').innerHTML = guilds.length > 1 ? guilds.map((x, i) => `<button data-g="${i}" aria-pressed="${i === pick}">${esc(x.name)}</button>`).join('') : '';
+      const ev = (g.events || []).slice().reverse();
+      const week = Date.now() - 7 * 864e5;
+      const recent = t => ev.filter(e => e.type === t && new Date(e.t) >= week).length;
+      $('gSub').textContent = 'Tracking since ' + day(g.since) + '. Last checked ' + day(g.lastCheck) + '.' + (G.errors && G.errors.length ? ' ' + G.errors.join(' ') : '');
+      $('gStats').innerHTML = `<div class="stat"><b>${esc(g.count)}</b><small>members now</small></div><div class="stat"><b>${recent('join')}</b><small>joined in the last 7 days</small></div><div class="stat"><b>${recent('leave')}</b><small>left in the last 7 days</small></div><div class="stat"><b>${(g.members || []).filter(m => !m.inGuild).length}</b><small>former members seen</small></div>`;
+      $('gFilter').innerHTML = FILTERS.map(([k, l]) => `<button data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join('');
+      const list = ev.filter(e => filter === 'all' || e.type === filter);
+      const what = e => e.type === 'join' ? '<span class="pos">Joined</span>' : e.type === 'leave' ? '<span class="neg">Left</span>' : 'Renamed';
+      const when = e => e.after && (new Date(e.t) - new Date(e.after)) > 30 * 60e3
+        ? `between ${esc(shortDay(e.after))} and ${esc(day(e.t))}` : esc(day(e.t));
+      $('gRows').innerHTML = list.length ? list.slice(0, shown).map(e => `<tr><td>${when(e)}</td><td>${what(e)}</td><td>${esc(e.name)}${e.oldName ? ` <span class="note">(was ${esc(e.oldName)})</span>` : ''}</td><td>${cls(e.classId)}</td><td>${esc(e.level ?? '')}</td><td>${rank(e.rank)}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="note">No changes noticed yet. Every member present on ' + esc(day(g.since)) + ' counts as the starting roster.</td></tr>';
+      $('gMore').hidden = list.length <= shown;
+      // Newest members: the date each current member was first seen in the roster. Blizzard gives no join date,
+      // so everyone already in the guild when tracking started is left out of this list.
+      const lastJoin = {};
+      for (const e of g.events || []) if (e.type === 'join') lastJoin[e.id] = e;
+      const fresh = (g.members || []).filter(m => m.inGuild && (lastJoin[m.id] || !m.before))
+        .map(m => ({ m, e: lastJoin[m.id], t: (lastJoin[m.id] || {}).t || m.firstSeen }))
+        .sort((a, b) => new Date(b.t) - new Date(a.t));
+      $('gNewNote').textContent = 'Sorted by the date the dashboard first saw them in the guild, newest first. Blizzard does not share real join dates, so the ' + (g.members || []).filter(m => m.before).length + ' members who were already in on ' + shortDay(g.since) + ' (when tracking started) are not listed here.';
+      $('gNew').innerHTML = fresh.length ? fresh.slice(0, 50).map(({ m, e }) => `<tr><td>${e ? when(e) : esc(day(m.firstSeen))}</td><td>${esc(m.name)}</td><td>${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td>${rank(m.rank)}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="note">Nobody new since tracking started.</td></tr>';
+      search();
+    };
+    const search = () => {
+      const g = guilds[pick], q = $('gQ').value.trim().toLowerCase();
+      if (!q) { $('gFound').innerHTML = ''; return; }
+      const hits = (g.members || []).filter(m => String(m.name || '').toLowerCase().includes(q)
+        || (g.events || []).some(e => e.id === m.id && e.oldName && e.oldName.toLowerCase().includes(q)))
+        .sort((a, b) => (a.inGuild === b.inGuild ? 0 : a.inGuild ? 1 : -1) || String(a.name).localeCompare(b.name));
+      $('gFound').innerHTML = hits.length
+        ? `<table><thead><tr><th>Name</th><th>Status</th><th>Class</th><th>Level</th><th>Rank</th><th>First seen</th></tr></thead><tbody>${hits.slice(0, 100).map(m => `<tr><td>${esc(m.name)}</td><td>${m.inGuild ? 'In the guild' : `<span class="neg">Left ${esc(day(m.leftAt))}</span>`}</td><td>${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td>${rank(m.rank)}</td><td>${m.before ? 'already in on ' + esc(shortDay(g.since)) : esc(day(m.firstSeen))}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="note">Nobody with that name has been in the guild since tracking started.</p>';
+    };
+    $('gQ').addEventListener('input', search);
+    $('gPick').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (b) { pick = Number(b.dataset.g); shown = 50; draw(); } });
+    $('gFilter').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (b) { filter = b.dataset.f; shown = 50; draw(); } });
+    $('gMore').addEventListener('click', () => { shown += 100; draw(); });
+    draw();
+  }
+}
 if (window.WOWF_DATA) {
   const D = window.WOWF_DATA;
   $('setup').style.display = 'none';
@@ -334,7 +422,7 @@ if (window.WOWF_DATA) {
     : 'Updated ' + when + ' by the Start dashboard window. Keep that window open (you can minimise it): it fetches new data every 10 minutes and this page reloads itself.';
   if (D.problem) $('err').textContent = D.problem;
   // Reload for fresh data every 5 minutes, but not while you're using the Auction House search.
-  setInterval(() => { if (location.hash !== '#ah') location.reload(); }, 5*60*1000);
+  setInterval(() => { if (location.hash !== '#ah' && !(location.hash === '#guild' && $('gQ').value)) location.reload(); }, 5*60*1000);
 
   // ---------- Best in Slot (from the Enhancement Shaman BiS Tracker) ----------
   {
