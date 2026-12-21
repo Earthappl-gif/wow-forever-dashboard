@@ -9,7 +9,8 @@
 // the workflow loads it from, and saves it to, the "data" branch. Next to it are
 // progress-history.json (finished quests, boss kills and levels, with dates) and
 // guild-logins.json (last login per guild member), and guild-details.json (professions, gear,
-// Tier 0.5 and Onyxia progress per guild member).
+// Tier 0.5 and Onyxia progress per guild member), and guild-activity.json (new gear, levels gained and
+// members who went inactive, with dates).
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, copyFileSync, existsSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { webcrypto as crypto } from 'node:crypto';
@@ -20,6 +21,7 @@ const histFile = process.env.HISTORY_FILE || 'history/guild-history.json';
 const progressFile = join(dirname(histFile), 'progress-history.json');
 const loginsFile = join(dirname(histFile), 'guild-logins.json');
 const detailsFile = join(dirname(histFile), 'guild-details.json');
+const activityFile = join(dirname(histFile), 'guild-activity.json');
 if (!id || !secret) { console.error('Missing BLIZZARD_CLIENT_ID or BLIZZARD_CLIENT_SECRET repository secret.'); process.exit(1); }
 
 // ---------- Encryption ----------
@@ -151,10 +153,10 @@ async function updateLogins(list) {
 }
 const LOGIN_EVERY = 6 * 3600e3;
 
-// Professions for everyone, and gear, quests and dungeon kills from level 58. Blizzard only changes these
+// Professions and gear for everyone, and quests and dungeon kills from level 58. Blizzard only changes these
 // when someone logs out, so a member is read again only after a new login, at most MAX_DETAILS per run.
 const MAX_DETAILS = 150;
-const DETAILS_VERSION = 1;   // raise this to read everyone again after changing what is stored
+const DETAILS_VERSION = 2;   // raise this to read everyone again after changing what is stored
 const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
 function chainState(questNames, activeNames) {
   return T05.steps.map(s => {
@@ -182,29 +184,70 @@ async function updateDetails(list) {
       const t = (x.tiers || []).at(-1) || x;
       if (x.profession?.name && t.max_skill_points) d.profs.push([x.profession.name, t.skill_points, kind]);
     }
+    const equip = await get('equipment');
+    if (!equip) return;
+    const items = (equip.equipped_items || []).filter(i => i?.item?.id && i.slot?.type && !['SHIRT', 'TABARD'].includes(i.slot.type));
+    // Slots with rare or better gear. A two-handed weapon fills both hands.
+    const GOOD = ['RARE', 'EPIC', 'LEGENDARY'];
+    d.blue = items.filter(i => GOOD.includes(i.quality?.type)).reduce((n, i) =>
+      n + (i.inventory_type?.type === 'TWOHWEAPON' && !items.some(o => o.slot.type === 'OFF_HAND') ? 2 : 1), 0);
+    d.epics = items.filter(i => ['EPIC', 'LEGENDARY'].includes(i.quality?.type)).length;
     if (ch.level >= 58) {
-      const [equip, quests, completed, stats] = await Promise.all(['equipment', 'quests', 'quests/completed', 'achievements/statistics'].map(get));
-      if (!equip || !quests || !completed || !stats) return;
+      const [quests, completed, stats] = await Promise.all(['quests', 'quests/completed', 'achievements/statistics'].map(get));
+      if (!quests || !completed || !stats) return;
       const done = new Set((completed.quests || []).map(q => q?.name)), active = new Set((quests.in_progress || []).map(q => q?.name));
       const chain = chainState(done, active);
       d.t05 = chain.filter(x => x === 'done').length;
       d.t05now = chain.includes('now') ? chain.indexOf('now') : -1;
       d.ony = T05.onyxia.last.some(q => done.has(q)) ? 'done' : T05.onyxia.steps.some(q => done.has(q) || active.has(q)) ? 'now' : 'todo';
-      const items = (equip.equipped_items || []).filter(i => i?.item?.id && !['SHIRT', 'TABARD'].includes(i.slot?.type));
-      // Slots with rare or better gear. A two-handed weapon fills both hands.
-      const GOOD = ['RARE', 'EPIC', 'LEGENDARY'];
-      d.blue = items.filter(i => GOOD.includes(i.quality?.type)).reduce((n, i) =>
-        n + (i.inventory_type?.type === 'TWOHWEAPON' && !items.some(o => o.slot?.type === 'OFF_HAND') ? 2 : 1), 0);
-      d.epics = items.filter(i => ['EPIC', 'LEGENDARY'].includes(i.quality?.type)).length;
       const bosses = statsOf(stats).filter(x => x.group === BOSS_KILLS);
       d.raids = Object.fromEntries(T05.raids.map(r => [r, bosses.filter(b => b.name.includes(`(${r})`)).reduce((n, b) => n + b.quantity, 0)]));
     }
     if (stop) return;
     details.members[ch.id] = d; ok++;
+    recordGear(ch.id, items);
   };
   const worker = async () => { for (let ch; !stop && (ch = todo.shift());) await read(ch); };
   await Promise.all(Array.from({ length: 6 }, worker));
   console.log(`Member details: ${ok} read, ${todo.length + later} left for the next run`);
+}
+
+// Gear history: which item each member wears per slot, and the day an item was first seen on them. Swapping
+// back to an item they already had is not news. The first look at a member is the starting point.
+const today = () => now.slice(0, 10);
+function recordGear(id, items) {
+  const old = activity.gear[id], worn = {};
+  for (const i of items) {
+    worn[i.slot.type] = i.item.id;
+    activity.items[i.item.id] = [i.name || 'Item ' + i.item.id, (i.quality?.type || '').toLowerCase()];
+  }
+  if (!old) { activity.gear[id] = { since: today(), base: [...new Set(Object.values(worn))], now: worn, log: [] }; return; }
+  const seen = new Set([...old.base, ...old.log.map(x => x[2])]);
+  for (const [slot, item] of Object.entries(worn)) if (!seen.has(item)) { seen.add(item); old.log.push([today(), slot, item, old.now[slot] ?? null]); }
+  old.now = worn;
+}
+
+// Levels gained and members who went inactive, for the weekly summary.
+const INACTIVE_DAYS = 14;
+function recordActivity(list) {
+  const present = new Set(list.map(x => String(x.character?.id)));
+  for (const part of [activity.gear, activity.levels, activity.inactive]) for (const id of Object.keys(part)) if (!present.has(id)) delete part[id];
+  for (const { character: ch } of list) {
+    if (ch?.id == null || ch.level == null) continue;
+    const lv = activity.levels[ch.id] ??= [[today(), ch.level]], last = lv.at(-1);
+    if (last[1] !== ch.level) { if (lv.length > 1 && last[0] === today()) last[1] = ch.level; else lv.push([today(), ch.level]); }
+    const login = logins.members[ch.id]?.login;
+    if (!login) continue;
+    const from = login + INACTIVE_DAYS * 864e5;   // the moment they became inactive
+    if (from > Date.now()) delete activity.inactive[ch.id];
+    else if (!activity.inactive[ch.id]) {
+      activity.inactive[ch.id] = 1;
+      if (from >= new Date(activity.since)) activity.away.push([new Date(from).toISOString().slice(0, 10), ch.id]);
+    }
+  }
+  activity.away = activity.away.filter(x => present.has(String(x[1]))).slice(-2000);
+  const used = new Set(Object.values(activity.gear).flatMap(g => [...Object.values(g.now), ...g.log.flatMap(x => [x[2], x[3]])]).map(String));
+  for (const id of Object.keys(activity.items)) if (!used.has(id)) delete activity.items[id];
 }
 
 const guildPaths = new Map();
@@ -221,6 +264,7 @@ const hist = await readSaved(histFile, h => Array.isArray(h.guilds), { version: 
 const logins = await readSaved(loginsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
 const details = await readSaved(detailsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
 const now = new Date().toISOString();
+const activity = await readSaved(activityFile, h => h.gear && h.levels, { version: 1, since: now, items: {}, gear: {}, levels: {}, inactive: {}, away: [] });
 const errors = [];
 for (const [path, gname] of guildPaths) {
   const r = await call(`${path}/roster`, 'profile');
@@ -232,6 +276,7 @@ for (const [path, gname] of guildPaths) {
   }
   await updateLogins(list);
   await updateDetails(list);
+  recordActivity(list);
   let gh = hist.guilds.find(x => x.key === path);
   const first = !gh;
   if (first) {
@@ -290,6 +335,7 @@ if (guildPaths.size > 0 && errors.length < guildPaths.size) await saveHistory(hi
 
 if (Object.keys(logins.members).length) await saveHistory(loginsFile, logins);
 if (Object.keys(details.members).length) await saveHistory(detailsFile, details);
+if (Object.keys(activity.levels).length) await saveHistory(activityFile, activity);
 
 // ---------- Progress history: finished quests, boss kills and levels ----------
 // Blizzard gives no completion dates for quests, so every run compares with the last one. A quest is
@@ -391,7 +437,7 @@ async function sitePart(file, name, obj) {
 await sitePart('data.js', 'WOWF_DATA', { updatedIso: now, source: 'web', chars, problem });
 await sitePart('guild.js', 'WOWF_GUILD', { updatedIso: now, source: 'web', errors, guilds: hist.guilds });
 await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members });
-await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members, sheet });
+await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
 for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
 writeFileSync('site/.nojekyll', '');
