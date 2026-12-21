@@ -2,12 +2,14 @@
 // Fetches every character in characters.txt from Blizzard's WoW Forever API, updates the guild
 // history, and builds the site/ folder that GitHub Pages publishes.
 // Needs BLIZZARD_CLIENT_ID, BLIZZARD_CLIENT_SECRET and DASHBOARD_PASSWORD (repository secrets).
+// OFFICER_SHEET_URL is optional: the Google Sheet with the officers' notes.
 // Everything it fetches is encrypted with that password, both on the page and on the data branch,
 // because both are public. Never print guild members to the log: the Actions log is public too.
 // HISTORY_FILE (default history/guild-history.json) is the guild history kept between runs;
 // the workflow loads it from, and saves it to, the "data" branch. Next to it are
 // progress-history.json (finished quests, boss kills and levels, with dates) and
-// guild-logins.json (last login per guild member).
+// guild-logins.json (last login per guild member), and guild-details.json (professions, gear,
+// Tier 0.5 and Onyxia progress per guild member).
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, copyFileSync, existsSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { webcrypto as crypto } from 'node:crypto';
@@ -17,6 +19,7 @@ const id = process.env.BLIZZARD_CLIENT_ID, secret = process.env.BLIZZARD_CLIENT_
 const histFile = process.env.HISTORY_FILE || 'history/guild-history.json';
 const progressFile = join(dirname(histFile), 'progress-history.json');
 const loginsFile = join(dirname(histFile), 'guild-logins.json');
+const detailsFile = join(dirname(histFile), 'guild-details.json');
 if (!id || !secret) { console.error('Missing BLIZZARD_CLIENT_ID or BLIZZARD_CLIENT_SECRET repository secret.'); process.exit(1); }
 
 // ---------- Encryption ----------
@@ -148,6 +151,62 @@ async function updateLogins(list) {
 }
 const LOGIN_EVERY = 6 * 3600e3;
 
+// Professions for everyone, and gear, quests and dungeon kills from level 58. Blizzard only changes these
+// when someone logs out, so a member is read again only after a new login, at most MAX_DETAILS per run.
+const MAX_DETAILS = 150;
+const DETAILS_VERSION = 1;   // raise this to read everyone again after changing what is stored
+const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
+function chainState(questNames, activeNames) {
+  return T05.steps.map(s => {
+    const is = set => set.has(s.q) || (s.alt && set.has(s.alt));
+    return is(activeNames) ? 'now' : is(questNames) ? 'done' : 'todo';
+  });
+}
+const BOSS_KILLS = 14821;
+const statsOf = st => (st?.categories || []).flatMap(c => [c, ...(c.sub_categories || [])]).flatMap(c => (c.statistics || []).map(x => ({ ...x, group: c.id })));
+async function updateDetails(list) {
+  const present = new Set(list.map(x => String(x.character?.id)));
+  for (const id of Object.keys(details.members)) if (!present.has(id)) delete details.members[id];
+  const todo = list.map(x => x.character).filter(ch => ch?.slug && logins.members[ch.id]?.login
+    && (details.members[ch.id]?.login !== logins.members[ch.id].login || details.members[ch.id]?.v !== DETAILS_VERSION));
+  todo.sort((a, b) => b.level - a.level);
+  const later = todo.splice(MAX_DETAILS).length;
+  let ok = 0, stop = false;
+  const read = async ch => {
+    const base = `/profile/wow/character/${encodeURIComponent(ch.slug)}`;
+    const get = async x => { const r = await call(`${base}/${x}`, 'profile'); if (r.status === 429) stop = true; return r.data; };
+    const profs = await get('professions');
+    if (!profs) return;   // keep what we had and try again next run
+    const d = { v: DETAILS_VERSION, login: logins.members[ch.id].login, profs: [] };
+    for (const [kind, group] of [[1, profs.primaries], [2, profs.secondaries]]) for (const x of group || []) {
+      const t = (x.tiers || []).at(-1) || x;
+      if (x.profession?.name && t.max_skill_points) d.profs.push([x.profession.name, t.skill_points, kind]);
+    }
+    if (ch.level >= 58) {
+      const [equip, quests, completed, stats] = await Promise.all(['equipment', 'quests', 'quests/completed', 'achievements/statistics'].map(get));
+      if (!equip || !quests || !completed || !stats) return;
+      const done = new Set((completed.quests || []).map(q => q?.name)), active = new Set((quests.in_progress || []).map(q => q?.name));
+      const chain = chainState(done, active);
+      d.t05 = chain.filter(x => x === 'done').length;
+      d.t05now = chain.includes('now') ? chain.indexOf('now') : -1;
+      d.ony = T05.onyxia.last.some(q => done.has(q)) ? 'done' : T05.onyxia.steps.some(q => done.has(q) || active.has(q)) ? 'now' : 'todo';
+      const items = (equip.equipped_items || []).filter(i => i?.item?.id && !['SHIRT', 'TABARD'].includes(i.slot?.type));
+      // Slots with rare or better gear. A two-handed weapon fills both hands.
+      const GOOD = ['RARE', 'EPIC', 'LEGENDARY'];
+      d.blue = items.filter(i => GOOD.includes(i.quality?.type)).reduce((n, i) =>
+        n + (i.inventory_type?.type === 'TWOHWEAPON' && !items.some(o => o.slot?.type === 'OFF_HAND') ? 2 : 1), 0);
+      d.epics = items.filter(i => ['EPIC', 'LEGENDARY'].includes(i.quality?.type)).length;
+      const bosses = statsOf(stats).filter(x => x.group === BOSS_KILLS);
+      d.raids = Object.fromEntries(T05.raids.map(r => [r, bosses.filter(b => b.name.includes(`(${r})`)).reduce((n, b) => n + b.quantity, 0)]));
+    }
+    if (stop) return;
+    details.members[ch.id] = d; ok++;
+  };
+  const worker = async () => { for (let ch; !stop && (ch = todo.shift());) await read(ch); };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  console.log(`Member details: ${ok} read, ${todo.length + later} left for the next run`);
+}
+
 const guildPaths = new Map();
 for (const c of chars) {
   const g = c.status === 200 && c.prof && c.prof.guild;
@@ -160,6 +219,7 @@ for (const c of chars) {
 
 const hist = await readSaved(histFile, h => Array.isArray(h.guilds), { version: 1, guilds: [] });
 const logins = await readSaved(loginsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
+const details = await readSaved(detailsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
 const now = new Date().toISOString();
 const errors = [];
 for (const [path, gname] of guildPaths) {
@@ -171,6 +231,7 @@ for (const [path, gname] of guildPaths) {
     continue;
   }
   await updateLogins(list);
+  await updateDetails(list);
   let gh = hist.guilds.find(x => x.key === path);
   const first = !gh;
   if (first) {
@@ -228,21 +289,19 @@ async function saveHistory(path, obj) {
 if (guildPaths.size > 0 && errors.length < guildPaths.size) await saveHistory(histFile, hist);
 
 if (Object.keys(logins.members).length) await saveHistory(loginsFile, logins);
+if (Object.keys(details.members).length) await saveHistory(detailsFile, details);
 
 // ---------- Progress history: finished quests, boss kills and levels ----------
 // Blizzard gives no completion dates for quests, so every run compares with the last one. A quest is
 // dated to the check that first saw it. A boss kill has its own date from Blizzard.
-const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
 const progress = await readSaved(progressFile, h => h.chars && typeof h.chars === 'object', { version: 1, chars: {} });
-const allStats = st => (st?.categories || []).flatMap(c => [c, ...(c.sub_categories || [])]).flatMap(c => (c.statistics || []).map(x => ({ ...x, group: c.id })));
-const BOSS_KILLS = 14821;
 const progressView = [];
 for (const c of chars) {
   const r = raw.get(c.name);
   // A failed answer never counts as progress or as lost progress: keep the old state and try again next run.
   if (r && Array.isArray(r.completed?.quests) && Array.isArray(r.stats?.categories)) {
     const quests = r.completed.quests.filter(q => q && q.id != null);
-    const stats = allStats(r.stats);
+    const stats = statsOf(r.stats);
     const bosses = stats.filter(x => x.group === BOSS_KILLS);
     let p = progress.chars[c.name];
     const first = !p;
@@ -266,16 +325,51 @@ for (const c of chars) {
     if (p.days.at(-1)?.d === day.d) p.days[p.days.length - 1] = day; else p.days.push(day);
     p.lastCheck = now;
     const done = new Set(quests.map(q => q.name)), active = new Set((r.quests?.in_progress || []).map(q => q?.name));
-    p.t05 = T05.steps.map(s => {
-      const is = set => set.has(s.q) || (s.alt && set.has(s.alt));
-      return is(active) ? 'now' : is(done) ? 'done' : 'todo';
-    });
+    p.t05 = chainState(done, active);
     console.log(`${c.name}: ${day.quests} quests, ${day.kills} boss kills, T0.5 step ${p.t05.filter(x => x === 'done').length} of ${p.t05.length}`);
   } else if (c.status === 200) console.log(`${c.name}: quests or statistics not readable this time`);
   const p = progress.chars[c.name];
   if (p) { const { done, ...view } = p; progressView.push({ name: c.name, ...view }); }
 }
 if (progressView.length) await saveHistory(progressFile, progress);
+
+// ---------- Officer notes: a Google Sheet that anyone with the link can view ----------
+// The first row names the columns: Name, Type, Note, Officer. OFFICER_SHEET_URL is a secret, because whoever
+// has the link can read the notes. Never print the link or the notes.
+function parseCsv(text) {
+  const rows = [[]];
+  let cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (text[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ',' || c === '\n') { rows.at(-1).push(cell); cell = ''; if (c === '\n') rows.push([]); }
+    else if (c !== '\r') cell += c;
+  }
+  rows.at(-1).push(cell);
+  return rows;
+}
+async function readSheet(link) {
+  const key = link.match(/\/spreadsheets\/d\/([\w-]{20,})/)?.[1], tab = link.match(/[#&?]gid=(\d+)/)?.[1] || '0';
+  if (!key) return { rows: [], error: 'The secret OFFICER_SHEET_URL is not a Google Sheets link.' };
+  const url = `https://docs.google.com/spreadsheets/d/${key}/edit#gid=${tab}`;
+  try {
+    const r = await fetch(`https://docs.google.com/spreadsheets/d/${key}/export?format=csv&gid=${tab}`);
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('text/csv')) return { url, rows: [], error: 'Google did not let the dashboard read the sheet. Set its sharing to "Anyone with the link" as viewer.' };
+    const [head, ...body] = parseCsv(await r.text());
+    const col = Object.fromEntries(['name', 'type', 'note', 'officer'].map(k => [k, head.findIndex(h => h.trim().toLowerCase() === k)]));
+    if (col.name < 0 || col.note < 0) return { url, rows: [], error: 'The first row of the sheet must have the column names Name, Type, Note and Officer.' };
+    const text = (row, k, max) => (row[col[k]] || '').trim().slice(0, max);
+    const rows = body.map(row => ({ name: text(row, 'name', 60), type: text(row, 'type', 20).toLowerCase(), note: text(row, 'note', 500), officer: text(row, 'officer', 40) })).filter(x => x.name).slice(0, 1000);
+    return { url, rows };
+  } catch { return { url, rows: [], error: 'Google could not be reached during the last refresh.' }; }
+}
+const sheetLink = (process.env.OFFICER_SHEET_URL || '').trim();
+const sheet = sheetLink ? await readSheet(sheetLink) : null;
+if (sheet) console.log(sheet.error ? `Officer sheet: ${sheet.error}` : `Officer sheet: ${sheet.rows.length} rows`);
 
 // ---------- Site ----------
 mkdirSync('site', { recursive: true });
@@ -286,6 +380,7 @@ async function sitePart(file, name, obj) {
 await sitePart('data.js', 'WOWF_DATA', { updatedIso: now, source: 'web', chars, problem });
 await sitePart('guild.js', 'WOWF_GUILD', { updatedIso: now, source: 'web', errors, guilds: hist.guilds });
 await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members });
+await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members, sheet });
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
 for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
 writeFileSync('site/.nojekyll', '');

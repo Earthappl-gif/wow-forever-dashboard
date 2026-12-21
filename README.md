@@ -9,6 +9,7 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 - Tier 0.5 tracker (Home): every step of the quest chain as done, in progress or to do, with the date where known, and how often you killed the last boss of each dungeon.
 - Progress history (Progress tab): finished quests, boss kills and levels with dates. Blizzard gives no quest dates, so they count from the day this was added.
 - Guild health (Guild tab): guild size over time, and members who have not logged in for a while or are low level. You choose the limits. Blizzard hides logins below level 10.
+- Officers (Officers tab): who joined and left, members to promote, a progress board (raid readiness, Tier 0.5, professions), kick candidates and recruits. "Open officer view" gives a link (`?view=officer`) without your gold, watchlist and characters. It only hides them on the page: anyone with the dashboard password can open the full page too.
 - Gold (Gold tab): type in your gold and get a graph. Blizzard doesn't share gold, so it can't fill in by itself. Kept in your browser only.
 - Alerts (Home): a recipe you know that makes at least the profit you set, and items on your watchlist that pass your price. The watchlist and price history (24 hours to since launch) are on the Auction House tab, kept in your browser only.
 - "Best leatherworking craft right now": every leatherworking recipe ranked by profit (sale price minus the 5% AH cut minus materials), for the Horde, Alliance or Blackwater Auction House on the PvP ruleset. Prices: [Data by Umbral Market](https://umbralmarket.com/forever), refreshed hourly from Blizzard.
@@ -38,6 +39,14 @@ Turn it on once:
 4. **Actions > Refresh dashboard > Run workflow**. After a minute or two the page is live.
 
 GitHub can start a scheduled run a few minutes late, and pauses the schedule if the repository has had no activity for 60 days (it emails you; one click on **Enable workflow** restarts it).
+
+### Shared officer notes (optional)
+
+1. Make a Google Sheet with these words in the first row, one per column: `Name`, `Type`, `Note`, `Officer`.
+2. **Share**: add your officers as editors, and set **General access** to **Anyone with the link**, **Viewer**.
+3. Copy the sheet's address and save it as the repository secret `OFFICER_SHEET_URL`.
+
+Write a member's full name (first name and surname). The type `Keep` takes someone off the kick list, and `Recruit` is for someone you want to invite. Anyone who has the sheet's link, or the dashboard password, can read the notes. Without a sheet, notes stay in your own browser.
 
 ## Setup on your PC (Windows, optional)
 

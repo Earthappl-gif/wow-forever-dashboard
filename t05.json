@@ -38,5 +38,10 @@
     { "id": 1095, "short": "BRD", "name": "Blackrock Depths", "boss": "Emperor Dagran Thaurissan", "why": "" },
     { "id": 15031, "short": "Stratholme", "name": "Stratholme", "boss": "Baron Rivendare", "why": "" },
     { "id": 6146, "short": "Dire Maul", "name": "Dire Maul (King Gordok side)", "boss": "King Gordok", "why": "" }
-  ]
+  ],
+  "onyxia": {
+    "last": ["Drakefire Amulet", "Blood of the Black Dragon Champion"],
+    "steps": ["Dragonkin Menace", "The True Masters", "Marshal Windsor", "Abandoned Hope", "A Crumpled Up Note", "A Shred of Hope", "Jail Break!", "Stormwind Rendezvous", "The Great Masquerade", "The Dragon's Eye", "Drakefire Amulet", "Warlord's Command", "Eitrigg's Wisdom", "For The Horde!", "What the Wind Carries", "The Champion of the Horde", "The Testament of Rexxar", "Oculus Illusions", "Emberstrife", "Ascension...", "Blood of the Black Dragon Champion"]
+  },
+  "raids": ["Barrow Deeps", "Hyjal Summit", "Onyxia's Lair"]
 }

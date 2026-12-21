@@ -49,6 +49,7 @@ jobs:
           BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
           DASHBOARD_PASSWORD: ${{ secrets.DASHBOARD_PASSWORD }}
           DASHBOARD_PASSWORD_OLD: ${{ secrets.DASHBOARD_PASSWORD_OLD }}   # only while changing the password
+          OFFICER_SHEET_URL: ${{ secrets.OFFICER_SHEET_URL }}   # optional: the officers' notes
           HISTORY_FILE: history/guild-history.json
 
       - name: Save the histories to the data branch
