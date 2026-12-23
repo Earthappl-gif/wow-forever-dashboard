@@ -948,7 +948,7 @@ setAuto();
       board: ['Progress board', g => {
         const all = g.members.filter(m => m.inGuild).map(m => ({ m, d: info[m.id] })), sixty = all.filter(x => x.m.level >= 60);
         const sub = opt('board', 'raid'), prof = opt('prof', 'Leatherworking'), minBlue = +opt('blue', 14), act = x => idleOf(x.m) !== null && idleOf(x.m) <= 14;
-        const nav = `<div class="chips">${[['raid', 'Raid readiness'], ['gear', 'Gear history'], ['t05', 'Tier 0.5'], ['prof', 'Professions']].map(([k, l]) => `<button data-ob="${k}" aria-pressed="${k === sub}">${l}</button>`).join('')}</div>`;
+        const nav = `<div class="chips">${[['raid', 'Raid readiness'], ['gear', 'Gear history'], ['kills', 'Raid kills'], ['t05', 'Tier 0.5'], ['prof', 'Professions']].map(([k, l]) => `<button data-ob="${k}" aria-pressed="${k === sub}">${l}</button>`).join('')}</div>`;
         if (!Object.keys(info).length) return nav + '<p class="note">Member details are not loaded yet. They appear after the next refresh.</p>';
         if (sub === 'prof') {
           const names = [...new Set(Object.values(info).flatMap(d => (d.profs || []).map(p => p[0])))].sort();
@@ -968,6 +968,12 @@ setAuto();
           return nav + `<div class="opts">${sel('gdays', 'Period', [[7, 'Last 7 days'], [30, 'Last 30 days'], [90, 'Last 90 days'], [3650, 'Since tracking started']], 30)}</div>${detail}
             <h3>Who is gearing up</h3>${tableOf(['Name', 'New items', 'Latest', ['Blue gear', 'hm'], ['Epics', 'hm'], 'Level', ['Class', 'hm']], rows.map(x => [`<button class="ghost small" data-gear="${esc(x.m.id)}">${esc(full(x.m))}</button>`, x.n.length, x.n.length ? `${itemLink(x.n.at(-1)[2])} <span class="note">${esc(dayText(x.n.at(-1)[0]))}</span>` : '–', x.d?.blue != null ? x.d.blue + ' of ' + SLOTS : '–', x.d?.epics ?? '–', esc(x.m.level), cls(x.m.classId)]), '')}
             <p class="note">Click a name for all changes. An item counts on the first day someone is seen wearing it at logout, compared with their gear when tracking started. It can be a side set and not always an upgrade. Blizzard only shares gear from level 10.</p>`;
+        }
+        if (sub === 'kills') {
+          const raids = O.raids || [], sum = d => raids.reduce((n, r) => n + (d?.raids?.[r] || 0), 0), rows = all.filter(x => sum(x.d) > 0).sort((a, b) => sum(b.d) - sum(a.d) || full(a.m).localeCompare(full(b.m)));
+          return nav + `<div class="stats">${raids.map(r => `<div class="stat"><b>${rows.filter(x => x.d.raids[r] > 0).length}</b><small>killed a boss in ${esc(r)}</small></div>`).join('')}</div>
+            ${tableOf(['Name', ...raids.map(esc), ['Class', 'hm'], ['Last login', 'hm']], rows.map(x => [esc(full(x.m)), ...raids.map(r => x.d.raids[r] || '–'), cls(x.m.classId), idleText(x.m)]), 'Nobody has killed a raid boss yet.')}
+            <p class="note">Boss kills per raid, over the character's whole life and also with other guilds. Read from level 58, after each logout.</p>`;
         }
         if (sub === 't05') {
           const T = (window.WOWF_PROGRESS || {}).t05, rows = all.filter(x => x.d?.t05 > 0 || x.d?.t05now >= 0).sort((a, b) => b.d.t05 - a.d.t05 || full(a.m).localeCompare(full(b.m)));
@@ -1090,8 +1096,10 @@ if (window.WOWF_DATA) {
   // ---------- Auction House: best leatherworking craft ----------
   {
     const U = 'https://umbralmarket.com/api/forever/v1';
-    // Reagents sold by trade-goods vendors (copper). Used when they are cheaper than the AH or not listed.
-    const VENDOR = { 2320:10, 2321:100, 4291:500, 8343:2000, 14341:5000, 4289:50 };
+    // Reagents sold by trade-goods vendors (copper, WoW Classic prices). Used when they are cheaper than the AH or not listed.
+    const VENDOR = { 2320:10, 2321:100, 4291:500, 8343:2000, 14341:5000, 4289:50,
+      // Bleach and dyes: red, green, blue, yellow, gray, black, orange, purple, pink
+      2324:25, 2604:50, 2605:100, 6260:50, 4341:500, 4340:350, 2325:1000, 6261:1000, 4342:2500, 10290:2500 };
     const cache = { get(k, maxAge){ try { const v = JSON.parse(localStorage.getItem('wowf_m_'+k)); return v && Date.now() - v.t < maxAge ? v.d : null; } catch(e){ return null; } },
                     set(k, d){ try { localStorage.setItem('wowf_m_'+k, JSON.stringify({ t: Date.now(), d })); } catch(e){} } };
     const getJ = async u => { const r = await fetch(U + u); if (!r.ok) throw new Error('error ' + r.status); return r.json(); };
@@ -1135,16 +1143,20 @@ if (window.WOWF_DATA) {
 
     function render(rec, pr){
       const it = pr.items;
-      const unit = id => { const a = it[id]?.mkt ?? it[id]?.minp; const v = VENDOR[id]; if (v != null && (a == null || v < a)) return v; return a; };
-      const rows = [];
+      // Careful on both sides: sell for the lowest listing when that is under the average, and buy for the average
+      // unless even the lowest listing costs more. One cheap or dear listing then never makes a craft look too good.
+      const seen = id => [it[id]?.mkt, it[id]?.minp].filter(x => x > 0);
+      const sellPrice = id => seen(id).length ? Math.min(...seen(id)) : null;
+      const unit = id => { const a = seen(id).length ? Math.max(...seen(id)) : null; const v = VENDOR[id]; if (v != null && (a == null || v < a)) return v; return a; };
+      const rows = [], unpriced = [];   // unpriced: recipes with a material that has no price
       for (const r of rec.list) {
-        const sell = it[r.product]?.mkt ?? it[r.product]?.minp;
+        const sell = sellPrice(r.product);
         if (!sell) continue;
-        let cost = 0, ok = true;
-        for (const [id, n] of r.reagents) { const u = unit(id); if (u == null) { ok = false; break; } cost += u * n; }
-        if (!ok) continue;
+        let cost = 0; const missing = [];
+        for (const [id, n] of r.reagents) { const u = unit(id); if (u == null) missing.push(id); else cost += u * n; }
         const need = r.skill ?? r.yellow ?? null;
         const can = lwSkill > 0 && (r.skill == null ? (r.yellow == null || lwSkill >= r.yellow - 25) : lwSkill >= r.skill);
+        if (missing.length) { unpriced.push({ ...r, known: known.has(r.name), can, missing, name: it[r.product]?.n || r.name }); continue; }
         rows.push({ ...r, known: known.has(r.name), sell: sell * r.qty, cost, profit: sell * r.qty * 0.95 - cost, spd: it[r.product]?.spd, listed: it[r.product]?.qty, name: it[r.product]?.n || r.name, need, can });
       }
       const fits = r => show === '0' || (show === 'known' ? r.known : r.can);
@@ -1158,7 +1170,9 @@ if (window.WOWF_DATA) {
       $('mktRows').innerHTML = shown.map(r => `<tr><td><a href="${link(r.product)}"${wh(r.product)}>${esc(r.name)}</a>${r.known || !r.taught ? '' : ' <span class="note">(pattern needed)</span>'}<span class="note pm">Sells for ${esc(g(r.sell))}, materials ${esc(g(r.cost))}</span></td><td class="${r.profit >= 0 ? 'pos' : 'neg'}">${esc(g(r.profit))}</td><td class="hm">${esc(g(r.sell))}</td><td class="hm">${esc(g(r.cost))}</td><td>${r.spd == null ? '–' : r.spd < 0.05 ? 'almost none' : esc(Number(r.spd).toFixed(1))}</td><td class="hm">${esc(r.listed ?? 0)}</td><td class="hm">${esc(r.need ?? '–')}</td></tr>`).join('')
         || '<tr><td colspan="7" class="note">No profitable craft here right now. Try "All recipes" or another Auction House.</td></tr>';
       $('mktSub').textContent = `${pr.label || 'PvP'} ruleset, ${faction === 'neutral' ? 'Blackwater (neutral)' : faction[0].toUpperCase() + faction.slice(1)} Auction House, prices loaded at ${new Date(pr.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Profit = sale price minus 5% AH cut minus materials bought on the AH.`;
-      $('mktNote').innerHTML = 'Your highest Leatherworking skill: ' + esc(lwSkill || 'unknown') + '. "(pattern needed)" means your characters have not learned the recipe yet. Thread and salt use vendor prices. "Sold per day" is a region-wide estimate. Prices refresh once an hour. <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>';
+      $('mktNote').innerHTML = 'Your highest Leatherworking skill: ' + esc(lwSkill || 'unknown') + '. "(pattern needed)" means your characters have not learned the recipe yet. Thread, salt and dye use vendor prices. The sale price is the lowest listing when that is below the average, and materials count at their average price or more. "Sold per day" is a region-wide estimate. Prices refresh once an hour. <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>';
+      const left = unpriced.filter(fits);
+      if (left.length) $('mktNote').innerHTML += `<br>Not in this list, because a material is not for sale right now: ${left.slice(0, 12).map(r => `${whA(r.product, esc(r.name))} (${r.missing.map(id => whA(id, 'missing material')).join(', ')})`).join(', ')}${left.length > 12 ? ` and ${left.length - 12} more` : ''}.`;
       $('mktFaction').innerHTML = ['horde','alliance','neutral'].map(f => `<button data-f="${f}" aria-pressed="${f === faction}">${f === 'neutral' ? 'Blackwater' : f[0].toUpperCase() + f.slice(1)}</button>`).join('');
       $('mktFilter').innerHTML = [known.size && ['known', 'Recipes I know (' + known.size + ')'], ['1', 'My skill is high enough'], ['0', 'All recipes']].filter(Boolean).map(([k, l]) => `<button data-m="${k}" aria-pressed="${k === show}">${l}</button>`).join('');
       // Craft-now alert: a recipe you know, that really sells, with at least the profit you set.
