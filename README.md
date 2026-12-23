@@ -4,11 +4,14 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 
 ## What it shows
 
-- Each character: picture, level, race and class, guild, professions with skill, gear in quality colours, honorable kills and PvP rank.
-- Guild history (Guild tab): who joined and left your guild, newest members by the date they were first seen, and a name search that also finds former members. Blizzard only shows the current roster, so the Start dashboard window compares it every 10 minutes and keeps the history in `%LOCALAPPDATA%\WoWForeverDashboard\guild-history.json` (never committed). The history starts on the day you install this version.
-- Tier 0.5 tracker (Home): every step of the quest chain as done, in progress or to do, with the date where known, and how often you killed the last boss of each dungeon.
-- Progress history (Progress tab): finished quests, boss kills and levels with dates. Blizzard gives no quest dates, so they count from the day this was added.
-- Guild health (Guild tab): guild size over time, and members who have not logged in for a while or are low level. You choose the limits. Blizzard hides logins below level 10.
+- Four menu groups: Home, Characters (Gear and skills, Tier 0.5, History, Gold), Market (Best crafts, Auction House, Specializations) and Guild (Overview, Members, Joined and left, Officers). Press `/` to search pages, guild members and items.
+- Home: what to do next (Tier 0.5 step, profitable crafts, price alerts), your characters at a glance, the latest news, your guild and your gold.
+- Each character (Gear and skills): picture, level, race and class, guild, professions with skill, gear in quality colours, honorable kills and PvP rank.
+- Members (Guild): one list with search, filters and sorting, also for former members. Click a name anywhere for a profile with gear, professions, raid kills, Tier 0.5, history and your note.
+- Joined and left (Guild): who joined and left your guild, by the date it was first seen. Blizzard only shows the current roster, so the Start dashboard window compares it every 10 minutes and keeps the history in `%LOCALAPPDATA%\WoWForeverDashboard\guild-history.json` (never committed). The history starts on the day you install this version.
+- Tier 0.5 tracker (Characters): every step of the quest chain as done, in progress or to do, with the date where known, and how often you killed the last boss of each dungeon.
+- History (Characters): finished quests, boss kills and levels with dates. Blizzard gives no quest dates, so they count from the day this was added.
+- Guild overview (Guild): members per level and class, and guild size over time. Click a number or bar to see those members. You choose after how many days someone counts as inactive. Blizzard hides logins below level 10.
 - Officers (Officers tab): a weekly summary to copy into chat (joined, left, levelled up, went inactive, new gear), the roster by player with linked alts, gear history per member with dates, who joined and left, members to promote, a progress board (raid readiness, Tier 0.5, professions), kick candidates and recruits. "Open the officer view" gives a link (`?view=officer`) without your gold, watchlist and characters. It only hides them on the page: anyone with the dashboard password can open the full page too.
 - Gold (Gold tab): type in your gold and get a graph. Blizzard doesn't share gold, so it can't fill in by itself. Kept in your browser only.
 - How old the data is, at the top of every page that shows it, with a warning when the refresh seems to have stopped (after 60 minutes, or 30 on your PC). The page reloads itself once you have not touched it for 5 minutes, and keeps your filters and place.

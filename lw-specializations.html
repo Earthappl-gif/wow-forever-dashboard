@@ -30,22 +30,29 @@ a{color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style id="wfnav-css">
-.wfnav{position:sticky;top:0;z-index:50;background:rgba(20,22,27,.96);border-bottom:1px solid #2e323d;font:15px/1.4 "Source Sans 3",Inter,system-ui,sans-serif}
-.wfnav .wfin{max-width:1180px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.wfnav{position:sticky;top:0;z-index:50;background:rgba(20,22,27,.97);border-bottom:1px solid #2e323d;font:16px/1.3 "Source Sans 3",Inter,system-ui,sans-serif}
+.wfnav .wfin,.wfnav .wfsub{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px);display:flex;align-items:center;gap:4px 22px}
 .wfnav a{color:#ece3cf;text-decoration:none}
-.wfnav .wfbrand{font:700 18px/1 Cinzel,serif;color:#e2b24a;margin-right:auto}
-.wfnav .wfl{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
-.wfnav .wfl:hover,.wfnav .wfl[aria-current=page]{color:#e2b24a}
-.wfnav .wfext{background:#e2b24a;color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600}
-.wfnav .wfmenu{display:none}
-@media(max-width:1000px){.wfnav .wfin{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:4px 14px}
-.wfnav .wfmenu{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:#262a34;color:#ece3cf;border:1px solid #2e323d;border-radius:8px;font:600 15px/1 "Source Sans 3",Inter,system-ui,sans-serif;cursor:pointer}
-.wfnav .wfl,.wfnav #wfext{display:none}
-.wfnav.open .wfin{grid-template-columns:1fr 1fr;padding-bottom:10px}.wfnav.open .wfmenu{justify-self:end}
-.wfnav.open .wfl{display:flex;min-height:48px;padding:6px 4px;border-top:1px solid #2e323d}.wfnav.open #wfext{display:block}}
+.wfnav .wfbrand{font:700 18px/1 Cinzel,serif;color:#e2b24a;margin-right:auto;white-space:nowrap}
+.wfnav .wfl{padding:0 4px;min-height:52px;display:inline-flex;align-items:center;gap:8px;border-bottom:3px solid transparent;font-weight:600}
+.wfnav .wfl svg{display:none}
+.wfnav a:hover,.wfnav [aria-current]{color:#e2b24a}.wfnav .wfl[aria-current]{border-color:#e2b24a}
+.wfnav .wfsub{border-top:1px solid #2e323d;font-size:15px}
+.wfnav .wfsub a{padding:0 2px;min-height:44px;display:inline-flex;align-items:center;color:#bdb4a2}.wfnav .wfsub a:hover,.wfnav .wfsub [aria-current]{color:#e2b24a}.wfnav .wfsub [aria-current]{font-weight:600}
+.wfnav .wfgroups{display:flex;gap:22px}
+.wfnav .wffind{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;background:#262a34;color:#bdb4a2;border:1px solid #3a3f4c;border-radius:8px;font:15px/1 "Source Sans 3",Inter,system-ui,sans-serif;cursor:pointer}
+.wfnav .wffind kbd{font:12px/1 inherit;border:1px solid #4a505f;border-radius:4px;padding:3px 5px}
+.wfnav .wffind svg,.wfnav .wfl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wfnav .wffind svg{width:17px;height:17px}
+@media(max-width:760px){
+body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+.wfnav{backdrop-filter:none}.wfnav .wfin,.wfnav .wfsub{padding:0 14px}.wfnav .wfin{min-height:52px;gap:14px}.wfnav .wffind kbd{display:none}
+.wfnav .wfgroups{position:fixed;left:0;right:0;bottom:0;z-index:50;gap:0;background:#181b22;border-top:1px solid #2e323d;padding-bottom:env(safe-area-inset-bottom)}
+.wfnav .wfgroups .wfl{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;min-height:60px;font-size:13px;border:0;border-top:3px solid transparent;position:relative}.wfnav .wfgroups .wfl[aria-current]{border-color:#e2b24a}
+.wfnav .wfgroups .wfl svg{display:block}.wfnav .wfgroups .badge{position:absolute;top:4px;left:calc(50% + 6px)}
+.wfnav .wfsub{gap:0}.wfnav .wfsub a{flex:1 1 auto;justify-content:center;text-align:center;font-size:14px;line-height:1.15;padding:0 4px}}
 .wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
 </style></head>
-<body><nav class="wfnav"><div class="wfin"><a class="wfbrand" href="index.html#home">WoW Forever</a><button type="button" class="wfmenu" aria-expanded="false">Menu</button><a class="wfl" href="index.html#home">Home</a><a class="wfl" href="index.html#progress">Progress</a><a class="wfl" href="index.html#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html" aria-current="page">Leatherworking specialization</a><a class="wfl" href="index.html#ah">Auction House</a><a class="wfl" href="index.html#gold">Gold</a><a class="wfl" href="index.html#guild">Guild</a><a class="wfl" href="index.html#officers">Officers</a><span id="wfext"></span></div></nav>
+<body><nav class="wfnav" aria-label="Pages"><div class="wfin"><a class="wfbrand" href="index.html#home">WoW Forever</a><div class="wfgroups"><a class="wfl own" data-g="home" href="index.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</a><a class="wfl own" data-g="char" href="index.html#characters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Characters</a><a class="wfl own" data-g="market" href="index.html#market" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.500" rx="7" ry="3"/><path d="M5 6.500v11c0 1.700 3.100 3 7 3s7-1.300 7-3v-11M5 12c0 1.700 3.100 3 7 3s7-1.300 7-3"/></svg>Market</a><a class="wfl" data-g="guild" href="index.html#guild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v12l-7 6-7-6z"/><path d="M12 7v8M8.500 11h7"/></svg>Guild</a></div></div><div class="wfsub" data-sub="market"><a data-pg="market" href="index.html#market">Best crafts</a><a data-pg="ah" href="index.html#ah">Auction House</a><a href="lw-specializations.html" aria-current="page">Specializations</a></div></nav>
 
 <style>
 .top{padding:28px max(4vw,16px) 14px;background:light-dark(#3a2616,#120d09);color:#f6e7c8}
@@ -58,8 +65,8 @@ a{color:inherit}
 </header>
 
 <style>
-html{scroll-padding-top:140px}
-.bar{position:sticky;top:var(--nav,61px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+html{scroll-padding-top:170px}
+.bar{position:sticky;top:var(--nav,98px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .bar input{font:16px Inter,sans-serif;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:min(260px,100%)}
 .bar input:focus,.chip:focus-visible,.rc:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .grp{display:flex;flex-wrap:wrap;gap:6px}
@@ -219,11 +226,7 @@ document.getElementById('ar').addEventListener('click',e=>{const b=e.target.clos
 document.getElementById('sp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  only=b.dataset.s;for(const x of e.currentTarget.children)x.setAttribute('aria-pressed',x===b?'true':'false');draw()});
 q.addEventListener('input',draw);
-const nav=document.querySelector('.wfnav'),mb=nav.querySelector('.wfmenu');
-const setMenu=o=>{nav.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);mb.textContent=o?'Close':'Menu'};
-mb.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setMenu(false);mb.focus()}});
-document.addEventListener('click',e=>{if(!nav.contains(e.target))setMenu(false)});
+const nav=document.querySelector('.wfnav');
 const navH=()=>document.documentElement.style.setProperty('--nav',nav.offsetHeight+'px');
 addEventListener('resize',navH);navH();
 draw();
