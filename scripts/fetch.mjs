@@ -59,20 +59,45 @@ async function decrypt(box) {
   return null;
 }
 
-const tr = await fetch('https://oauth.battle.net/token', {
-  method: 'POST',
-  headers: { Authorization: 'Basic ' + Buffer.from(id + ':' + secret).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
-  body: 'grant_type=client_credentials',
-});
-if (!tr.ok) { console.error('Blizzard refused the client ID or secret: ' + tr.status); process.exit(1); }
-const { access_token } = await tr.json();
-
-async function call(path, ns) {
+// One request that never throws. Status 0 means no (complete) answer within 20 seconds.
+async function request(url, options) {
   try {
-    const r = await fetch(`https://${region}.api.blizzard.com${path}?namespace=${ns}-forever-${region}&locale=${locale}`, { headers: { Authorization: 'Bearer ' + access_token } });
+    const r = await fetch(url, { ...options, signal: AbortSignal.timeout(20e3) });
     return { status: r.status, data: r.ok ? await r.json() : null };
-  } catch (e) {
-    return { status: 0, data: null };
+  } catch { return { status: 0, data: null }; }
+}
+// Blizzard is sometimes down for a moment: no answer or a 5xx error is worth another try, a refusal is not.
+const isOutage = status => status === 0 || status >= 500;
+const pause = ms => new Promise(done => setTimeout(done, ms));
+
+async function getToken() {
+  let status;
+  for (const wait of [0, 3e3, 10e3, 30e3]) {
+    await pause(wait);
+    const r = await request('https://oauth.battle.net/token', {
+      method: 'POST',
+      headers: { Authorization: 'Basic ' + Buffer.from(id + ':' + secret).toString('base64'), 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=client_credentials',
+    });
+    if (r.data?.access_token) return r.data.access_token;
+    status = r.status;
+    if (!isOutage(status)) break;
+  }
+  console.error(isOutage(status)
+    ? `Blizzard's sign-in is not working right now (${status || 'no answer'}). The client ID and secret are not the problem. The next refresh tries again.`
+    : `Blizzard refused the client ID or secret: ${status}`);
+  process.exit(1);
+}
+const access_token = await getToken();
+
+let retriesLeft = 40;   // for the whole run, so a real outage doesn't keep it busy for long
+async function call(path, ns) {
+  const url = `https://${region}.api.blizzard.com${path}?namespace=${ns}-forever-${region}&locale=${locale}`;
+  for (let wait = 1e3; ; wait *= 3) {
+    const r = await request(url, { headers: { Authorization: 'Bearer ' + access_token } });
+    if (!isOutage(r.status) || wait > 3e3 || retriesLeft <= 0) return r;
+    retriesLeft--;
+    await pause(wait);
   }
 }
 
@@ -102,7 +127,8 @@ for (const name of names) {
 // ---------- Guild roster history ----------
 // Same format and rules as the Start dashboard window (start-dashboard.ps1): Blizzard only shows who
 // is in the guild right now, so every run compares the roster with the last one and writes down who
-// joined, left or was renamed. A failed or empty roster never counts as everyone leaving.
+// joined, left or was renamed. A failed or empty roster never counts as everyone leaving, and an incomplete
+// one only counts when Blizzard keeps sending it (see isIncomplete).
 const loaded = new Map();   // history file -> its contents
 async function readSaved(file, valid, empty) {
   if (!existsSync(file)) return empty;
@@ -229,9 +255,16 @@ function recordGear(id, items) {
 
 // Levels gained and members who went inactive, for the weekly summary.
 const INACTIVE_DAYS = 14;
+const KEEP_DAYS = 30;   // someone who left keeps their gear and level history this long, in case they come back
 function recordActivity(list) {
   const present = new Set(list.map(x => String(x.character?.id)));
-  for (const part of [activity.gear, activity.levels, activity.inactive]) for (const id of Object.keys(part)) if (!present.has(id)) delete part[id];
+  const gone = activity.gone ??= {};   // member id -> when they were first missing
+  for (const id of new Set([activity.gear, activity.levels, activity.inactive].flatMap(Object.keys))) if (!present.has(id)) gone[id] ??= now;
+  for (const [id, since] of Object.entries(gone)) {
+    if (!present.has(id) && Date.now() - new Date(since) < KEEP_DAYS * 864e5) continue;
+    if (!present.has(id)) for (const part of [activity.gear, activity.levels, activity.inactive]) delete part[id];
+    delete gone[id];
+  }
   for (const { character: ch } of list) {
     if (ch?.id == null || ch.level == null) continue;
     const lv = activity.levels[ch.id] ??= [[today(), ch.level]], last = lv.at(-1);
@@ -250,6 +283,19 @@ function recordActivity(list) {
   for (const id of Object.keys(activity.items)) if (!used.has(id)) delete activity.items[id];
 }
 
+// Blizzard can send only part of a roster. When a fifth of the guild (and more than 10 people) is suddenly
+// missing, nothing is recorded until rosters have looked like that for 3 hours: then they really left.
+const MISSING_SHARE = 0.2, MISSING_MIN = 10, CONFIRM_HOURS = 3;
+function isIncomplete(gh, list) {
+  const ids = new Set(list.map(x => String(x.character?.id)));
+  const known = (gh?.members || []).filter(m => m.inGuild), missing = known.filter(m => !ids.has(String(m.id))).length;
+  if (missing <= MISSING_MIN || missing < known.length * MISSING_SHARE) { if (gh) delete gh.shortSince; return false; }
+  gh.shortSince ??= now;
+  if (new Date(now) - new Date(gh.shortSince) < CONFIRM_HOURS * 3600e3) return true;
+  delete gh.shortSince;
+  return false;
+}
+
 const guildPaths = new Map();
 for (const c of chars) {
   const g = c.status === 200 && c.prof && c.prof.guild;
@@ -266,6 +312,7 @@ const details = await readSaved(detailsFile, h => h.members && typeof h.members 
 const now = new Date().toISOString();
 const activity = await readSaved(activityFile, h => h.gear && h.levels, { version: 1, since: now, items: {}, gear: {}, levels: {}, inactive: {}, away: [] });
 const errors = [];
+let answered = false;   // true when Blizzard sent at least one roster
 for (const [path, gname] of guildPaths) {
   const r = await call(`${path}/roster`, 'profile');
   const list = (r.status === 200 && r.data && Array.isArray(r.data.members)) ? r.data.members.filter(Boolean) : [];
@@ -274,10 +321,16 @@ for (const [path, gname] of guildPaths) {
     console.log(`Guild ${gname}: Blizzard answered ${r.status}, roster not checked this time`);
     continue;
   }
+  let gh = hist.guilds.find(x => x.key === path);
+  answered = true;
+  if (isIncomplete(gh, list)) {
+    errors.push(`Blizzard sent only ${list.length} of about ${gh.count} members of ${gname}, so nobody was marked as left. If this lasts ${CONFIRM_HOURS} hours, it counts as real.`);
+    console.log(`Guild ${gname}: roster looks incomplete (${list.length} of about ${gh.count}), not recorded this time`);
+    continue;
+  }
   await updateLogins(list);
   await updateDetails(list);
   recordActivity(list);
-  let gh = hist.guilds.find(x => x.key === path);
   const first = !gh;
   if (first) {
     gh = { key: path, name: gname, since: now, lastCheck: null, count: 0, members: [], events: [] };
@@ -331,7 +384,7 @@ async function saveHistory(path, obj) {
   writeFileSync(path + '.tmp', JSON.stringify(await encrypt(obj)) + '\n');
   renameSync(path + '.tmp', path);
 }
-if (guildPaths.size > 0 && errors.length < guildPaths.size) await saveHistory(histFile, hist);
+if (answered) await saveHistory(histFile, hist);
 
 if (Object.keys(logins.members).length) await saveHistory(loginsFile, logins);
 if (Object.keys(details.members).length) await saveHistory(detailsFile, details);
@@ -437,7 +490,7 @@ async function sitePart(file, name, obj) {
 await sitePart('data.js', 'WOWF_DATA', { updatedIso: now, source: 'web', chars, problem });
 await sitePart('guild.js', 'WOWF_GUILD', { updatedIso: now, source: 'web', errors, guilds: hist.guilds });
 await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members });
-await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
+await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).filter(([id]) => !activity.gone?.[id]).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
 for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
 writeFileSync('site/.nojekyll', '');

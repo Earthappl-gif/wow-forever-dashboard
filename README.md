@@ -33,6 +33,8 @@ What that means:
 
 To change the password (for example when an officer leaves): add the current one as the secret `DASHBOARD_PASSWORD_OLD`, change `DASHBOARD_PASSWORD` to the new one, and run **Actions > Refresh dashboard**. When it is green, delete `DASHBOARD_PASSWORD_OLD`. Everyone then needs the new password. If you skip the old one, the run stops and nothing is lost.
 
+If Blizzard sends only part of the guild roster (a fifth of the members or more are suddenly missing), nobody is marked as left until it has lasted 3 hours. Someone who leaves keeps their gear and level history for 30 days, in case they come back. The Start dashboard window on your PC does not have this check.
+
 The histories are kept in `guild-history.json`, `progress-history.json`, `guild-logins.json`, `guild-details.json` and `guild-activity.json` on the `data` branch: one commit per day, so an older day can be recovered. It is separate from the history the Start dashboard window keeps on your PC.
 
 Turn it on once:
