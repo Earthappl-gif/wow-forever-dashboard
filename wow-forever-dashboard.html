@@ -147,6 +147,9 @@ h3.sec,#officers h3{font-size:19px;color:var(--ink);margin:30px 0 8px}
 .more{margin:-6px 0 14px}.more p{margin:4px 0}
 .toast{position:fixed;left:50%;bottom:calc(20px + var(--dock,0px));transform:translateX(-50%);z-index:60;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 28px);background:#2b2f3a;border:1px solid #4a505f;border-radius:10px;padding:8px 10px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 @media(min-width:1000px){.char .cols{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.gear ul{columns:2;column-gap:24px}.gear li{break-inside:avoid}}
+.gear li>span:last-child{flex:none}
+[data-page] :is(h1,h2):focus{outline:none}
+.lnks{display:flex;flex-wrap:wrap;gap:0 18px}
 @media(max-width:700px){
 header,main,.mkt{padding-left:14px;padding-right:14px}
 header{padding-top:16px;padding-bottom:14px}
@@ -156,7 +159,7 @@ header{padding-top:16px;padding-bottom:14px}
 .portrait{min-height:0;height:220px}
 .mkt th,.mkt td{padding:9px 6px}.mkt td{white-space:normal}.mkt table{font-size:14.5px}
 .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-.chips button,.chips a.pick,button.small{min-height:44px}
+.chips button,.chips a.pick,button.small,th button,.fresh button,td .lnk,.news .lnk{min-height:44px}
 .t05 li{flex-wrap:wrap}.t05 li .dt{margin-left:30px;flex-basis:100%;white-space:normal}
 .t05 li.done .dt{flex-basis:auto;margin-left:0;font-size:13px}.t05 li.done{flex-wrap:nowrap}
 #wList thead{display:none}#wList table,#wList tbody{display:block}#wList tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:end}#wList td{border:0;padding:0;text-align:left}#wList td[data-l]::before{content:attr(data-l);display:block;color:var(--mute);font-size:13px}#wList td input{width:100%;min-height:44px;text-align:left}
@@ -180,7 +183,7 @@ header{padding-top:16px;padding-bottom:14px}
 .wfnav .wffind svg,.wfnav .wfl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wfnav .wffind svg{width:17px;height:17px}
 @media(max-width:760px){
 body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
-.wfnav{backdrop-filter:none}.wfnav .wfin,.wfnav .wfsub{padding:0 14px}.wfnav .wfin{min-height:52px;gap:14px}.wfnav .wffind kbd{display:none}
+.wfnav{backdrop-filter:none}.wfnav .wfin,.wfnav .wfsub{padding:0 14px}.wfnav .wfin{min-height:52px;gap:14px}.wfnav .wffind{min-height:44px}.wfnav .wffind kbd{display:none}
 .wfnav .wfgroups{position:fixed;left:0;right:0;bottom:0;z-index:50;gap:0;background:#181b22;border-top:1px solid #2e323d;padding-bottom:env(safe-area-inset-bottom)}
 .wfnav .wfgroups .wfl{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;min-height:60px;font-size:13px;border:0;border-top:3px solid transparent;position:relative}.wfnav .wfgroups .wfl[aria-current]{border-color:#e2b24a}
 .wfnav .wfgroups .wfl svg{display:block}.wfnav .wfgroups .badge{position:absolute;top:4px;left:calc(50% + 6px)}
@@ -249,6 +252,10 @@ Kwark Tas</textarea></label>
   <div class="stats" id="gdStats"></div>
   <div class="chart" id="gdChart"></div>
   <div id="gdList"></div>
+  <h3 class="sec">Backup</h3>
+  <p class="note">Your gold, watchlist and what you typed on the Officers page (notes, recruits, linked alts and the Keep list) are saved in this browser only. Save them to a file now and then, or to move them to another device. The file is readable by anyone who has it.</p>
+  <div class="bar"><button type="button" class="ghost" id="bkSave">Save a backup</button><button type="button" class="ghost" id="bkOpen">Restore a backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden aria-label="Backup file"></div>
+  <p class="note" id="bkMsg" role="status"></p>
 </section>
 <section class="mkt" id="mkt" data-page="market" hidden>
   <h2>Best leatherworking craft right now</h2>
@@ -294,9 +301,9 @@ Kwark Tas</textarea></label>
 </section>
 <section class="mkt" id="memberlist" data-page="members">
   <h2>Members</h2>
-  <p class="sub">Click a name to see gear, professions, raids and history. Click a column to sort.</p>
-  <div class="bar"><input id="gQ" type="search" placeholder="Search a name, current or former member" autocomplete="off" style="flex:1;min-width:220px" aria-label="Search guild members by name"></div>
-  <div class="opts"><label>Inactive after<select id="hDays"><option value="7">7 days</option><option value="14">14 days</option><option value="21">21 days</option><option value="30">30 days</option></select></label><label>Low level below<select id="hLvl"><option>10</option><option>20</option><option>30</option><option>40</option><option>50</option><option>60</option></select></label><label>Class<select id="lCls"><option value="">All classes</option></select></label></div>
+  <p class="sub">Click a name to see gear, professions, raids and history. Click a column to sort. Search also finds people who left.</p>
+  <div class="bar"><input id="gQ" type="search" placeholder="Search a name" autocomplete="off" style="flex:1;min-width:220px" aria-label="Search guild members by name"></div>
+  <div class="opts"><label>Inactive after<select id="hDays"><option value="7">7 days</option><option value="14">14 days</option><option value="21">21 days</option><option value="30">30 days</option></select></label><label>Low level below<select id="hLvl"><option>10</option><option>20</option><option>30</option><option>40</option><option>50</option><option>60</option></select></label><label>Class<select id="lCls"><option value="">All</option></select></label></div>
   <div class="chips" id="hFilter" role="group" aria-label="Show"></div>
   <div class="scroll" id="lTable"></div>
   <div class="bar"><button class="ghost" id="lMore" hidden>Show more</button></div>
@@ -432,13 +439,15 @@ function lineChart(box, pts, { fmt = v => String(v), name = 'Value', step = fals
     const full = t => new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const d = pts.map((p, i) => i ? (step ? `H${X(p.t).toFixed(1)}V${Y(p.v).toFixed(1)}` : `L${X(p.t).toFixed(1)} ${Y(p.v).toFixed(1)}`) : `M${X(p.t).toFixed(1)} ${Y(p.v).toFixed(1)}`).join('');
     const last = pts.at(-1), ly = Y(last.v);
+    // The last value stands beside the line, not on it: below the dot when the line comes down to it
+    const under = ly - 10 < 12 || (pts.at(-2).v > last.v && ly + 20 < H - bottom);
     box.innerHTML = `<div class="plot"><svg viewBox="0 0 ${W} ${H}" height="${H}" tabindex="0" role="img" aria-label="${esc(name)}: from ${esc(fmt(pts[0].v))} on ${esc(full(t0))} to ${esc(fmt(last.v))} on ${esc(full(t1))}. Use the arrow keys to read each point.">
       ${ticks.map(v => `<line x1="${left}" x2="${W - right}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2e323d"/><text x="${left - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(fmt(v))}</text>`).join('')}
       <text x="${left}" y="${H - 6}">${esc(lab(t0))}</text><text x="${W - right}" y="${H - 6}" text-anchor="end">${esc(lab(t1))}</text>
       <path d="${d}" fill="none" stroke="#e2b24a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       <line class="ch" y1="${top}" y2="${H - bottom}" stroke="#a59d8c" visibility="hidden"/>
       <circle class="dot" cx="${X(last.t)}" cy="${ly}" r="4.5" fill="#e2b24a" stroke="#1d2028" stroke-width="2"/>
-      <text class="end" x="${W - right}" y="${ly - 10 < 12 ? ly + 20 : ly - 10}" text-anchor="end">${esc(fmt(last.v))}</text></svg><div class="tip" hidden></div></div>
+      <text class="end" x="${W - right}" y="${under ? ly + 20 : ly - 10}" text-anchor="end">${esc(fmt(last.v))}</text></svg><div class="tip" hidden></div></div>
       <details${wasOpen ? ' open' : ''}><summary class="note">Show as table</summary><div class="scroll"><table><thead><tr><th>When</th><th>${esc(name)}</th></tr></thead><tbody>${pts.slice().reverse().slice(0, 200).map(p => `<tr><td>${esc(full(p.t))}</td><td>${esc(fmt(p.v))}</td></tr>`).join('')}</tbody></table></div></details>`;
     const svg = box.querySelector('svg'), tip = box.querySelector('.tip'), ch = box.querySelector('.ch'), dot = box.querySelector('.dot'), end = box.querySelector('.end');
     let at = pts.length - 1;
@@ -508,6 +517,8 @@ function toast(text, undo){
 const PAGES = { home: ['Home', 'home'], characters: ['Gear and skills', 'char'], tier: ['Tier 0.5', 'char'], progress: ['History', 'char'], gold: ['Gold', 'char'], market: ['Best crafts', 'market'], ah: ['Auction House', 'market'], guild: ['Guild', 'guild'], members: ['Members', 'guild'], moves: ['Joined and left', 'guild'], officers: ['Officers', 'guild'] };
 const OFFICER_PAGES = ['guild', 'members', 'moves', 'officers'];
 let drawHome = () => {};   // set below, once everything it shows is known
+let openInAh = () => {};   // opens an item on the Auction House page
+let showHistory = () => {};   // opens the History page for one character
 
 function showPage(){
   let pg = location.hash.slice(1);
@@ -526,7 +537,12 @@ function showPage(){
   for (const draw of charts.values()) draw();
   window.scrollTo(0, 0);
 }
-window.addEventListener('hashchange', showPage);
+window.addEventListener('hashchange', () => {
+  showPage();
+  // Continue at the new page's title, so the keyboard and screen readers don't stay in the menu.
+  const h = document.querySelector('[data-page]:not(.pg-off) :is(h1,h2)');
+  if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+});
 showPage();
 const fields = ['names','region','cid','secret','token'];
 const store = { get(k){ try { return localStorage.getItem('wowf_'+k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('wowf_'+k,v); } catch(e){} } };
@@ -627,7 +643,7 @@ function card(n, d){
   const full = [p.name, p.surname].filter(Boolean).join(' ');
   const img = (d.media?.assets || []).find(a => a.key === 'main-raw') || (d.media?.assets || []).find(a => a.key === 'avatar');
   const ilvl = p.equipped_item_level ?? p.average_item_level;
-  const last = p.last_login_timestamp ? new Date(p.last_login_timestamp).toLocaleString() : 'unknown';
+  const last = p.last_login_timestamp ? fmtTime(p.last_login_timestamp) : 'unknown';
   const gear = (d.equip?.equipped_items || []).map(i => `<li><span class="q-${esc(String(i.quality?.type||'').toLowerCase())}">${whA(i.item?.id, esc(i.name))}</span><span>${esc(nm(i.slot))}</span></li>`).join('');
   const profs = profRows(d.profs).map(x => `<div style="display:flex;justify-content:space-between"><span>${esc(x.name)}</span><span class="note">${esc(x.cur)} / ${esc(x.max)}</span></div><div class="meter"><i style="width:${Math.min(100, 100*Number(x.cur)/Number(x.max)) || 0}%"></i></div>`).join('');
   return `<section class="char">
@@ -636,9 +652,9 @@ function card(n, d){
       <h2>${esc(full)}</h2>
       <p class="sub">${esc(nm(p.race))} ${esc(nm(p.character_class))} · ${esc(nm(p.faction))}${p.guild ? ' · &lt;'+esc(nm(p.guild))+'&gt;' : ''}${p.ruleset ? ' · '+esc(nm(p.ruleset))+' ruleset' : ''}</p>
       <div class="stats">
-        <div class="stat"><b>${esc(p.level)}</b><small>Level</small></div>
-        ${ilvl != null ? `<div class="stat"><b>${esc(ilvl)}</b><small>Item level</small></div>` : ''}
-        ${d.pvp ? `<div class="stat"><b>${esc(d.pvp.honorable_kills ?? 0)}</b><small>Honorable kills</small></div>` : ''}
+        <div class="stat"><b>${esc(p.level)}</b><small>level</small></div>
+        ${ilvl != null ? `<div class="stat"><b>${esc(ilvl)}</b><small>item level</small></div>` : ''}
+        ${d.pvp ? `<div class="stat"><b>${esc(d.pvp.honorable_kills ?? 0)}</b><small>honorable kills</small></div>` : ''}
         ${d.pvp?.pvp_rank != null ? `<div class="stat"><b>${esc(d.pvp.pvp_rank)}</b><small>PvP rank</small></div>` : ''}
       </div>
       <div class="cols">
@@ -730,7 +746,10 @@ setAuto();
       $('pMore').hidden = rows.length <= shown;
       $('pBosses').innerHTML = Object.values(c.bosses || {}).sort((a, b) => (b.last || 0) - (a.last || 0)).map(b => `<tr><td>${esc(String(b.name).replace(/ kills? \(/i, ' ('))}</td><td>${esc(b.n)}</td><td>${b.last ? esc(fmtDay(b.last)) : ''}</td></tr>`).join('') || '<tr><td colspan="3" class="note">No boss kills yet.</td></tr>';
     };
-    $('pPick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { who = +b.dataset.i; keepView('pWho', list[who].name); shown = 40; draw(); } });
+    const choose = i => { who = i; keepView('pWho', list[who].name); shown = 40; draw(); };
+    $('pPick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); });
+    showHistory = name => { const i = list.findIndex(c => c.name === name); if (i >= 0) choose(i); };
+    $('hChars').addEventListener('click', e => { const a = e.target.closest('[data-hist]'); if (a) showHistory(a.dataset.hist); });
     $('pFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.k; keepView('pKind', kind); shown = 40; draw(); } });
     $('pMore').addEventListener('click', () => { shown += 100; draw(); });
     draw();
@@ -751,8 +770,45 @@ setAuto();
     $('gdList').innerHTML = l.length ? `<h3 class="sec">Saved amounts</h3><ul>${l.map((x, i) => `<li><span>${esc(fmtTime(x.t))}: ${esc(gf(x.g))}</span><button class="ghost small" data-i="${i}" aria-label="Remove ${esc(gf(x.g))} from ${esc(fmtTime(x.t))}">Remove</button></li>`).reverse().join('')}</ul>` : '<p class="note">Nothing saved yet. Type the gold you have now and press Save. From the second time on, this page shows a graph and how much you earned.</p>';
   };
   $('gdForm').addEventListener('submit', e => { e.preventDefault(); const v = parseFloat($('gdIn').value); if (!(v >= 0)) return; store.set('gold', JSON.stringify([...load(), { t: Date.now(), g: v }])); $('gdIn').value = ''; draw(); });
-  $('gdList').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { const l = load(), [x] = l.splice(+b.dataset.i, 1); store.set('gold', JSON.stringify(l)); draw(); toast(gf(x.g) + ' removed.', () => { store.set('gold', JSON.stringify([...load(), x].sort((a, b) => a.t - b.t))); draw(); }); } });
+  $('gdList').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { const l = load(), [x] = l.splice(+b.dataset.i, 1); store.set('gold', JSON.stringify(l)); draw(); ($('gdList').querySelector('button') || $('gdIn')).focus(); toast(gf(x.g) + ' removed.', () => { store.set('gold', JSON.stringify([...load(), x].sort((a, b) => a.t - b.t))); draw(); }); } });
   draw();
+}
+// ---------- Backup: everything typed by hand, as one file ----------
+// Restoring only adds: what is already in this browser stays, and nothing from the file is trusted as it is.
+{
+  const read = (k, d) => { try { return JSON.parse(store.get(k)) ?? d; } catch (e) { return d; } };
+  const arr = v => Array.isArray(v) ? v : [], obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const num = v => Number.isFinite(v), price = v => num(v) && v > 0 ? v : null;
+  const add = (now, more, key) => { const had = new Set(now.map(key)); return [...now, ...more.filter(x => !had.has(key(x)) && had.add(key(x)))]; };
+  const PARTS = {
+    gold: { empty: [], clean: v => arr(v).filter(x => num(x?.t) && num(x?.g)).map(({ t, g }) => ({ t, g })), join: (a, b) => add(a, b, x => x.t).sort((x, y) => x.t - y.t) },
+    watch: { empty: [], clean: v => arr(v).filter(x => num(x?.id) && x.name).map(x => ({ id: x.id, name: String(x.name).slice(0, 100), q: num(x.q) ? x.q : 1, below: price(x.below), above: price(x.above) })), join: (a, b) => add(a, b, x => x.id) },
+    o_recruits: { empty: [], clean: v => arr(v).filter(x => num(x?.t) && x.name).map(x => ({ t: x.t, name: String(x.name).slice(0, 40) })), join: (a, b) => add(a, b, x => x.t).sort((x, y) => x.t - y.t) },
+    o_keep: { empty: [], clean: v => arr(v).filter(num), join: (a, b) => add(a, b, x => x) },
+    o_alts: { empty: {}, clean: v => Object.fromEntries(Object.entries(obj(v)).filter(([k, x]) => /^\d+$/.test(k) && num(x))), join: (a, b) => ({ ...b, ...a }) },
+    o_notes: { empty: {}, clean: v => Object.fromEntries(Object.entries(obj(v)).filter(([k, x]) => /^r?\d+$/.test(k) && typeof x === 'string').map(([k, x]) => [k, x.slice(0, 500)])), join: (a, b) => ({ ...b, ...a }) },
+  };
+  const say = t => { $('bkMsg').textContent = t; };
+  $('bkSave').addEventListener('click', () => {
+    const data = Object.fromEntries(Object.entries(PARTS).map(([k, p]) => [k, read(k, p.empty)]));
+    const a = document.createElement('a'), d = new Date();
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ wowForeverBackup: 1, saved: d.toISOString(), ...data })], { type: 'application/json' }));
+    a.download = `wow-forever-backup-${[d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-')}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
+    say('Backup saved in your downloads folder.');
+  });
+  $('bkOpen').addEventListener('click', () => $('bkFile').click());
+  $('bkFile').addEventListener('change', async () => {
+    let f = null;
+    try { f = JSON.parse(await $('bkFile').files[0].text()); } catch (e) {}
+    $('bkFile').value = '';
+    if (f?.wowForeverBackup !== 1) { say('That is not a backup of this dashboard. Nothing was changed.'); return; }
+    for (const [k, p] of Object.entries(PARTS)) store.set(k, JSON.stringify(p.join(read(k, p.empty), p.clean(f[k]))));
+    keepView('restored', 1);
+    location.reload();   // every page reads these once at the start
+  });
+  if (view.restored) { keepView('restored', undefined); say('Backup restored. What you already had here is kept too.'); }
 }
 let findMembers = () => [];   // used by the search; set once the guild is loaded
 // ---------- Guild history (written by the Start dashboard window into guild.js) ----------
@@ -841,7 +897,9 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       const gone = q && set[0] !== 'gone' ? base.filter(m => !m.inGuild) : [];
       $('hFilter').innerHTML = SETS.map(x => `<button data-h="${x[0]}" aria-pressed="${x === set}">${x[1]} (${inSet(x).length})</button>`).join('') + (lvlRange ? `<button class="ghost" data-nolvl aria-label="Remove the level filter">Level ${esc(lo === hi ? lo : lo + ' to ' + hi)} ✕</button>` : '');
       const row = m => `<tr><td>${nameOf(m)}<span class="note pm">${cls(m.classId)}${m.rank == null ? '' : ', ' + rank(m.rank)}</span>${byWho(m)}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td class="hm">${rank(m.rank)}</td><td>${m.inGuild ? idleText(m) + (idle(m) ? ' <span class="warn">inactive</span>' : '') : `<span class="neg">left ${esc(shortDay(m.leftAt))}</span>`}</td><td class="hm">${info[m.id]?.blue != null ? info[m.id].blue + ' of ' + SLOTS : '–'}</td></tr>`;
-      $('lTable').innerHTML = `<table><thead><tr>${COLS.map(([k, l, , c]) => `<th class="${c}"${k === sortBy ? ` aria-sort="${back ? 'descending' : 'ascending'}"` : ''}><button data-s="${k}">${l}${k === sortBy ? (back ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead><tbody>${[...rows.slice(0, hShown), ...gone.slice(0, 20)].map(row).join('') || '<tr><td colspan="6" class="note">Nobody matches. Try another filter or a shorter name.</td></tr>'}</tbody></table>`;
+      // Level, last login and blue gear start with the highest, so their first click sorts downwards.
+      const down = ['level', 'login', 'blue'].includes(sortBy) !== back;
+      $('lTable').innerHTML = `<table><thead><tr>${COLS.map(([k, l, , c]) => `<th class="${c}"${k === sortBy ? ` aria-sort="${down ? 'descending' : 'ascending'}"` : ''}><button data-s="${k}">${l}${k === sortBy ? (down ? ' ▼' : ' ▲') : ''}</button></th>`).join('')}</tr></thead><tbody>${[...rows.slice(0, hShown), ...gone.slice(0, 20)].map(row).join('') || '<tr><td colspan="6" class="note">Nobody matches. Try another filter or a shorter name.</td></tr>'}</tbody></table>`;
       $('lMore').hidden = rows.length <= hShown;
       $('lMore').textContent = `Show more (${rows.length - hShown} left)`;
       const now = (g.members || []).filter(m => m.inGuild), known = now.filter(loginOf).length;
@@ -920,7 +978,16 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       const byName = new Map(g.members.filter(m => m.inGuild).map(m => [sameName(full(m)), m])), byId = new Map(g.members.map(m => [m.id, m])), up = new Map();
       if (sheet) { for (const x of sheet.rows) if (x.type === 'alt') { const a = byName.get(sameName(x.name)), b = byName.get(sameName(x.note)); if (a && b && a !== b) up.set(a.id, b.id); } }
       else for (const [a, b] of Object.entries(jget('o_alts', {}))) if (byId.get(+a)?.inGuild && byId.get(b)?.inGuild) up.set(+a, b);
-      return m => { let id = m.id; for (let i = 0; i < 5 && up.has(id) && up.get(id) !== m.id; i++) id = up.get(id); return byId.get(id); };
+      // Follow the links to the main. When they go round in a circle, everyone in it gets the same main.
+      return m => {
+        const path = [m.id];
+        for (let id = m.id; up.has(id);) {
+          id = up.get(id);
+          if (path.includes(id)) return byId.get(Math.min(...path.slice(path.indexOf(id))));
+          path.push(id);
+        }
+        return byId.get(path.at(-1));
+      };
     };
     const playersOf = g => {
       const main = mainOf(g), by = new Map();
@@ -966,7 +1033,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
           <p class="note">${sheet ? 'To link an alt, add a row to the officer sheet: the alt as the name, Alt as the type, and the main character in the Note column.' : officerView ? 'Links between characters are made by hand, because Blizzard keeps accounts private.' : 'Blizzard keeps accounts private, so you link alts by hand. Links are saved in this browser only until the officer sheet is connected.'}</p>
           ${sheet || officerView ? '' : `<form class="opts" id="oAlt"><label>Alt<input name="a" list="oNames" required></label><label>Main character<input name="b" list="oNames" required></label><button>Link</button></form><datalist id="oNames">${g.members.filter(m => m.inGuild).map(m => `<option value="${esc(full(m))}">`).join('')}</datalist><p class="msg" id="oAltMsg" role="alert" style="margin:0"></p>
           ${links.length ? `<p class="note">Linked: ${links.map(([a, b]) => `${esc(full(byId.get(+a) || { name: '?' }))} to ${esc(full(byId.get(b) || { name: '?' }))} <button class="ghost small" data-unalt="${esc(a)}">Unlink</button>`).join(' ')}</p>` : ''}`}
-          ${maybe.length ? `<h3>Maybe the same player (${maybe.length})</h3><p class="note">These share a surname. That can be a coincidence, so nothing is linked by itself.</p>${tableOf(['Surname', 'Characters'], maybe.map(x => [esc(full(x[0].m).split(' ').slice(1).join(' ')), x.map(y => esc(full(y.m)) + ` <span class="note">(${esc(y.m.level)})</span>`).join(', ')]), '')}` : ''}
+          ${maybe.length ? `<details class="more" style="margin:14px 0"><summary>Maybe the same player (${maybe.length})</summary><p class="note">These share a surname. That can be a coincidence, so nothing is linked by itself.</p>${tableOf(['Surname', 'Characters'], maybe.map(x => [esc(full(x[0].m).split(' ').slice(1).join(' ')), x.map(y => esc(full(y.m)) + ` <span class="note">(${esc(y.m.level)})</span>`).join(', ')]), '')}</details>` : ''}
           <h3>Roster by player</h3><div class="opts">${sel('pl', 'Show', [['all', 'Everyone'], ['alts', 'Only players with alts']], 'all')}</div>
           ${tableOf(['Player', 'Characters', 'Last login', ['On', 'hm']], rows.map(p => [nameOf(p.main), p.chars.map(m => `<div>${p.chars.length > 1 ? esc(full(m)) + ' ' : ''}${cls(m.classId)} ${esc(m.level)}</div>`).join(''), p.last ? idleText(p.last) : '<span class="note">unknown</span>', p.last ? esc(full(p.last)) : '–']), 'No linked alts yet.')}`;
       }],
@@ -1093,6 +1160,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       e.preventDefault();
       const find = v => guilds[pick].members.find(m => m.inGuild && sameName(full(m)) === sameName(v)), a = find(e.target.a.value), b = find(e.target.b.value);
       if (!a || !b || a === b) { $('oAltMsg').textContent = a && a === b ? 'Pick two different characters.' : 'Pick both names from the list of members.'; return; }
+      if (mainOf(guilds[pick])(b) === a) { $('oAltMsg').textContent = `${full(b)} is already linked as an alt of ${full(a)}. Unlink that first to turn it around.`; return; }
       store.set('o_alts', JSON.stringify({ ...jget('o_alts', {}), [a.id]: b.id })); drawO();
     });
     $('oBody').addEventListener('submit', e => { if (e.target.id !== 'oRec') return; e.preventDefault(); const name = e.target.n.value.trim(); if (name) { store.set('o_recruits', JSON.stringify([...jget('o_recruits', []), { t: Date.now(), name }])); drawO(); } });
@@ -1162,30 +1230,32 @@ if (window.WOWF_DATA) {
     for (const c of chars) for (const x of profRows(c.profs)) if (/leatherworking/i.test(x.name)) lwSkill = Math.max(lwSkill, Number(x.cur) || 0);
     $('mkt').hidden = false;
 
+    // From the cache, or loaded again when that is too old. If Umbral Market is down, the old copy is better than nothing.
+    const fresh = async (key, maxAge, get) => {
+      const c = cache.get(key, maxAge); if (c) return c;
+      try { const d = await get(); cache.set(key, d); return d; }
+      catch (e) { const old = cache.get(key, Infinity); if (old) return old; throw e; }
+    };
+    let turn = 0;   // only the newest choice of Auction House or recipes may draw
     async function load(){
-      let houses = cache.get('houses', 864e5);
-      if (!houses) { houses = await getJ('/houses?region=eu'); cache.set('houses', houses); }
+      const mine = ++turn, fac = faction;
+      const houses = await fresh('houses', 864e5, () => getJ('/houses?region=eu'));
       const set = (houses.sets || []).find(x => String(x.ruleset).toLowerCase() === 'pvp' || String(x.label).toLowerCase() === 'pvp');
       if (!set) throw new Error('No PvP auction house found');
-      let rec = cache.get('recipes', 864e5);
-      if (!rec) {
+      const rec = await fresh('recipes', 864e5, async () => {
         const r = await getJ('/recipes?profession=leatherworking');
-        rec = { list: r.recipes.filter(x => x.product).map(x => ({ name: x.name, product: x.product, qty: x.qty || 1, reagents: x.reagents, skill: x.skill, yellow: x.yellow, taught: (x.taught_by || []).length > 0 })), item_url: r.item_url };
-        cache.set('recipes', rec);
-      }
-      const key = 'prices_' + set.set + '_' + faction;
-      let pr = cache.get(key, 36e5);
-      if (!pr) {
-        const h = await getJ(`/items?region=eu&set=${encodeURIComponent(set.set)}&faction=${encodeURIComponent(faction)}`);
+        return { list: r.recipes.filter(x => x.product).map(x => ({ name: x.name, product: x.product, qty: x.qty || 1, reagents: x.reagents, skill: x.skill, yellow: x.yellow, taught: (x.taught_by || []).length > 0 })), item_url: r.item_url };
+      });
+      const pr = await fresh('prices_' + set.set + '_' + fac, 36e5, async () => {
+        const h = await getJ(`/items?region=eu&set=${encodeURIComponent(set.set)}&faction=${encodeURIComponent(fac)}`);
         const col = Object.fromEntries(h.fields.map((n, i) => [n, i]));
         const need = new Set();
         for (const r of rec.list) { need.add(r.product); for (const [id] of r.reagents) need.add(id); }
         const items = {};
         for (const row of h.rows) if (row[col.bkey] === '' && need.has(row[col.id])) items[row[col.id]] = { n: row[col.name], minp: row[col.minp], mkt: row[col.mkt], qty: row[col.qty], spd: row[col.sold_per_day] };
-        pr = { items, label: h.label || set.label, at: Date.now() };
-        cache.set(key, pr);
-      }
-      render(rec, pr);
+        return { items, label: h.label || set.label, at: Date.now() };
+      });
+      if (mine === turn) render(rec, pr);
     }
 
     function render(rec, pr){
@@ -1214,9 +1284,10 @@ if (window.WOWF_DATA) {
       $('mktBest').innerHTML = top
         ? `<div class="best"><div><small class="note">Best pick right now${sold ? ' (sells at least once a day)' : ''}</small><br><b>${whA(top.product, esc(top.name))}</b></div><div><small class="note">Profit each</small><br><b>${esc(g(top.profit))}</b></div><div class="note">Sells for ${esc(g(top.sell))}, materials ${esc(g(top.cost))}${top.spd != null ? ', about ' + esc(Number(top.spd).toFixed(1)) + ' sold per day in the EU' : ''}.</div></div>`
         : '<p class="note">No craft in this list makes a profit right now.</p>';
-      $('mktRows').innerHTML = shown.map(r => `<tr><td><a href="${link(r.product)}"${wh(r.product)}>${esc(r.name)}</a>${r.known || !r.taught ? '' : ' <span class="note">(pattern needed)</span>'}<span class="note pm">Sells for ${esc(g(r.sell))}, materials ${esc(g(r.cost))}</span><details class="mats"><summary>Materials</summary>${r.reagents.map(([id, n]) => `<span>${esc(n)} × ${whA(id, esc(it[id]?.n || VENDOR_NAMES[id] || 'Item ' + id))}, ${esc(g(unit(id) * n))}</span>`).join('')}</details></td><td class="${r.profit >= 0 ? 'pos' : 'neg'}">${esc(g(r.profit))}</td><td class="hm">${esc(g(r.sell))}</td><td class="hm">${esc(g(r.cost))}</td><td>${r.spd == null ? '–' : r.spd < 0.05 ? 'almost none' : esc(Number(r.spd).toFixed(1))}</td><td class="hm">${esc(r.listed ?? 0)}</td><td class="hm">${esc(r.need ?? '–')}</td></tr>`).join('')
+      $('mktRows').innerHTML = shown.map(r => `<tr><td><a href="${link(r.product)}"${wh(r.product)}>${esc(r.name)}</a>${r.known || !r.taught ? '' : ' <span class="note">(pattern needed)</span>'}<span class="note pm">Sells for ${esc(g(r.sell))}, materials ${esc(g(r.cost))}</span><details class="mats"><summary>Materials</summary>${r.reagents.map(([id, n]) => `<span>${esc(n)} × ${whA(id, esc(it[id]?.n || VENDOR_NAMES[id] || 'Item ' + id))}, ${esc(g(unit(id) * n))}</span>`).join('')}</details><button type="button" class="lnk note" data-ah="${esc(r.product)}" aria-label="Price history of ${esc(r.name)}">Price history</button></td><td class="${r.profit >= 0 ? 'pos' : 'neg'}">${esc(g(r.profit))}</td><td class="hm">${esc(g(r.sell))}</td><td class="hm">${esc(g(r.cost))}</td><td>${r.spd == null ? '–' : r.spd < 0.05 ? 'almost none' : esc(Number(r.spd).toFixed(1))}</td><td class="hm">${esc(r.listed ?? 0)}</td><td class="hm">${esc(r.need ?? '–')}</td></tr>`).join('')
         || '<tr><td colspan="7" class="note">No profitable craft here right now. Try "All recipes" or another Auction House.</td></tr>';
-      $('mktSub').textContent = `${pr.label || 'PvP'} ruleset, ${faction === 'neutral' ? 'Blackwater (neutral)' : faction[0].toUpperCase() + faction.slice(1)} Auction House, prices loaded at ${new Date(pr.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Profit = sale price minus 5% AH cut minus materials bought on the AH.`;
+      const age = Math.floor((Date.now() - pr.at) / 36e5), old = age >= 2;   // Umbral Market did not answer
+      $('mktSub').innerHTML = (old ? `<span class="warn">These prices are old, from ${age < 48 ? age + ' hours' : Math.floor(age / 24) + ' days'} ago: Umbral Market does not answer.</span> <button type="button" class="lnk" data-again>Try again</button> ` : '') + esc(`${pr.label || 'PvP'} ruleset, ${faction === 'neutral' ? 'Blackwater (neutral)' : faction[0].toUpperCase() + faction.slice(1)} Auction House, prices loaded at ${new Date(pr.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Profit = sale price minus 5% AH cut minus materials bought on the AH.`);
       $('mktNote').innerHTML = 'Your highest Leatherworking skill: ' + esc(lwSkill || 'unknown') + '. "(pattern needed)" means your characters have not learned the recipe yet. Thread, salt and dye use vendor prices. The sale price is the lowest listing when that is below the average, and materials count at their average price or more. "Sold per day" is a region-wide estimate. Prices refresh once an hour. <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>';
       const left = unpriced.filter(fits);
       if (left.length) $('mktNote').innerHTML += `<br>Not in this list, because a material is not for sale right now: ${left.slice(0, 12).map(r => `${whA(r.product, esc(r.name))} (${r.missing.map(id => whA(id, 'missing material')).join(', ')})`).join(', ')}${left.length > 12 ? ` and ${left.length - 12} more` : ''}.`;
@@ -1225,15 +1296,21 @@ if (window.WOWF_DATA) {
       // Craft-now alert: a recipe you know, that really sells, with at least the profit you set.
       const min = minProfit();
       const hot = rows.filter(r => (known.size ? r.known : r.can) && (r.spd || 0) >= 1 && r.profit >= min * 10000).sort((a, b) => b.profit - a.profit);
-      setAlerts('craft', hot.slice(0, 3).map(r => `<b>Craft now: ${whA(r.product, esc(r.name))}</b><span>${esc(g(r.profit))} profit each. Sells for ${esc(g(r.sell))}, materials ${esc(g(r.cost))}, about ${esc(Number(r.spd).toFixed(1))} sold per day.</span><a href="#market">Open the market</a>`));
-      $('mktAlert').textContent = hot.length ? hot.length + (hot.length === 1 ? ' recipe' : ' recipes') + ' you know ' + (hot.length === 1 ? 'reaches' : 'reach') + ' this now. The best ' + (hot.length > 3 ? 'three show' : hot.length === 1 ? 'one shows' : 'ones show') + ' on Home.' : 'No recipe you know reaches this now, counting only items that sell at least once a day.';
+      setAlerts('craft', (old ? [] : hot).slice(0, 3).map(r => `<b>Craft now: ${whA(r.product, esc(r.name))}</b><span>${esc(g(r.profit))} profit each.<span class="hm"> Sells for ${esc(g(r.sell))}, materials ${esc(g(r.cost))}, about ${esc(Number(r.spd).toFixed(1))} sold per day.</span></span><a href="#market">Open the market</a>`));
+      $('mktAlert').textContent = old ? 'No alerts while the prices are old.' : hot.length ? hot.length + (hot.length === 1 ? ' recipe' : ' recipes') + ' you know ' + (hot.length === 1 ? 'reaches' : 'reach') + ' this now. The best ' + (hot.length > 3 ? 'three show' : hot.length === 1 ? 'one shows' : 'ones show') + ' on Home.' : 'No recipe you know reaches this now, counting only items that sell at least once a day.';
     }
 
     $('mktFaction').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; faction = b.dataset.f; store.set('m_faction', faction); run(); });
     $('mktFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show = b.dataset.m; store.set('m_show', show); run(); });
     $('mktMin').value = minProfit();
     $('mktMin').addEventListener('change', () => { const v = parseFloat($('mktMin').value); if (v > 0) store.set('m_min', String(v)); $('mktMin').value = minProfit(); run(); });
-    function run(){ load().catch(err => { $('mktSub').textContent = 'Could not load Auction House prices (' + err.message + '). They will try again at the next reload.'; }); }
+    function run(){
+      load().catch(err => {
+        $('mktSub').innerHTML = `<span class="neg">Could not load the Auction House prices: ${/^error \d/.test(err.message) ? 'Umbral Market answered with ' + esc(err.message) : err instanceof TypeError ? 'Umbral Market could not be reached' : esc(err.message)}.</span> <button type="button" class="lnk" data-again>Try again</button>`;
+      });
+    }
+    $('mktSub').addEventListener('click', e => { if (e.target.closest('[data-again]')) { $('mktSub').textContent = 'Loading Auction House prices…'; run(); } });
+    $('mkt').addEventListener('click', e => { const b = e.target.closest('[data-ah]'); if (b) openInAh(b.dataset.ah); });
     run();
   }
 }
@@ -1303,7 +1380,8 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
   // ---------- Watchlist: kept in this browser, prices checked at most every 30 minutes ----------
   const watch = () => { try { const v = JSON.parse(store.get('watch')); return Array.isArray(v) ? v.filter(w => w && w.id) : []; } catch (e) { return []; } };
   const saveWatch = l => store.set('watch', JSON.stringify(l));
-  const prices = {};
+  const prices = {};   // item id -> { minp, at, fac } or { err }: what is on screen, checked again when it gets old
+  const stale = w => { const p = prices[w.id]; return !p || p.fac !== myFaction() || Date.now() - p.at > (p.err ? 6e4 : 18e5); };
   const hit = w => { const p = prices[w.id]?.minp; return p == null ? null : w.below != null && p <= w.below ? 'below' : w.above != null && p >= w.above ? 'above' : null; };
   const gold = c => c == null ? '' : String(c / 10000);
   function watchAlerts(){
@@ -1311,8 +1389,8 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
   }
   function drawWatch(){
     const l = watch();
-    $('wNote').textContent = l.length ? 'Type a price in gold (0.15 is 15 silver) to get an alert on Home when the lowest price goes below or above it. The list is saved in this browser only.' : 'Nothing here yet. Open an item above and choose "Add to watchlist".';
-    $('wList').innerHTML = l.length ? `<table><thead><tr><th>Item</th><th>Lowest price</th><th>Alert below (gold)</th><th>Alert above (gold)</th><th></th></tr></thead><tbody>${l.map(w => `<tr data-id="${esc(w.id)}"><td><a class="whi" href="${whUrl(w.id)}"${wh(w.id)} data-open style="color:${qCol[w.q] || '#fff'}">${esc(w.name)}</a></td><td>${prices[w.id] ? (prices[w.id].err ? 'no answer' : prices[w.id].minp == null ? 'not listed' : esc(money(prices[w.id].minp))) : '…'}${hit(w) ? ' <span class="warn">alert</span>' : ''}</td><td data-l="Alert below (gold)"><input type="number" inputmode="decimal" min="0" step="any" data-k="below" value="${gold(w.below)}" aria-label="Alert below, in gold, for ${esc(w.name)}"></td><td data-l="Alert above (gold)"><input type="number" inputmode="decimal" min="0" step="any" data-k="above" value="${gold(w.above)}" aria-label="Alert above, in gold, for ${esc(w.name)}"></td><td><button class="ghost small" data-del aria-label="Remove ${esc(w.name)}">Remove</button></td></tr>`).join('')}</tbody></table>` : '';
+    $('wNote').textContent = l.length ? 'Type a price in gold (0.15 is 15 silver) to get an alert on Home when the lowest price goes below or above it. The list is saved in this browser only: you can make a backup on the Gold page.' : 'Nothing here yet. Open an item above and choose "Add to watchlist".';
+    $('wList').innerHTML = l.length ? `<table><thead><tr><th>Item</th><th>Lowest price</th><th>Alert below (gold)</th><th>Alert above (gold)</th><th></th></tr></thead><tbody>${l.map(w => `<tr data-id="${esc(w.id)}"><td><a class="whi" href="${whUrl(w.id)}"${wh(w.id)} data-open style="color:${qCol[w.q] || '#fff'}">${esc(w.name)}</a></td><td data-l="Lowest price">${prices[w.id] ? (prices[w.id].err ? 'no answer' : prices[w.id].minp == null ? 'not listed' : esc(money(prices[w.id].minp))) : '…'}${hit(w) ? ' <span class="warn">alert</span>' : ''}</td><td data-l="Alert below (gold)"><input type="number" inputmode="decimal" min="0" step="any" data-k="below" value="${gold(w.below)}" aria-label="Alert below, in gold, for ${esc(w.name)}"></td><td data-l="Alert above (gold)"><input type="number" inputmode="decimal" min="0" step="any" data-k="above" value="${gold(w.above)}" aria-label="Alert above, in gold, for ${esc(w.name)}"></td><td><button class="ghost small" data-del aria-label="Remove ${esc(w.name)}">Remove</button></td></tr>`).join('')}</tbody></table>` : '';
     watchAlerts();
     loadWatch();
   }
@@ -1322,18 +1400,18 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
     watchBusy = true;
     let changed = false;
     try {
-      for (let w; (w = watch().find(w => !prices[w.id]));) {
+      for (let w; (w = watch().find(stale));) {
         const fac = myFaction(), key = 'w_' + fac + '_' + w.id;
         let p = cache.get(key, 18e5);
         if (!p) {
           try {
             const [set, r] = await Promise.all([pvpSet(), getJ('/item/' + encodeURIComponent(w.id) + '?region=eu')]);
             const row = (r.prices || []).find(x => (!set || x.set === set.set) && !x.bkey && x.faction === fac);
-            p = { minp: row ? row.minp : null };
+            p = { minp: row ? row.minp : null, at: Date.now() };
             cache.set(key, p);
-          } catch (e) { p = { err: true, minp: null }; }
+          } catch (e) { p = { err: true, minp: null, at: Date.now() }; }
         }
-        prices[w.id] = p; changed = true;
+        prices[w.id] = { ...p, at: p.at || Date.now(), fac }; changed = true;
       }
     } finally { watchBusy = false; }
     // Don't redraw under someone who is typing an alert price.
@@ -1347,7 +1425,7 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
   });
   $('wList').addEventListener('click', e => {
     const tr = e.target.closest('tr[data-id]'); if (!tr) return;
-    if (e.target.closest('[data-del]')) { const was = watch(), gone = was.find(w => String(w.id) === tr.dataset.id), again = () => { drawWatch(); if (String(ahSel) === tr.dataset.id) showItem(ahSel); }; saveWatch(was.filter(w => w !== gone)); again(); toast(gone.name + ' removed from your watchlist.', () => { saveWatch([...watch().filter(w => w.id !== gone.id), gone]); again(); }); }
+    if (e.target.closest('[data-del]')) { const was = watch(), gone = was.find(w => String(w.id) === tr.dataset.id), again = () => { drawWatch(); if (String(ahSel) === tr.dataset.id) showItem(ahSel); }; saveWatch(was.filter(w => w !== gone)); again(); ($('wList').querySelector('[data-del]') || $('ahQ')).focus({ preventScroll: true }); toast(gone.name + ' removed from your watchlist.', () => { saveWatch([...watch().filter(w => w.id !== gone.id), gone]); again(); }); }
     else if (e.target.closest('[data-open]')) { e.preventDefault(); showItem(tr.dataset.id); $('ahItem').scrollIntoView({ block: 'nearest' }); }
   });
 
@@ -1401,6 +1479,10 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
     } catch (e) { if (ahSel === id) $('ahItem').innerHTML = '<p class="msg">Could not load this item. ' + esc(fail(e)) + '</p>'; }
   }
   drawWatch();
+  // Old or missing prices are looked up again while the page stays open, and when you go to another page.
+  setInterval(loadWatch, 5 * 6e4);
+  window.addEventListener('hashchange', loadWatch);
+  openInAh = id => { location.hash = '#ah'; $('ahQ').value = ''; openItem(id); };
 }
 // ---------- Home: the short version of every other page ----------
 drawHome = () => {
@@ -1416,12 +1498,13 @@ drawHome = () => {
   $('hChars').innerHTML = chars.map(c => {
     const p = c.prof, h = prog.find(x => x.name === c.name), img = (c.media?.assets || []).find(a => a.key === 'main-raw') || (c.media?.assets || []).find(a => a.key === 'avatar'), ilvl = p.equipped_item_level ?? p.average_item_level;
     const ev = (h?.events || []).filter(e => new Date(e.t) >= week), quests = ev.filter(e => e.type === 'quest').length, kills = ev.filter(e => e.type === 'kill').reduce((n, e) => n + e.n, 0), done = h?.t05 ? h.t05.filter(x => x === 'done').length : 0;
+    const gear = (window.WOWF_OFFICERS?.activity?.gear?.[p.id]?.log || []).filter(x => new Date(x[0] + 'T12:00') >= week).length;
     return `<div class="panel"><div class="sheet"><div class="pic">${img ? `<img alt="" src="${esc(img.value)}">` : ''}</div><div><h2>${esc([p.name, p.surname].filter(Boolean).join(' '))}</h2>
       <p class="sub">Level ${esc(p.level)} ${esc(nm(p.race))} ${esc(nm(p.character_class))}</p>
       <p class="kv">${ilvl != null ? `<span><b>${esc(ilvl)}</b> item level</span>` : ''}${profRows(c.profs).slice(0, 2).map(x => `<span><b>${esc(x.cur)}</b> ${esc(x.name)}</span>`).join('')}</p>
-      ${h ? `<p class="kv"><span><b>${quests}</b> ${quests === 1 ? 'quest' : 'quests'} and <b>${kills}</b> boss ${kills === 1 ? 'kill' : 'kills'} this week</span></p>` : ''}</div></div>
-      ${done ? `<div style="width:100%;margin-top:10px"><span class="note">Tier 0.5: ${done} of ${h.t05.length} steps</span><div class="meter"><i style="width:${100 * done / h.t05.length}%"></i></div></div>` : ''}
-      <a class="go" href="#characters">Gear and skills</a></div>`;
+      ${h ? `<p class="kv"><span><b>${quests}</b> ${quests === 1 ? 'quest' : 'quests'} and <b>${kills}</b> boss ${kills === 1 ? 'kill' : 'kills'}${gear ? `, <b>${gear}</b> new ${gear === 1 ? 'item' : 'items'}` : ''} this week</span></p>` : ''}</div></div>
+      ${done ? `<div style="width:100%;margin-top:10px"><a class="note" href="#tier">Tier 0.5: ${done} of ${h.t05.length} steps</a><div class="meter"><i style="width:${100 * done / h.t05.length}%"></i></div></div>` : ''}
+      <div class="go lnks"><a style="color:inherit" href="#characters">Gear and skills</a>${h ? `<a style="color:inherit" href="#progress" data-hist="${esc(c.name)}">History</a>` : ''}</div></div>`;
   }).join('');
   const newest = (a, b) => new Date(b.t) - new Date(a.t);
   const ownNews = prog.flatMap(c => (c.events || []).map(e => ({ t: e.t, h: `<b>${esc(c.name)}</b> ${e.type === 'quest' ? 'finished ' + esc(e.name) : e.type === 'level' ? 'reached ' + esc(String(e.name).toLowerCase()) : 'killed ' + esc(String(e.name).replace(/ kills? \(/i, ' (')) + (e.n > 1 ? ', ' + e.n + ' times' : '')}` }))).sort(newest).slice(0, 5);
@@ -1438,7 +1521,7 @@ drawHome();
 // ---------- Search: pages, guild members and Auction House items, with / or Ctrl+K ----------
 {
   const box = $('finder'), res = $('fRes'), officer = document.body.classList.contains('officer');
-  const pages = [...Object.entries(PAGES).filter(([k]) => !officer || OFFICER_PAGES.includes(k)).map(([k, [n]]) => ({ n, href: '#' + k })), ...(officer ? [] : [{ n: 'Leatherworking specializations', href: 'lw-specializations.html' }])];
+  const pages = [...Object.entries(PAGES).filter(([k]) => !officer || OFFICER_PAGES.includes(k)).map(([k, [n]]) => ({ n, href: '#' + k })), ...(officer ? [] : [{ n: 'Leatherworking specializations', href: 'lw-specializations.html' }, { n: 'Backup and restore', href: '#gold' }])];
   const draw = () => {
     const q = $('fQ').value.trim().toLowerCase(), hit = pages.filter(p => !q || p.n.toLowerCase().includes(q)), who = q.length >= 2 ? findMembers(q) : [];
     res.innerHTML = [...who.map(m => `<button data-who="${esc(m.id)}"><span>${esc(m.name)}</span><span class="note">${esc(m.sub)}</span></button>`), ...hit.map(p => `<a href="${esc(p.href)}"><span>${esc(p.n)}</span><span class="note">page</span></a>`),
@@ -1447,6 +1530,8 @@ drawHome();
   };
   const open = () => { if (document.querySelector('dialog[open]') || document.documentElement.classList.contains('locked')) return; $('fQ').value = ''; draw(); box.showModal(); $('fQ').focus(); };
   $('find').addEventListener('click', open);
+  // The Search button of the specializations page comes here.
+  if (location.hash === '#search') { history.replaceState(null, '', '#home'); open(); }
   document.addEventListener('keydown', e => { if ((e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); open(); } });
   $('fQ').addEventListener('input', draw);
   box.addEventListener('keydown', e => {

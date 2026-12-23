@@ -240,7 +240,10 @@ async function updateDetails(list) {
 
 // Gear history: which item each member wears per slot, and the day an item was first seen on them. Swapping
 // back to an item they already had is not news. The first look at a member is the starting point.
-const today = () => now.slice(0, 10);
+// Days follow the clock of the EU servers (Central European Time), so what happens just after
+// midnight there counts for the new day, and for the right week in the weekly summary.
+const dayOf = t => new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });   // 2026-12-23
+const today = () => dayOf(now);
 function recordGear(id, items) {
   const old = activity.gear[id], worn = {};
   for (const i of items) {
@@ -275,7 +278,7 @@ function recordActivity(list) {
     if (from > Date.now()) delete activity.inactive[ch.id];
     else if (!activity.inactive[ch.id]) {
       activity.inactive[ch.id] = 1;
-      if (from >= new Date(activity.since)) activity.away.push([new Date(from).toISOString().slice(0, 10), ch.id]);
+      if (from >= new Date(activity.since)) activity.away.push([dayOf(from), ch.id]);
     }
   }
   activity.away = activity.away.filter(x => present.has(String(x[1]))).slice(-2000);
@@ -420,7 +423,7 @@ for (const c of chars) {
     p.done = [...new Set([...p.done, ...quests.map(q => q.id)])];
     for (const b of bosses) p.bosses[b.id] = { name: b.name, n: b.quantity, last: b.last_updated_timestamp || null };
     p.level = c.prof.level;
-    const day = { d: now.slice(0, 10), level: p.level, quests: stats.find(x => x.id === 98)?.quantity ?? null, kills: bosses.reduce((n, b) => n + b.quantity, 0) };
+    const day = { d: today(), level: p.level, quests: stats.find(x => x.id === 98)?.quantity ?? null, kills: bosses.reduce((n, b) => n + b.quantity, 0) };
     if (p.days.at(-1)?.d === day.d) p.days[p.days.length - 1] = day; else p.days.push(day);
     p.lastCheck = now;
     const done = new Set(quests.map(q => q.name)), active = new Set((r.quests?.in_progress || []).map(q => q?.name));
