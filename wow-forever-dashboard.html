@@ -115,10 +115,27 @@ td input{width:96px;min-height:38px;padding:6px 8px;text-align:right}
 .nk{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.nk textarea{flex:1 1 120px}
 .ok{color:#7fd67a}
 body.officer .own{display:none!important}
+[hidden]{display:none!important}
+.mkt[id]{padding-top:26px;scroll-margin-top:300px}
+.mkt[id]>h2{font-size:clamp(26px,3vw,34px);color:var(--gold);margin-bottom:6px}
+h3.sec,#officers h3{font-size:19px;color:var(--ink);margin:30px 0 8px}
+.fresh{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;max-width:1180px;margin:0 auto;padding:10px max(4vw,16px) 0;font-size:14px;color:var(--mute)}
+.fresh button{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:4px 0;min-height:32px;font-size:14px;font-weight:400}
+.fresh.old{color:#f0c36a}.fresh+header{padding-top:12px}
+.lbl{display:block;font-size:14px;color:var(--mute);margin-top:10px}.lbl+.chips{margin-top:4px}
+.jump{display:flex;flex-wrap:wrap;gap:0 18px;margin:4px 0 6px;font-size:15px}
+.jump button{background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;padding:4px 0;min-height:40px;font-weight:400}.jump button:hover{color:var(--gold)}
+.pm,tr.xtra{display:none}
+.portrait{align-self:start;max-height:420px}
+.gear summary,.more summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:15px;min-height:32px;line-height:32px}
+.more{margin:-6px 0 14px}.more p{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 28px);background:#2b2f3a;border:1px solid #4a505f;border-radius:10px;padding:8px 10px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+@media(min-width:1000px){.char .cols{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}.gear ul{columns:2;column-gap:24px}.gear li{break-inside:avoid}}
 @media(max-width:700px){
 header,main,.mkt{padding-left:14px;padding-right:14px}
 header{padding-top:16px;padding-bottom:14px}
-.hm{display:none!important}
+.hm{display:none!important}.pm{display:block}.mkt th{white-space:normal}
+#oTabs{display:grid;grid-template-columns:1fr 1fr}
 .stats{gap:14px 22px}.stat b{font-size:27px}.char{padding:14px;gap:14px}.panel,.ahcard,.best{padding:14px}
 .portrait{min-height:0;height:220px}
 .mkt th,.mkt td{padding:9px 6px}.mkt td{white-space:normal}.mkt table{font-size:14.5px}
@@ -139,11 +156,17 @@ header{padding-top:16px;padding-bottom:14px}
 .wfnav .wfl{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
 .wfnav .wfl:hover,.wfnav .wfl[aria-current=page]{color:#e2b24a}
 .wfnav .wfext{background:#e2b24a;color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600}
-@media(max-width:700px){.wfnav .wfin{flex-wrap:nowrap;overflow-x:auto;gap:4px 16px;padding:2px 14px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.wfnav .wfin::-webkit-scrollbar{display:none}.wfnav .wfbrand{display:none}.wfnav .wfl{white-space:nowrap;flex:0 0 auto}.wfnav .wfin::after{content:"";flex:0 0 16px}}
+.wfnav .wfmenu{display:none}
+@media(max-width:1000px){.wfnav .wfin{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:4px 14px}
+.wfnav .wfmenu{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:#262a34;color:#ece3cf;border:1px solid #2e323d;border-radius:8px;font:600 15px/1 "Source Sans 3",Inter,system-ui,sans-serif;cursor:pointer}
+.wfnav .wfl,.wfnav #wfext{display:none}
+.wfnav.open .wfin{grid-template-columns:1fr 1fr;padding-bottom:10px}.wfnav.open .wfmenu{justify-self:end}
+.wfnav.open .wfl{display:flex;min-height:48px;padding:6px 4px;border-top:1px solid #2e323d}.wfnav.open #wfext{display:block}}
 .wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
 </style></head>
 <body>
-<nav class="wfnav"><div class="wfin"><a class="wfbrand" href="#home">WoW Forever</a><a class="wfl own" data-pg="home" href="#home">Home</a><a class="wfl own" data-pg="progress" href="#progress">Progress</a><a class="wfl own" data-pg="market" href="#market">Leatherworking market</a><a class="wfl own" href="lw-specializations.html">Leatherworking specialization</a><a class="wfl own" data-pg="ah" href="#ah">Auction House</a><a class="wfl own" data-pg="gold" href="#gold">Gold</a><a class="wfl" data-pg="guild" href="#guild">Guild</a><a class="wfl" data-pg="officers" href="#officers">Officers</a><span id="wfext"></span></div></nav>
+<nav class="wfnav"><div class="wfin"><a class="wfbrand" href="#home">WoW Forever</a><button type="button" class="wfmenu" aria-expanded="false">Menu</button><a class="wfl own" data-pg="home" href="#home">Home</a><a class="wfl own" data-pg="progress" href="#progress">Progress</a><a class="wfl own" data-pg="market" href="#market">Leatherworking market</a><a class="wfl own" href="lw-specializations.html">Leatherworking specialization</a><a class="wfl own" data-pg="ah" href="#ah">Auction House</a><a class="wfl own" data-pg="gold" href="#gold">Gold</a><a class="wfl" data-pg="guild" href="#guild">Guild</a><a class="wfl" data-pg="officers" href="#officers">Officers</a><span id="wfext"></span></div></nav>
+<div class="fresh" id="fresh" role="status" hidden></div>
 <header data-page="home">
   <h1>My WoW Forever characters</h1>
   <p class="sub" id="status">Fill in your developer client below, then press Refresh.</p>
@@ -184,20 +207,20 @@ Kwark Tas</textarea></label>
   <p class="sub" id="pSub"></p>
   <div class="chips" id="pPick"></div>
   <div class="stats" id="pStats"></div>
-  <h3 style="font-size:17px">Quests completed</h3>
+  <h3 class="sec">Quests completed</h3>
   <div class="chart" id="pChart"></div>
-  <h3 style="margin-top:22px;font-size:17px">What happened when</h3>
+  <h3 class="sec">What happened when</h3>
   <div class="chips" id="pFilter"></div>
   <div class="scroll"><table><thead><tr><th>When</th><th>What</th></tr></thead><tbody id="pRows"></tbody></table></div>
   <div class="bar"><button class="ghost" id="pMore" hidden>Show older</button></div>
-  <h3 style="margin-top:22px;font-size:17px">All boss kills</h3>
+  <h3 class="sec">All boss kills</h3>
   <div class="scroll"><table><thead><tr><th>Boss</th><th>Kills</th><th>Last kill</th></tr></thead><tbody id="pBosses"></tbody></table></div>
   <p class="note">Blizzard gives no dates for quests, so a quest is dated to the first check that saw it as done, or "between" two checks. Boss kills have an exact date. Blizzard updates a character when you log out.</p>
 </section>
 <section class="mkt" id="gold" data-page="gold">
   <h2>Gold</h2>
   <p class="sub">Blizzard does not share how much gold a character has, so type it in now and then. It is saved only in this browser and never published.</p>
-  <form class="opts" id="gdForm"><label>Gold you have now<input id="gdIn" type="number" inputmode="decimal" min="0" step="0.01" required></label><button>Save</button></form>
+  <form class="opts" id="gdForm"><label>Gold you have now<input id="gdIn" type="number" inputmode="decimal" min="0" step="0.01" placeholder="like 1250" required></label><button>Save</button></form>
   <div class="stats" id="gdStats"></div>
   <div class="chart" id="gdChart"></div>
   <div id="gdList"></div>
@@ -205,11 +228,14 @@ Kwark Tas</textarea></label>
 <section class="mkt" id="mkt" data-page="market" hidden>
   <h2>Best leatherworking craft right now</h2>
   <p class="sub" id="mktSub">Loading Auction House prices…</p>
-  <div class="chips" id="mktFaction"></div>
-  <div class="chips" id="mktFilter"></div>
   <div id="mktBest"></div>
-  <div class="opts"><label>Craft-now alert: profit of at least (gold)<input id="mktMin" type="number" inputmode="numeric" min="1" step="1"></label><p class="note" id="mktAlert" style="margin:0 0 10px;flex:1 1 260px"></p></div>
+  <span class="lbl">Auction House</span>
+  <div class="chips" id="mktFaction" role="group" aria-label="Auction House"></div>
+  <span class="lbl">Which recipes</span>
+  <div class="chips" id="mktFilter" role="group" aria-label="Which recipes"></div>
   <div class="scroll"><table><thead><tr><th>Craft</th><th>Profit each</th><th class="hm">Sells for</th><th class="hm">Materials</th><th>Sold per day</th><th class="hm">On AH now</th><th class="hm">Skill</th></tr></thead><tbody id="mktRows"></tbody></table></div>
+  <h3 class="sec">Alert on Home</h3>
+  <div class="opts"><label>Tell me when a craft makes at least (gold)<input id="mktMin" type="number" inputmode="numeric" min="1" step="1"></label><p class="note" id="mktAlert" style="margin:0 0 10px;flex:1 1 260px"></p></div>
   <p class="note" id="mktNote"></p>
 </section>
 <section class="mkt" id="ah" data-page="ah">
@@ -220,7 +246,7 @@ Kwark Tas</textarea></label>
   <ul id="ahRes" style="margin-top:8px"></ul>
   <div class="chips" id="ahQuick" aria-label="Common materials"></div>
   <div id="ahItem"></div>
-  <h3 style="margin-top:24px;font-size:17px">Watchlist</h3>
+  <h3 class="sec">Your watchlist</h3>
   <p class="note" id="wNote"></p>
   <div class="scroll" id="wList"></div>
   <p class="note"><a href="https://umbralmarket.com/forever">Data by Umbral Market</a></p>
@@ -239,19 +265,21 @@ Kwark Tas</textarea></label>
   <div class="stats" id="gStats"></div>
   <div class="bar"><input id="gQ" type="search" placeholder="Search a name, current or former member" autocomplete="off" style="flex:1;min-width:220px" aria-label="Search guild members by name"></div>
   <div class="scroll" id="gFound"></div>
+  <div class="jump" id="gJump" role="group" aria-label="Go to a part of this page"><button data-j="all">All members</button><button data-j="gSize">Guild size</button><button data-j="gHealth">Inactive and low level</button><button data-j="gFresh">Newest members</button><button data-j="gMoves">Joined and left</button></div>
   <div id="gAll" hidden></div>
-  <h3 style="margin-top:22px;font-size:17px">Guild size</h3>
+  <h3 class="sec" id="gSize">Guild size</h3>
   <div class="chart" id="gChart"></div>
-  <h3 style="margin-top:22px;font-size:17px">Guild health</h3>
+  <h3 class="sec" id="gHealth">Inactive and low level members</h3>
   <p class="note" id="hNote"></p>
   <div class="opts"><label>Inactive means no login for<select id="hDays"><option value="7">7 days</option><option value="14">14 days</option><option value="21">21 days</option><option value="30">30 days</option></select></label><label>Low level means below<select id="hLvl"><option>10</option><option>20</option><option>30</option><option>40</option><option>50</option><option>60</option></select></label></div>
   <div class="chips" id="hFilter"></div>
   <div class="scroll"><table><thead><tr><th>Name</th><th class="hm">Class</th><th>Level</th><th class="hm">Rank</th><th>Last login</th><th>Flags</th></tr></thead><tbody id="hRows"></tbody></table></div>
   <div class="bar"><button class="ghost" id="hMore" hidden>Show more</button></div>
-  <h3 style="margin-top:22px;font-size:17px">Newest members</h3>
+  <h3 class="sec" id="gFresh">Newest members</h3>
   <p class="note" id="gNewNote"></p>
   <div class="scroll"><table><thead><tr><th>Joined</th><th>Name</th><th class="hm">Class</th><th>Level</th><th class="hm">Rank</th></tr></thead><tbody id="gNew"></tbody></table></div>
-  <h3 style="margin-top:22px;font-size:17px">Joined and left</h3>
+  <div class="bar"><button class="ghost" id="gNewMore" hidden>Show more</button></div>
+  <h3 class="sec" id="gMoves">Joined and left</h3>
   <div class="chips" id="gFilter"></div>
   <div class="scroll"><table><thead><tr><th>When</th><th>What</th><th>Name</th><th class="hm">Class</th><th>Level</th><th class="hm">Rank</th></tr></thead><tbody id="gRows"></tbody></table></div>
   <div class="bar"><button class="ghost" id="gMore" hidden>Show older changes</button></div>
@@ -428,6 +456,31 @@ const spanText = (after, t) => {
   return same ? new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', between ' + hm(after) + ' and ' + hm(t) : 'between ' + fmtDay(after) + ' and ' + fmtDay(t);
 };
 
+// What you were looking at (filters, chosen tab, open lists) survives a reload of this browser tab.
+let view = {};
+try { view = JSON.parse(sessionStorage.getItem('wowf_view')) || {}; } catch (e) {}
+const keepView = (k, v) => { view[k] = v; try { sessionStorage.setItem('wowf_view', JSON.stringify(view)); } catch (e) {} };
+window.addEventListener('pagehide', () => keepView('scroll', { pg: location.hash, y: window.scrollY }));
+const wasAt = performance.getEntriesByType?.('navigation')[0]?.type === 'reload' && view.scroll?.pg === location.hash ? view.scroll.y : 0;
+// A short message at the bottom with Undo, for everything that removes something you typed.
+let toastTimer;
+function toast(text, undo){
+  document.querySelector('.toast')?.remove(); clearTimeout(toastTimer);
+  const t = document.createElement('div'), b = document.createElement('button');
+  t.className = 'toast'; t.setAttribute('role', 'status'); t.append(text, b);
+  b.className = 'small'; b.textContent = 'Undo';
+  b.addEventListener('click', () => { t.remove(); undo(); });
+  document.body.append(t);
+  toastTimer = setTimeout(() => t.remove(), 10000);
+}
+const nav = document.querySelector('.wfnav'), menuBtn = nav.querySelector('.wfmenu');
+const setMenu = open => { nav.classList.toggle('open', open); menuBtn.setAttribute('aria-expanded', open); menuBtn.textContent = open ? 'Close' : 'Menu'; };
+menuBtn.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menuBtn.focus(); } });
+document.addEventListener('click', e => { if (!nav.contains(e.target)) setMenu(false); });
+const PAGE_NAMES = { home: 'Home', progress: 'Progress', market: 'Leatherworking market', ah: 'Auction House', gold: 'Gold', guild: 'Guild', officers: 'Officers' };
+
 // Pages: #home, #progress, #market, #ah, #gold, #guild, #officers
 function showPage(){
   let pg = location.hash.slice(1);
@@ -437,8 +490,8 @@ function showPage(){
   if (!(officer ? ['guild','officers'] : ['home','progress','market','ah','gold','guild','officers']).includes(pg)) pg = officer ? 'officers' : 'home';
   for (const el of document.querySelectorAll('[data-page]')) el.classList.toggle('pg-off', el.dataset.page !== pg);
   for (const a of document.querySelectorAll('.wfnav [data-pg]')) { if (a.dataset.pg === pg) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
-  const cur = document.querySelector('.wfnav [aria-current]'), bar = cur && cur.parentElement;
-  if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollLeft = cur.offsetLeft - bar.offsetLeft - 40;
+  document.title = PAGE_NAMES[pg] + ' · WoW Forever';
+  $('fresh').classList.toggle('pg-off', !['home', 'progress', 'guild', 'officers'].includes(pg));   // the others use live prices or your own numbers
   for (const draw of charts.values()) draw();
   window.scrollTo(0, 0);
 }
@@ -449,7 +502,16 @@ const store = { get(k){ try { return localStorage.getItem('wowf_'+k); } catch(e)
 for (const f of fields) { const v = store.get(f); if (v !== null) $(f).value = v; }
 $('auto').checked = store.get('auto') === '1';
 // Without the Start dashboard window there is no data.js: point to the launcher instead of asking for a Client ID.
-if (!window.WOWF_DATA && !window.WOWF_TOKEN && !$('cid').value && !$('token').value) {
+const WEB = location.protocol !== 'file:';
+if (WEB && !window.WOWF_DATA) {
+  // The web version: a visitor can't start anything, so only say what is wrong and try again.
+  $('status').textContent = 'The character data could not be loaded. The page tries again every minute. If this stays, the automatic refresh may have a problem.';
+  $('refresh').textContent = 'Try again';
+  $('refresh').replaceWith($('refresh').cloneNode(true));
+  $('refresh').addEventListener('click', () => location.reload());
+  $('auto').closest('label').style.display = $('setup').style.display = 'none';
+  setInterval(() => { if (!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) location.reload(); }, 60 * 1000);
+} else if (!window.WOWF_DATA && !window.WOWF_TOKEN && !$('cid').value && !$('token').value) {
   $('status').innerHTML = '<b style="color:var(--gold)">No character data yet.</b> Double-click <b>WoW Forever dashboard</b> (or <b>Start dashboard</b>) on your desktop and keep the black window open. It signs in to Blizzard for you, so you never type your Client ID here. This page fills in by itself within a minute.';
   $('refresh').textContent = 'Reload page';
   $('refresh').replaceWith($('refresh').cloneNode(true));
@@ -461,6 +523,12 @@ if (!window.WOWF_DATA && !window.WOWF_TOKEN && !$('cid').value && !$('token').va
 
 function save(){ for (const f of fields) store.set(f, $(f).value.trim()); store.set('auto', $('auto').checked ? '1' : '0'); }
 $('save').addEventListener('click', () => { save(); $('status').textContent = 'Settings saved.'; });
+
+if (!window.WOWF_DATA) {   // the market needs the characters' recipes and skill
+  $('mkt').hidden = false;
+  for (const el of $('mkt').children) el.hidden = !/^(H2)$/.test(el.tagName) && el.id !== 'mktSub';
+  $('mktSub').textContent = 'This page needs your character data, which is not loaded yet. See Home for what to do.';
+}
 
 let token = null, tokenUntil = 0;
 async function getToken(){
@@ -544,7 +612,7 @@ function card(n, d){
       </div>
       <div class="cols">
         <div><h3>Professions</h3>${profs || '<p class="note">None learned yet.</p>'}</div>
-        <div><h3>Gear</h3><ul>${gear || '<li><span class="note">No gear data.</span><span></span></li>'}</ul></div>
+        <details class="gear"${matchMedia('(min-width:701px)').matches ? ' open' : ''}><summary>Gear${gear ? ' (' + d.equip.equipped_items.length + ')' : ''}</summary><ul>${gear || '<li><span class="note">No gear data.</span><span></span></li>'}</ul></details>
       </div>
       <p class="note" style="margin-top:14px">Last logged out: ${esc(last)}</p>
     </div>
@@ -606,7 +674,7 @@ setAuto();
       <p class="sub" style="margin:6px 0">${done} of ${steps.length} steps done. ${next < 0 ? 'The whole chain is finished.' : `${st[next] === 'now' ? 'Now' : 'Next'}: <b style="color:var(--gold)">${esc(title(steps[next]))}</b>. ${how(steps[next])}`}</p>
       <div class="meter" role="img" aria-label="${done} of ${steps.length} steps done"><i style="width:${100 * done / steps.length}%"></i></div>
       <div class="tiles">${dungeons.map(d => { const b = (c.bosses || {})[d.id]; return `<div class="tile"><small>${esc(d.short)}</small><b>${b ? esc(b.n) : 0}</b><small>${esc(d.boss)}${b && b.last ? ', last ' + esc(ago(b.last)) : ''}${d.why ? '<br>' + esc(d.why) : ''}</small></div>`; }).join('')}</div>
-      ${parts.map((p, k) => { const ix = steps.map((s, i) => i).filter(i => steps[i].part === k), n = ix.filter(i => st[i] === 'done').length; return `<details${ix.includes(next) ? ' open' : ''}><summary>${esc(p)} <span class="note">${n === ix.length ? 'done' : n + ' of ' + ix.length}</span></summary><ul>${ix.map(row).join('')}</ul></details>`; }).join('')}
+      ${parts.map((p, k) => { const ix = steps.map((s, i) => i).filter(i => steps[i].part === k), n = ix.filter(i => st[i] === 'done').length; return `<details><summary>${esc(p)} <span class="note">${n === ix.length ? 'done' : n + ' of ' + ix.length}</span></summary><ul>${ix.map(row).join('')}</ul></details>`; }).join('')}
       <p class="note" style="margin-bottom:0">Kill counts are lifetime kills of each dungeon's last boss, because Blizzard doesn't count runs. It can't show your bags, so check yourself whether you have the Tier 0 pieces. Updated when you log out.</p></div>`;
   }).join('');
 
@@ -614,7 +682,7 @@ setAuto();
     $('pSub').textContent = (window.WOWF_LOCKED || {}).WOWF_PROGRESS ? 'Locked. Enter the dashboard password at the top of the page.' : location.protocol === 'file:' ? 'Could not load the history from the web version. Check your internet connection and reload.' : 'The history starts with the next refresh, within about 15 minutes.';
     for (const el of $('progress').querySelectorAll('h3, .scroll, .note')) el.hidden = true;
   } else {
-    let who = 0, kind = 'all', shown = 40;
+    let who = Math.max(0, list.findIndex(c => c.name === view.pWho)), kind = view.pKind || 'all', shown = 40;
     const draw = () => {
       const c = list[who], ev = (c.events || []).slice().sort((a, b) => new Date(b.t) - new Date(a.t)), week = Date.now() - 7 * 864e5;
       const wk = t => ev.filter(e => e.type === t && new Date(e.t) >= week);
@@ -629,8 +697,8 @@ setAuto();
       $('pMore').hidden = rows.length <= shown;
       $('pBosses').innerHTML = Object.values(c.bosses || {}).sort((a, b) => (b.last || 0) - (a.last || 0)).map(b => `<tr><td>${esc(String(b.name).replace(/ kills? \(/i, ' ('))}</td><td>${esc(b.n)}</td><td>${b.last ? esc(fmtDay(b.last)) : ''}</td></tr>`).join('') || '<tr><td colspan="3" class="note">No boss kills yet.</td></tr>';
     };
-    $('pPick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { who = +b.dataset.i; shown = 40; draw(); } });
-    $('pFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.k; shown = 40; draw(); } });
+    $('pPick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { who = +b.dataset.i; keepView('pWho', list[who].name); shown = 40; draw(); } });
+    $('pFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { kind = b.dataset.k; keepView('pKind', kind); shown = 40; draw(); } });
     $('pMore').addEventListener('click', () => { shown += 100; draw(); });
     draw();
   }
@@ -647,17 +715,17 @@ setAuto();
       $('gdStats').innerHTML = `<div class="stat"><b>${esc(gf(last.g))}</b><small>gold on ${esc(fmtDay(last.t))}</small></div>` + (l.length > 1 ? change(7) + (l[0].t < Date.now() - 7 * 864e5 ? change(30) : '') : '');
       lineChart($('gdChart'), l.map(x => ({ t: x.t, v: x.g })), { name: 'Gold', fmt: gf, empty: 'Save your gold a second time to start the graph.' });
     }
-    $('gdList').innerHTML = l.length ? `<h3 style="margin-top:18px;font-size:17px">Saved amounts</h3><ul>${l.map((x, i) => `<li><span>${esc(fmtTime(x.t))}: ${esc(gf(x.g))}</span><button class="ghost small" data-i="${i}" aria-label="Remove ${esc(gf(x.g))} from ${esc(fmtTime(x.t))}">Remove</button></li>`).reverse().join('')}</ul>` : '';
+    $('gdList').innerHTML = l.length ? `<h3 class="sec">Saved amounts</h3><ul>${l.map((x, i) => `<li><span>${esc(fmtTime(x.t))}: ${esc(gf(x.g))}</span><button class="ghost small" data-i="${i}" aria-label="Remove ${esc(gf(x.g))} from ${esc(fmtTime(x.t))}">Remove</button></li>`).reverse().join('')}</ul>` : '<p class="note">Nothing saved yet. Type the gold you have now and press Save. From the second time on, this page shows a graph and how much you earned.</p>';
   };
   $('gdForm').addEventListener('submit', e => { e.preventDefault(); const v = parseFloat($('gdIn').value); if (!(v >= 0)) return; store.set('gold', JSON.stringify([...load(), { t: Date.now(), g: v }])); $('gdIn').value = ''; draw(); });
-  $('gdList').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { const l = load(); l.splice(+b.dataset.i, 1); store.set('gold', JSON.stringify(l)); draw(); } });
+  $('gdList').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) { const l = load(), [x] = l.splice(+b.dataset.i, 1); store.set('gold', JSON.stringify(l)); draw(); toast(gf(x.g) + ' removed.', () => { store.set('gold', JSON.stringify([...load(), x].sort((a, b) => a.t - b.t))); draw(); }); } });
   draw();
 }
 // ---------- Guild history (written by the Start dashboard window into guild.js) ----------
 {
   const G = window.WOWF_GUILD;
   $('guild').hidden = false;
-  const CLASS = { 1: ['Warrior', '#c79c6e'], 2: ['Paladin', '#f58cba'], 3: ['Hunter', '#abd473'], 4: ['Rogue', '#fff569'], 5: ['Priest', '#ffffff'], 7: ['Shaman', '#0070de'], 8: ['Mage', '#69ccf0'], 9: ['Warlock', '#9482c9'], 11: ['Druid', '#ff7d0a'] };
+  const CLASS = { 1: ['Warrior', '#c79c6e'], 2: ['Paladin', '#f58cba'], 3: ['Hunter', '#abd473'], 4: ['Rogue', '#fff569'], 5: ['Priest', '#ffffff'], 7: ['Shaman', '#4a9dff'], 8: ['Mage', '#69ccf0'], 9: ['Warlock', '#9482c9'], 11: ['Druid', '#ff7d0a'] };
   const cls = id => { const c = CLASS[id]; return c ? `<span style="color:${c[1]}">${c[0]}</span>` : '<span class="note">?</span>'; };
   const rank = r => r === 0 ? 'Guild Master' : (r === null || r === undefined ? '' : 'Rank ' + esc(r));
   const day = iso => iso ? new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
@@ -667,11 +735,12 @@ setAuto();
   if (!guilds.length) {
     $('gSub').textContent = G
       ? 'None of your characters is in a guild that Blizzard can show yet.' + (G.errors && G.errors.length ? ' ' + G.errors.join(' ') : '')
-      : 'Guild history starts once the updated Start dashboard window is running. Double-click Start dashboard on your desktop, then come back here.';
+      : WEB ? 'The guild data could not be loaded. Reload the page in a minute.' : 'Guild history starts once the updated Start dashboard window is running. Double-click Start dashboard on your desktop, then come back here.';
     $('oSub').textContent = 'There is no guild data yet.';
+    for (const el of $('guild').children) if (!['H2', 'P'].includes(el.tagName) || el.classList.contains('note')) el.hidden = true;
     for (const id of ['gQ', 'gFilter']) $(id).closest('.bar, .chips').style.display = 'none';
   } else {
-    let pick = 0, filter = 'all', shown = 50;
+    let pick = 0, filter = view.gFilter || 'all', shown = 25, newShown = 10;
     const own = new Set(((window.WOWF_DATA || {}).chars || []).map(c => c.prof && c.prof.guild && c.prof.guild.name).filter(Boolean));
     const firstOwn = guilds.findIndex(g => own.has(g.name));
     if (firstOwn > 0) pick = firstOwn;
@@ -682,7 +751,7 @@ setAuto();
     const FILTERS = [['all', 'Everything'], ['join', 'Joined'], ['leave', 'Left'], ['rename', 'Renamed']];
     const draw = () => {
       const g = guilds[pick];
-      $('gTitle').textContent = 'Guild history: ' + g.name;
+      $('gTitle').textContent = g.name;
       $('gPick').innerHTML = guilds.length > 1 ? guilds.map((x, i) => `<button data-g="${i}" aria-pressed="${i === pick}">${esc(x.name)}</button>`).join('') : '';
       const ev = (g.events || []).slice().reverse();
       const week = Date.now() - 7 * 864e5;
@@ -704,8 +773,9 @@ setAuto();
         .map(m => ({ m, e: lastJoin[m.id], t: (lastJoin[m.id] || {}).t || m.firstSeen }))
         .sort((a, b) => new Date(b.t) - new Date(a.t));
       $('gNewNote').textContent = 'Sorted by the date the dashboard first saw them in the guild, newest first. Blizzard does not share real join dates, so the ' + (g.members || []).filter(m => m.before).length + ' members who were already in on ' + shortDay(g.since) + ' (when tracking started) are not listed here.';
-      $('gNew').innerHTML = fresh.length ? fresh.slice(0, 50).map(({ m, e }) => `<tr><td>${e ? when(e) : esc(day(m.firstSeen))}</td><td>${esc(full(m))}${byWho(m)}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td class="hm">${rank(m.rank)}</td></tr>`).join('')
+      $('gNew').innerHTML = fresh.length ? fresh.slice(0, newShown).map(({ m, e }) => `<tr><td>${e ? when(e) : esc(day(m.firstSeen))}</td><td>${esc(full(m))}${byWho(m)}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td class="hm">${rank(m.rank)}</td></tr>`).join('')
         : '<tr><td colspan="5" class="note">Nobody new since tracking started.</td></tr>';
+      $('gNewMore').hidden = fresh.length <= newShown;
       // Guild size, worked out backwards from today's count with the joins and leaves.
       let n = g.count; const size = [{ t: new Date(g.lastCheck).getTime(), v: n }], byTime = new Map();
       for (const e of g.events || []) if (e.type !== 'rename') byTime.set(e.t, (byTime.get(e.t) || 0) + (e.type === 'join' ? 1 : -1));
@@ -720,7 +790,7 @@ setAuto();
     // Guild health: last logins come from each member's own profile (progress.js), the rest from the roster.
     const L = (window.WOWF_PROGRESS || {}).logins || {};
     const full = m => (L[m.id] && L[m.id].name) || m.name;
-    let hf = 'flag', hShown = 30;
+    let hf = view.hf || 'flag', hShown = 15;
     $('hDays').value = store.get('h_days') || '14'; $('hLvl').value = store.get('h_lvl') || '20';
     const health = () => {
       const days = +$('hDays').value, lvl = +$('hLvl').value;
@@ -733,24 +803,25 @@ setAuto();
       $('hRows').innerHTML = rows.slice(0, hShown).map(({ m, t, idle, inactive, low }) => `<tr><td>${esc(full(m))}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td class="hm">${rank(m.rank)}</td><td>${t ? (idle < 1 ? 'today' : idle === 1 ? 'yesterday' : idle + ' days ago') + `<span class="note hm"> (${esc(shortDay(t))})</span>` : '<span class="note">unknown</span>'}</td><td>${[inactive && '<span class="warn">Inactive</span>', low && 'Low level'].filter(Boolean).join(', ')}</td></tr>`).join('') || '<tr><td colspan="6" class="note">Nobody matches.</td></tr>';
       $('hMore').hidden = rows.length <= hShown;
     };
-    for (const [id, k] of [['hDays', 'h_days'], ['hLvl', 'h_lvl']]) $(id).addEventListener('change', () => { store.set(k, $(id).value); hShown = 30; health(); });
-    $('hFilter').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (b) { hf = b.dataset.h; hShown = 30; health(); } });
+    for (const [id, k] of [['hDays', 'h_days'], ['hLvl', 'h_lvl']]) $(id).addEventListener('change', () => { store.set(k, $(id).value); hShown = 15; health(); });
+    $('hFilter').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (b) { hf = b.dataset.h; keepView('hf', hf); hShown = 15; health(); } });
     $('hMore').addEventListener('click', () => { hShown += 100; health(); });
     // Full member list, opened by clicking "members now". Click a column to sort, again to reverse.
-    let sortBy = 'name', back = false;
+    let sortBy = view.sortBy || 'name', back = !!view.back;
+    $('gAll').hidden = !view.gAll; $('gQ').value = view.gQ || '';
     const COLS = [['name', 'Name', m => full(m), ''], ['cls', 'Class', m => (CLASS[m.classId] || ['?'])[0], 'hm'], ['level', 'Level', m => -(m.level || 0), ''], ['rank', 'Rank', m => m.rank ?? 99, ''], ['login', 'Last login', m => -((L[m.id] && L[m.id].login) || 0), '']];
     const drawAll = () => {
       if ($('gAll').hidden) return;
       const val = COLS.find(c => c[0] === sortBy)[2], cmp = (a, b) => typeof a === 'string' ? a.localeCompare(b) : a - b;
       const rows = (guilds[pick].members || []).filter(m => m.inGuild).sort((a, b) => (back ? -1 : 1) * cmp(val(a), val(b)) || full(a).localeCompare(full(b)));
-      $('gAll').innerHTML = `<h3 style="margin-top:18px;font-size:17px">All members (${rows.length})</h3><div class="scroll"><table><thead><tr>${COLS.map(([k, l, , c]) => `<th class="${c}"${k === sortBy ? ` aria-sort="${back ? 'descending' : 'ascending'}"` : ''}><button data-s="${k}">${l}${k === sortBy ? (back ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(m => { const t = L[m.id] && L[m.id].login; return `<tr><td>${esc(full(m))}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td>${rank(m.rank)}</td><td>${t ? esc(fmtDay(t)) : '<span class="note">unknown</span>'}</td></tr>`; }).join('')}</tbody></table></div><div class="bar"><button class="ghost" data-close>Hide member list</button></div>`;
+      $('gAll').innerHTML = `<h3 class="sec">All members (${rows.length})</h3><div class="scroll"><table><thead><tr>${COLS.map(([k, l, , c]) => `<th class="${c}"${k === sortBy ? ` aria-sort="${back ? 'descending' : 'ascending'}"` : ''}><button data-s="${k}">${l}${k === sortBy ? (back ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead><tbody>${rows.map(m => { const t = L[m.id] && L[m.id].login; return `<tr><td>${esc(full(m))}</td><td class="hm">${cls(m.classId)}</td><td>${esc(m.level ?? '')}</td><td>${rank(m.rank)}</td><td>${t ? esc(fmtDay(t)) : '<span class="note">unknown</span>'}</td></tr>`; }).join('')}</tbody></table></div><div class="bar"><button class="ghost" data-close>Hide member list</button></div>`;
     };
-    const toggleAll = () => { $('gAll').hidden = !$('gAll').hidden; $('gAllBtn').setAttribute('aria-expanded', !$('gAll').hidden); drawAll(); };
+    const toggleAll = () => { $('gAll').hidden = !$('gAll').hidden; $('gAllBtn').setAttribute('aria-expanded', !$('gAll').hidden); keepView('gAll', !$('gAll').hidden); drawAll(); };
     $('gStats').addEventListener('click', e => { if (e.target.closest('#gAllBtn')) toggleAll(); });
     $('gAll').addEventListener('click', e => {
       if (e.target.closest('[data-close]')) { toggleAll(); $('gAllBtn').focus(); $('gAllBtn').scrollIntoView({ block: 'center' }); return; }
       const b = e.target.closest('button[data-s]'); if (!b) return;
-      back = b.dataset.s === sortBy && !back; sortBy = b.dataset.s; drawAll();
+      back = b.dataset.s === sortBy && !back; sortBy = b.dataset.s; keepView('sortBy', sortBy); keepView('back', back); drawAll();
       $('gAll').querySelector(`[data-s=${sortBy}]`).focus();
     });
     const search = () => {
@@ -772,7 +843,8 @@ setAuto();
     const idleOf = m => { const t = loginOf(m); return t ? Math.floor((Date.now() - t) / DAY) : null; };
     const idleText = m => { const d = idleOf(m); return d === null ? '<span class="note">unknown</span>' : d < 1 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; };
     const sel = (k, label, vals, d) => `<label>${label}<select data-o="${k}">${vals.map(([v, l]) => `<option value="${v}"${String(v) === String(opt(k, d)) ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
-    const tableOf = (heads, rows, none) => `<div class="scroll"><table><thead><tr>${heads.map(h => { const [t, c] = [].concat(h); return `<th${c ? ` class="${c}"` : ''}>${t}</th>`; }).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map((c, i) => `<td${Array.isArray(heads[i]) ? ` class="${heads[i][1]}"` : ''}>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}" class="note">${none}</td></tr>`}</tbody></table></div>`;
+    const LONG = 25, wide = new Set(view.wide || []);   // long tables start short; the ones you opened stay open
+    const tableOf = (heads, rows, none) => { const key = opt('tab', 'week') + '|' + heads.map(h => [].concat(h)[0]).join(), cut = rows.length > LONG && !wide.has(key); return `<div class="scroll"><table><thead><tr>${heads.map(h => { const [t, c] = [].concat(h); return `<th${c ? ` class="${c}"` : ''}>${t}</th>`; }).join('')}</tr></thead><tbody>${rows.length ? rows.map((r, n) => `<tr${cut && n >= LONG ? ' class="xtra"' : ''}>${r.map((c, i) => `<td${Array.isArray(heads[i]) ? ` class="${heads[i][1]}"` : ''}>${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${heads.length}" class="note">${none}</td></tr>`}</tbody></table></div>${cut ? `<div class="bar"><button class="ghost" data-wide="${esc(key)}">Show all ${rows.length}</button></div>` : ''}`; };
     // Shared notes come from the officers' Google Sheet. Without a sheet, notes and recruits stay in this browser.
     const sheet = O.sheet, sheetRows = (sheet ? sheet.rows : []).filter(x => x.type !== 'invited');
     const inSheet = new Map();
@@ -827,7 +899,7 @@ setAuto();
     const TABS = {
       week: ['Weekly summary', g => {
         const back = +opt('week', 0), first = new Date(g.since), weeks = Math.min(26, Math.ceil((Date.now() - first) / (7 * DAY)) + 1), w = weekOf(g, back);
-        const box = (title, list, f) => `<h3>${title} (${list.length})</h3><p>${names(list, f, 60)}</p>`;
+        const FEW = list => list.length > 15 ? 12 : 15, box = (title, list, f) => `<h3>${title} (${list.length})</h3><p>${names(list.slice(0, FEW(list)), f)}</p>${list.length > FEW(list) ? `<details class="more"><summary>Show ${list.length - FEW(list)} more</summary><p>${names(list.slice(FEW(list)), f, Infinity)}</p></details>` : ''}`;
         return `<div class="opts">${sel('week', 'Week', Array.from({ length: weeks }, (_, i) => { const x = weekOf(g, i); return [i, i === 0 ? 'This week' : i === 1 ? 'Last week' : `${dayText(dayKey(x.start))} to ${dayText(dayKey(x.last))}`]; }), 0)}<button type="button" data-copyweek>Copy as text</button></div>
           <div class="stats">${[[w.joined.length, 'joined'], [w.left.length, 'left'], [w.ups.length, 'levelled up'], [w.away.length, 'went inactive']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
           ${box('Joined', w.joined, e => esc(full(e)))}${box('Left', w.left, e => esc(full(e)))}
@@ -845,7 +917,7 @@ setAuto();
         return `<div class="stats">${[[all.length, 'players'], [all.reduce((n, p) => n + p.chars.length, 0), 'characters'], [multi.length, 'players with alts']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
           <p class="note">${sheet ? 'To link an alt, add a row to the officer sheet: the alt as the name, Alt as the type, and the main character in the Note column.' : officerView ? 'Links between characters are made by hand, because Blizzard keeps accounts private.' : 'Blizzard keeps accounts private, so you link alts by hand. Links are saved in this browser only until the officer sheet is connected.'}</p>
           ${sheet || officerView ? '' : `<form class="opts" id="oAlt"><label>Alt<input name="a" list="oNames" required></label><label>Main character<input name="b" list="oNames" required></label><button>Link</button></form><datalist id="oNames">${g.members.filter(m => m.inGuild).map(m => `<option value="${esc(full(m))}">`).join('')}</datalist><p class="msg" id="oAltMsg" role="alert" style="margin:0"></p>
-          ${links.length ? `<p class="note">Linked: ${links.map(([a, b]) => `${esc(full(byId.get(+a) || { name: '?' }))} to ${esc(full(byId.get(b) || { name: '?' }))} <button class="ghost small" data-unalt="${esc(a)}">Undo</button>`).join(' ')}</p>` : ''}`}
+          ${links.length ? `<p class="note">Linked: ${links.map(([a, b]) => `${esc(full(byId.get(+a) || { name: '?' }))} to ${esc(full(byId.get(b) || { name: '?' }))} <button class="ghost small" data-unalt="${esc(a)}">Unlink</button>`).join(' ')}</p>` : ''}`}
           ${maybe.length ? `<h3>Maybe the same player (${maybe.length})</h3><p class="note">These share a surname. That can be a coincidence, so nothing is linked by itself.</p>${tableOf(['Surname', 'Characters'], maybe.map(x => [esc(full(x[0].m).split(' ').slice(1).join(' ')), x.map(y => esc(full(y.m)) + ` <span class="note">(${esc(y.m.level)})</span>`).join(', ')]), '')}` : ''}
           <h3>Roster by player</h3><div class="opts">${sel('pl', 'Show', [['all', 'Everyone'], ['alts', 'Only players with alts']], 'all')}</div>
           ${tableOf(['Player', 'Characters', 'Last login', ['On', 'hm']], rows.map(p => [esc(full(p.main)), p.chars.map(m => `<div>${p.chars.length > 1 ? esc(full(m)) + ' ' : ''}${cls(m.classId)} ${esc(m.level)}</div>`).join(''), p.last ? idleText(p.last) : '<span class="note">unknown</span>', p.last ? esc(full(p.last)) : '–']), 'No linked alts yet.')}`;
@@ -934,8 +1006,8 @@ setAuto();
     };
     const drawO = () => {
       const g = guilds[pick], tab = TABS[opt('tab', 'week')] ? opt('tab', 'week') : 'week';
-      $('oSub').textContent = `${g.name}, ${g.count} members. Last checked ${day(g.lastCheck)}.`;
-      $('oTabs').innerHTML = Object.entries(TABS).map(([k, [l]]) => `<button data-ot="${k}" aria-pressed="${k === tab}">${l}</button>`).join('') + (officerView ? '' : '<a class="pick" href="?view=officer#officers" target="_blank" rel="noopener">Open officer view</a>');
+      $('oSub').innerHTML = `${esc(g.name)}, ${esc(g.count)} members. Last checked ${esc(day(g.lastCheck))}.${officerView ? '' : ' <a href="?view=officer#officers" target="_blank" rel="noopener" style="color:var(--ink)">Open the officer view</a> (a version to share, without your own pages)'}`;
+      $('oTabs').innerHTML = Object.entries(TABS).map(([k, [l]]) => `<button data-ot="${k}" aria-pressed="${k === tab}">${l}</button>`).join('');
       $('oBody').innerHTML = TABS[tab][1](g);
     };
     $('oTabs').addEventListener('click', e => { const b = e.target.closest('button[data-ot]'); if (b) { store.set('o_tab', b.dataset.ot); drawO(); } });
@@ -950,12 +1022,17 @@ setAuto();
     });
     $('oBody').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.gear) { store.set('o_gear', b.dataset.gear); drawO(); }
-      else if (b.dataset.unalt) { const l = jget('o_alts', {}); delete l[b.dataset.unalt]; store.set('o_alts', JSON.stringify(l)); drawO(); }
+      if (b.dataset.wide) { wide.add(b.dataset.wide); keepView('wide', [...wide]); drawO(); }
+      else if (b.dataset.gear) { store.set('o_gear', b.dataset.gear); drawO(); }
+      else if (b.dataset.unalt) { const l = jget('o_alts', {}), was = l[b.dataset.unalt]; delete l[b.dataset.unalt]; store.set('o_alts', JSON.stringify(l)); drawO(); toast('Link removed.', () => { store.set('o_alts', JSON.stringify({ ...jget('o_alts', {}), [b.dataset.unalt]: was })); drawO(); }); }
       else if ('copyweek' in b.dataset) { const g = guilds[pick]; navigator.clipboard.writeText(weekText(g, weekOf(g, +opt('week', 0)))).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Could not copy'; }); }
       else if (b.dataset.ob) { store.set('o_board', b.dataset.ob); drawO(); }
       else if (b.dataset.keep) { const id = Number(b.dataset.keep), k = jget('o_keep', []); store.set('o_keep', JSON.stringify(k.includes(id) ? k.filter(x => x !== id) : [...k, id])); drawO(); }
-      else if (b.dataset.unrec) { store.set('o_recruits', JSON.stringify(jget('o_recruits', []).filter(r => String(r.t) !== b.dataset.unrec))); const n = notes(); delete n['r' + b.dataset.unrec]; store.set('o_notes', JSON.stringify(n)); drawO(); }
+      else if (b.dataset.unrec) {
+        const id = b.dataset.unrec, r = jget('o_recruits', []).find(r => String(r.t) === id), n = notes(), note = n['r' + id];
+        store.set('o_recruits', JSON.stringify(jget('o_recruits', []).filter(r => String(r.t) !== id))); delete n['r' + id]; store.set('o_notes', JSON.stringify(n)); drawO();
+        toast(r.name + ' removed.', () => { store.set('o_recruits', JSON.stringify([...jget('o_recruits', []), r].sort((a, b) => a.t - b.t))); if (note) store.set('o_notes', JSON.stringify({ ...notes(), ['r' + id]: note })); drawO(); });
+      }
     });
     $('oBody').addEventListener('submit', e => {
       if (e.target.id !== 'oAlt') return;
@@ -965,9 +1042,11 @@ setAuto();
       store.set('o_alts', JSON.stringify({ ...jget('o_alts', {}), [a.id]: b.id })); drawO();
     });
     $('oBody').addEventListener('submit', e => { if (e.target.id !== 'oRec') return; e.preventDefault(); const name = e.target.n.value.trim(); if (name) { store.set('o_recruits', JSON.stringify([...jget('o_recruits', []), { t: Date.now(), name }])); drawO(); } });
-    $('gQ').addEventListener('input', search);
-    $('gPick').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (b) { pick = Number(b.dataset.g); shown = 50; draw(); } });
-    $('gFilter').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (b) { filter = b.dataset.f; shown = 50; draw(); } });
+    $('gQ').addEventListener('input', () => { keepView('gQ', $('gQ').value); search(); });
+    $('gJump').addEventListener('click', e => { const j = e.target.closest('button')?.dataset.j; if (!j) return; if (j === 'all' && $('gAll').hidden) toggleAll(); $(j === 'all' ? 'gAll' : j).scrollIntoView({ block: 'start' }); });
+    $('gNewMore').addEventListener('click', () => { newShown += 50; draw(); });
+    $('gPick').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (b) { pick = Number(b.dataset.g); shown = 25; draw(); } });
+    $('gFilter').addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (b) { filter = b.dataset.f; keepView('gFilter', filter); shown = 25; draw(); } });
     $('gMore').addEventListener('click', () => { shown += 100; draw(); });
     draw();
   }
@@ -983,15 +1062,30 @@ if (window.WOWF_DATA) {
     if (c.status && c.status !== 200 && c.status !== 404) return `<section class="char"><div class="portrait"><span>No picture</span></div><div><h2>${esc(c.name)}</h2><p class="sub">Blizzard answered with error ${esc(c.status)} for this character.</p></div></section>`;
     return card(c.name, c);
   }).join('');
-  const when = D.updatedIso ? new Date(D.updatedIso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : (D.updated || '');
-  $('status').textContent = D.source === 'web'
-    ? 'Characters updated at ' + when + '. They refresh about every 15 minutes, and this page reloads itself.'
-    : 'Updated ' + when + ' by the Start dashboard window. Keep that window open (you can minimise it): it fetches new data every 10 minutes and this page reloads itself.';
+  $('refresh').style.display = 'none';   // the line under the menu has the reload button, on every page
+  $('status').textContent = 'Blizzard updates a character a few minutes after you log out.' + (D.source === 'web' ? '' : ' Keep the Start dashboard window open (you can minimise it): it fetches new data every 10 minutes.');
   if (D.problem) $('err').textContent = D.problem;
-  if (D.source !== 'web' && D.updatedIso && Date.now() - new Date(D.updatedIso) > 30 * 60e3)
-    $('err').textContent = 'This data is from ' + new Date(D.updatedIso).toLocaleString() + '. The Start dashboard window seems to be closed: double-click WoW Forever dashboard on your desktop to get fresh data.';
-  // Reload for fresh data every 5 minutes, but not while you're using the Auction House search.
-  setInterval(() => { if (location.hash !== '#ah' && !(location.hash === '#guild' && ($('gQ').value || !$('gAll').hidden)) && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) location.reload(); }, 5*60*1000);
+  // How old the data is, on every page that shows it, with a warning when the refresh has stopped.
+  const at = new Date(D.updatedIso || NaN).getTime(), f = $('fresh');
+  const drawAge = () => {
+    if (!at) return;
+    const min = Math.max(0, Math.floor((Date.now() - at) / 6e4)), old = min > (D.source === 'web' ? 60 : 30);
+    const age = min < 1 ? 'just now' : min < 60 ? min + ' min ago' : min < 2880 ? Math.floor(min / 60) + (min < 120 ? ' hour ago' : ' hours ago') : Math.floor(min / 1440) + ' days ago';
+    const text = old ? `This data is old: updated ${age}, on ${fmtTime(at)}. ` + (D.source === 'web' ? 'The automatic refresh seems to have stopped.' : 'The Start dashboard window seems to be closed: double-click WoW Forever dashboard on your desktop.') : `Updated ${age}`;
+    f.hidden = false; f.classList.toggle('old', old);
+    if (f.firstChild?.textContent === text) return;
+    f.innerHTML = '<span></span><button type="button">Reload page</button>';
+    f.firstChild.textContent = text;
+  };
+  f.addEventListener('click', e => { if (e.target.closest('button')) location.reload(); });
+  drawAge();
+  // Reload for fresh data once nobody has touched the page for 5 minutes, and never over a search on the Auction House page.
+  let used = Date.now();
+  for (const t of ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart']) window.addEventListener(t, () => { used = Date.now(); }, { passive: true });
+  setInterval(() => {
+    drawAge();
+    if (Date.now() - used >= 5 * 6e4 && location.hash !== '#ah' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) location.reload();
+  }, 3e4);
 
   // ---------- Auction House: best leatherworking craft ----------
   {
@@ -1061,9 +1155,9 @@ if (window.WOWF_DATA) {
       $('mktBest').innerHTML = top
         ? `<div class="best"><div><small class="note">Best pick right now${sold ? ' (sells at least once a day)' : ''}</small><br><b>${whA(top.product, esc(top.name))}</b></div><div><small class="note">Profit each</small><br><b>${esc(g(top.profit))}</b></div><div class="note">Sells for ${esc(g(top.sell))}, materials ${esc(g(top.cost))}${top.spd != null ? ', about ' + esc(Number(top.spd).toFixed(1)) + ' sold per day in the EU' : ''}.</div></div>`
         : '<p class="note">No craft in this list makes a profit right now.</p>';
-      $('mktRows').innerHTML = shown.map(r => `<tr><td><a href="${link(r.product)}"${wh(r.product)}>${esc(r.name)}</a>${r.known || !r.taught ? '' : ' <span class="note">(pattern needed)</span>'}</td><td class="${r.profit >= 0 ? 'pos' : 'neg'}">${esc(g(r.profit))}</td><td class="hm">${esc(g(r.sell))}</td><td class="hm">${esc(g(r.cost))}</td><td>${r.spd != null ? esc(Number(r.spd).toFixed(1)) : '–'}</td><td class="hm">${esc(r.listed ?? 0)}</td><td class="hm">${esc(r.need ?? '–')}</td></tr>`).join('')
-        || '<tr><td colspan="7" class="note">Nothing to show with this filter.</td></tr>';
-      $('mktSub').textContent = `${pr.label || 'PvP'} ruleset, ${faction === 'neutral' ? 'Blackwater (neutral)' : faction[0].toUpperCase() + faction.slice(1)} Auction House, prices from ${new Date(pr.at).toLocaleTimeString()}. Profit = sale price minus 5% AH cut minus materials bought on the AH.`;
+      $('mktRows').innerHTML = shown.map(r => `<tr><td><a href="${link(r.product)}"${wh(r.product)}>${esc(r.name)}</a>${r.known || !r.taught ? '' : ' <span class="note">(pattern needed)</span>'}<span class="note pm">Sells for ${esc(g(r.sell))}, materials ${esc(g(r.cost))}</span></td><td class="${r.profit >= 0 ? 'pos' : 'neg'}">${esc(g(r.profit))}</td><td class="hm">${esc(g(r.sell))}</td><td class="hm">${esc(g(r.cost))}</td><td>${r.spd == null ? '–' : r.spd < 0.05 ? 'almost none' : esc(Number(r.spd).toFixed(1))}</td><td class="hm">${esc(r.listed ?? 0)}</td><td class="hm">${esc(r.need ?? '–')}</td></tr>`).join('')
+        || '<tr><td colspan="7" class="note">No profitable craft here right now. Try "All recipes" or another Auction House.</td></tr>';
+      $('mktSub').textContent = `${pr.label || 'PvP'} ruleset, ${faction === 'neutral' ? 'Blackwater (neutral)' : faction[0].toUpperCase() + faction.slice(1)} Auction House, prices loaded at ${new Date(pr.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Profit = sale price minus 5% AH cut minus materials bought on the AH.`;
       $('mktNote').innerHTML = 'Your highest Leatherworking skill: ' + esc(lwSkill || 'unknown') + '. "(pattern needed)" means your characters have not learned the recipe yet. Thread and salt use vendor prices. "Sold per day" is a region-wide estimate. Prices refresh once an hour. <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>';
       $('mktFaction').innerHTML = ['horde','alliance','neutral'].map(f => `<button data-f="${f}" aria-pressed="${f === faction}">${f === 'neutral' ? 'Blackwater' : f[0].toUpperCase() + f.slice(1)}</button>`).join('');
       $('mktFilter').innerHTML = [known.size && ['known', 'Recipes I know (' + known.size + ')'], ['1', 'My skill is high enough'], ['0', 'All recipes']].filter(Boolean).map(([k, l]) => `<button data-m="${k}" aria-pressed="${k === show}">${l}</button>`).join('');
@@ -1114,8 +1208,8 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
   // Quick picks so the page is never empty: common leatherworking materials.
   const QUICK = [[2318,'Light Leather'],[2319,'Medium Leather'],[4234,'Heavy Leather'],[4304,'Thick Leather'],[8170,'Rugged Leather'],[4338,'Mageweave Cloth'],[14047,'Runecloth'],[15407,'Cured Rugged Hide']];
   $('ahQuick').innerHTML = QUICK.map(([id, n]) => `<a class="pick" data-id="${id}" href="${whUrl(id)}"${wh(id)}>${esc(n)}</a>`).join('');
-  $('ahQuick').addEventListener('click', e => { const b = e.target.closest('a[data-id]'); if (b) { e.preventDefault(); showItem(b.dataset.id); } });
-  let ahTimer = null, ahSel = null, ahSeq = 0;
+  $('ahQuick').addEventListener('click', e => { const b = e.target.closest('a[data-id]'); if (b) { e.preventDefault(); openItem(b.dataset.id); } });
+  let ahTimer = null, ahSel = null, ahSeq = 0, ahFound = '';   // ahFound = the text the shown results belong to
 
   // Check the connection once when the page opens, so a problem shows before anyone types.
   pvpSet().then(set => {
@@ -1131,8 +1225,9 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
       const r = await getJ('/search?q=' + encodeURIComponent(q) + '&limit=10');
       if (seq !== ahSeq) return;
       const items = r.items || [];
+      ahFound = q;
       $('ahRes').innerHTML = items.map(i => `<li data-id="${esc(i.id)}"><span style="color:${qCol[i.q] || '#fff'}">${whA(i.id, esc(i.name))}</span><span class="note">show price</span></li>`).join('');
-      msg(items.length ? items.length + (items.length === 1 ? ' item' : ' items') + ' found. Click one to see its price.' : 'No item found with "' + q + '" in its name. Check the spelling.');
+      msg(items.length ? items.length + (items.length === 1 ? ' item' : ' items') + ' found. Click one to see its price, or press Enter for the first.' : 'No item found with "' + q + '" in its name. Check the spelling.');
     } catch (e) { if (seq === ahSeq) { $('ahRes').innerHTML = ''; msg(fail(e), true); } }
   }
   $('ahQ').addEventListener('input', () => {
@@ -1141,8 +1236,8 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
     if (q.length < 2) { ahSeq++; $('ahRes').innerHTML = ''; msg(q ? 'Type at least 2 letters.' : 'Type at least 2 letters of an item name, or pick one below.'); return; }
     ahTimer = setTimeout(() => search(q), 350);
   });
-  $('ahQ').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(ahTimer); const q = $('ahQ').value.trim(); if (q.length >= 2) search(q); } });
-  $('ahRes').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li) { e.preventDefault(); showItem(li.dataset.id); } });
+  $('ahQ').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(ahTimer); const q = $('ahQ').value.trim(), first = $('ahRes').querySelector('li'); if (first && ahFound === q) openItem(first.dataset.id); else if (q.length >= 2) search(q); } });
+  $('ahRes').addEventListener('click', e => { const li = e.target.closest('li[data-id]'); if (li) { e.preventDefault(); openItem(li.dataset.id); } });
 
   // ---------- Watchlist: kept in this browser, prices checked at most every 30 minutes ----------
   const watch = () => { try { const v = JSON.parse(store.get('watch')); return Array.isArray(v) ? v.filter(w => w && w.id) : []; } catch (e) { return []; } };
@@ -1191,10 +1286,17 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
   });
   $('wList').addEventListener('click', e => {
     const tr = e.target.closest('tr[data-id]'); if (!tr) return;
-    if (e.target.closest('[data-del]')) { saveWatch(watch().filter(w => String(w.id) !== tr.dataset.id)); drawWatch(); if (String(ahSel) === tr.dataset.id) showItem(ahSel); }
+    if (e.target.closest('[data-del]')) { const was = watch(), gone = was.find(w => String(w.id) === tr.dataset.id), again = () => { drawWatch(); if (String(ahSel) === tr.dataset.id) showItem(ahSel); }; saveWatch(was.filter(w => w !== gone)); again(); toast(gone.name + ' removed from your watchlist.', () => { saveWatch([...watch().filter(w => w.id !== gone.id), gone]); again(); }); }
     else if (e.target.closest('[data-open]')) { e.preventDefault(); showItem(tr.dataset.id); $('ahItem').scrollIntoView({ block: 'nearest' }); }
   });
 
+  // Opened from the search or a quick pick: put the results away and bring the item into view.
+  async function openItem(id){
+    clearTimeout(ahTimer); ahSeq++; $('ahRes').innerHTML = ''; ahFound = '';
+    msg('To look up something else, type another name.');
+    await showItem(id);
+    if (ahSel === id && $('ahItem').getBoundingClientRect().top > innerHeight * 0.4) $('ahItem').scrollIntoView({ block: 'start' });
+  }
   async function showItem(id){
     ahSel = id;
     $('ahItem').innerHTML = '<p class="note">Loading…</p>';
@@ -1206,7 +1308,7 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
       const facName = f => f === 'neutral' ? 'Blackwater' : String(f)[0].toUpperCase() + String(f).slice(1);
       const mine = rows.find(p => p.faction === faction) || rows[0];
       const when = t => { if (!t) return '–'; const d = new Date(t * 1000), m = Math.round((Date.now() - d) / 60000); return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (m >= 0 && m < 1440 ? ' (' + (m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min') + ' ago)' : ''); };
-      const latest = mine ? `<p style="margin:10px 0 0;font-size:18px">Latest scan (${esc(facName(mine.faction))}): <b style="color:var(--gold)">${esc(g(mine.minp))}</b> <span class="note">scanned ${esc(when(mine.ts || mine.scanned))}</span></p>` : '';
+      const latest = mine ? `<p style="margin:10px 0 0;font-size:18px">Lowest price now, ${esc(facName(mine.faction))}: <b style="color:var(--gold)">${esc(g(mine.minp))}</b> <span class="note">scanned ${esc(when(mine.ts || mine.scanned))}</span></p>` : '';
       const table = rows.length ? `<div class="scroll"><table><thead><tr><th>Auction House</th><th>Lowest price</th><th class="hm">Scanned at</th><th>Market value</th><th>Listed</th><th class="hm">Auctions</th></tr></thead><tbody>${rows.map(p => `<tr><td>${esc(facName(p.faction))}</td><td>${esc(g(p.minp))}</td><td class="hm">${esc(when(p.ts || p.scanned))}</td><td>${esc(g(p.mkt))}</td><td>${esc(p.qty)}</td><td class="hm">${esc(p.n)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">Not listed on the PvP ruleset right now.</p>';
       const it = r.item || {};
       $('ahItem').innerHTML = `<div class="ahcard"><h2 style="font-size:22px;color:${qCol[it.q] || '#fff'}">${whA(id, esc(it.name || 'Item ' + id))}</h2>
@@ -1239,6 +1341,7 @@ else if ($('token').value || ($('cid').value && $('secret').value)) refresh();
   }
   drawWatch();
 }
+if (wasAt) window.scrollTo(0, wasAt);
 })();
 </script>
 </body>

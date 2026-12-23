@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Same drawing as icon.svg, kept inside the page so it also works from a file on your PC -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZD0iTTMyIDIgNTggMTB2MjBjMCAxNi0xMSAyNi0yNiAzMkMxNyA1NiA2IDQ2IDYgMzBWMTB6IiBmaWxsPSIjMWQyNDMzIiBzdHJva2U9IiNlMmIyNGEiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMiAzMGMtNS03LTgtOS0xMi05YTkgOSAwIDAgMCAwIDE4YzQgMCA3LTIgMTItOXM4LTkgMTItOWE5IDkgMCAwIDEgMCAxOGMtNCAwLTctMi0xMi05eiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZTJiMjRhIiBzdHJva2Utd2lkdGg9IjUuNSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik0zMiA3bDQuNTAwIDZ2MjhoLTlWMTN6IiBmaWxsPSIjZjRmMWU2IiBzdHJva2U9IiMxZDI0MzMiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0yMyA0MWgxOHY1SDIzeiIgZmlsbD0iI2UyYjI0YSIgc3Ryb2tlPSIjMWQyNDMzIiBzdHJva2Utd2lkdGg9IjEuNTAwIi8+PHBhdGggZD0iTTMwIDQ2aDR2OGgtNHoiIGZpbGw9IiNlMmIyNGEiLz48L3N2Zz4=">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Leatherworking Specializations</title>
+<title>Leatherworking specialization · WoW Forever</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -36,11 +36,16 @@ a{color:inherit}
 .wfnav .wfbrand{font:700 18px/1 Cinzel,serif;color:#e2b24a;margin-right:auto}
 .wfnav .wfl{padding:10px 4px;min-height:44px;display:inline-flex;align-items:center}
 .wfnav .wfl:hover,.wfnav .wfl[aria-current=page]{color:#e2b24a}
-@media(max-width:700px){.wfnav .wfin{flex-wrap:nowrap;overflow-x:auto;gap:4px 16px;padding:2px 14px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}.wfnav .wfin::-webkit-scrollbar{display:none}.wfnav .wfbrand{display:none}.wfnav .wfl{white-space:nowrap;flex:0 0 auto}.wfnav .wfin::after{content:"";flex:0 0 16px}}
 .wfnav .wfext{background:#e2b24a;color:#1a1408;border-radius:8px;padding:8px 14px;font-weight:600}
+.wfnav .wfmenu{display:none}
+@media(max-width:1000px){.wfnav .wfin{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:4px 14px}
+.wfnav .wfmenu{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:#262a34;color:#ece3cf;border:1px solid #2e323d;border-radius:8px;font:600 15px/1 "Source Sans 3",Inter,system-ui,sans-serif;cursor:pointer}
+.wfnav .wfl,.wfnav #wfext{display:none}
+.wfnav.open .wfin{grid-template-columns:1fr 1fr;padding-bottom:10px}.wfnav.open .wfmenu{justify-self:end}
+.wfnav.open .wfl{display:flex;min-height:48px;padding:6px 4px;border-top:1px solid #2e323d}.wfnav.open #wfext{display:block}}
 .wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
 </style></head>
-<body><nav class="wfnav"><div class="wfin"><a class="wfbrand" href="index.html#home">WoW Forever</a><a class="wfl" href="index.html#home">Home</a><a class="wfl" href="index.html#progress">Progress</a><a class="wfl" href="index.html#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html" aria-current="page">Leatherworking specialization</a><a class="wfl" href="index.html#ah">Auction House</a><a class="wfl" href="index.html#gold">Gold</a><a class="wfl" href="index.html#guild">Guild</a><a class="wfl" href="index.html#officers">Officers</a><span id="wfext"></span></div></nav>
+<body><nav class="wfnav"><div class="wfin"><a class="wfbrand" href="index.html#home">WoW Forever</a><button type="button" class="wfmenu" aria-expanded="false">Menu</button><a class="wfl" href="index.html#home">Home</a><a class="wfl" href="index.html#progress">Progress</a><a class="wfl" href="index.html#market">Leatherworking market</a><a class="wfl" href="lw-specializations.html" aria-current="page">Leatherworking specialization</a><a class="wfl" href="index.html#ah">Auction House</a><a class="wfl" href="index.html#gold">Gold</a><a class="wfl" href="index.html#guild">Guild</a><a class="wfl" href="index.html#officers">Officers</a><span id="wfext"></span></div></nav>
 
 <style>
 .top{padding:28px max(4vw,16px) 14px;background:light-dark(#3a2616,#120d09);color:#f6e7c8}
@@ -53,7 +58,8 @@ a{color:inherit}
 </header>
 
 <style>
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+html{scroll-padding-top:140px}
+.bar{position:sticky;top:var(--nav,61px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .bar input{font:16px Inter,sans-serif;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:min(260px,100%)}
 .bar input:focus,.chip:focus-visible,.rc:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .grp{display:flex;flex-wrap:wrap;gap:6px}
@@ -63,9 +69,18 @@ a{color:inherit}
 .chip.y[aria-pressed=true]{background:var(--y-bg);color:var(--y-ink);border-color:var(--y-ink)}
 .chip.o[aria-pressed=true]{background:var(--o-bg);color:var(--o-ink);border-color:var(--o-ink)}
 .cnt{font-size:13px;color:var(--mut);margin-left:auto}
+.key{max-width:1400px;margin:0 auto;padding:12px max(4vw,16px) 0;font-size:14px;color:var(--mut)}
+.key summary{cursor:pointer;min-height:32px;line-height:32px;color:var(--ink)}.key p{margin:4px 0}
+@media(max-width:900px){.bar{position:static}.bar input{width:100%;height:44px}.chip{height:40px}}
 </style>
 <div class="bar">
-  <input id="q" type="search" placeholder="Search recipe or stat, like AP or Fire" aria-label="Search recipes">
+  <input id="q" type="search" placeholder="Search, like AP or helm" aria-label="Search recipes">
+  <div class="grp" id="sp" role="group" aria-label="Specialization">
+    <button class="chip" data-s="all" aria-pressed="true">All three</button>
+    <button class="chip" data-s="d" aria-pressed="false">Dragonscale</button>
+    <button class="chip" data-s="e" aria-pressed="false">Elemental</button>
+    <button class="chip" data-s="t" aria-pressed="false">Tribal</button>
+  </div>
   <div class="grp" id="lv" role="group" aria-label="Skill level">
     <button class="chip g" data-l="g" aria-pressed="true">Low 200–245</button>
     <button class="chip y" data-l="y" aria-pressed="true">Mid 250–275</button>
@@ -97,11 +112,17 @@ a{color:inherit}
 .b{font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:5px;flex:none;font-variant-numeric:tabular-nums}
 .b.g{background:var(--g-bg);color:var(--g-ink)}.b.y{background:var(--y-bg);color:var(--y-ink)}.b.o{background:var(--o-bg);color:var(--o-ink)}.b.x{background:var(--x-bg);color:var(--x-ink)}
 .rs{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.4}
-.ep{color:#a335ee;font-weight:600}
+.ep{color:#c66bff;font-weight:600}
 .foot{padding:4px 14px 14px;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
 .foot b{color:var(--ink);font-weight:600}
+.wrap.one{grid-template-columns:minmax(0,1fr);max-width:760px}
 .empty{padding:16px 8px;color:var(--mut);font-size:14px}
 </style>
+<details class="key"><summary>What do the abbreviations mean?</summary>
+  <p>The coloured number is the Leatherworking skill you need. A dash means the skill is not known. † = listed in only one or two guides, so check in-game.</p>
+  <p>arm armor · Agi agility · Sta stamina · Str strength · Int intellect · Spi spirit · AP attack power · Crit, Hit and Dodge ratings · SP spell power · SD spell damage · Heal bonus healing · mp5 mana per 5 seconds</p>
+  <p>Resistance: FR fire · NR nature · FrR frost · SR shadow · ArR arcane · all res all of them</p>
+</details>
 <main class="wrap" id="wrap"></main>
 
 <style>
@@ -109,7 +130,6 @@ a{color:inherit}
 .note p{margin:4px 0}
 </style>
 <footer class="note">
-  <p>Badge = required Leatherworking skill. SP spell power · SD spell damage · Heal bonus healing · FR fire, NR nature, FrR frost, SR shadow, ArR arcane resistance. † = listed in only one or two guides, check in-game.</p>
   <p>Stats from the WoW Forever 1.60.1 client data (metabot.gg), recipe lists from Warcraft Tavern and the Fextralife wiki, December 2026. Volcanic Shoulders shows frost resistance in that data, which may be an error.</p>
 </footer>
 
@@ -176,7 +196,7 @@ r:[['Wolfshead Helm',200,'109 arm · 10 Spi · Druid: +5 rage / +5 energy on shi
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lvl=n=>!n?'x':n<=245?'g':n<=275?'y':'o';
 const url=n=>'https://www.wowhead.com/forever/search?q='+encodeURIComponent(n);
-const on={g:1,y:1,o:1,x:1};let mail=false;
+const on={g:1,y:1,o:1,x:1};let mail=false,only='all';
 const wrap=document.getElementById('wrap'),q=document.getElementById('q'),cnt=document.getElementById('cnt');
 
 const card=([n,s,st,m,u])=>{const l=lvl(s);
@@ -186,7 +206,7 @@ const card=([n,s,st,m,u])=>{const l=lvl(s);
  <div class="rs">${stats}</div></a>`};
 
 const draw=()=>{const t=q.value.trim().toLowerCase();let shown=0;
- wrap.innerHTML=S.map(sp=>{const rows=sp.r.filter(r=>on[lvl(r[1])]&&(!mail||r[3])&&(!t||(r[0]+' '+r[2]).toLowerCase().includes(t)));shown+=rows.length;
+ wrap.classList.toggle('one',only!=='all');wrap.innerHTML=S.filter(x=>only==='all'||x.k===only).map(sp=>{const rows=sp.r.filter(r=>on[lvl(r[1])]&&(!mail||r[3])&&(!t||(r[0]+' '+r[2]).toLowerCase().includes(t)));shown+=rows.length;
  return `<section class="col ${sp.k}"><div class="ch"><h2>${sp.name}</h2><span>${sp.sub}</span></div>
  <div class="list">${rows.length?rows.map(card).join(''):'<div class="empty">No recipes match these filters.</div>'}</div>
  <div class="foot">${sp.sets.map(x=>esc(x)).join('<br>')}<br><b>Trainer:</b> ${esc(sp.trainer)}</div></section>`}).join('');
@@ -196,7 +216,16 @@ document.getElementById('lv').addEventListener('click',e=>{const b=e.target.clos
  const k=b.dataset.l;on[k]=on[k]?0:1;b.setAttribute('aria-pressed',on[k]?'true':'false');draw()});
 document.getElementById('ar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  mail=b.dataset.a==='mail';for(const x of e.currentTarget.children)x.setAttribute('aria-pressed',x===b?'true':'false');draw()});
+document.getElementById('sp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ only=b.dataset.s;for(const x of e.currentTarget.children)x.setAttribute('aria-pressed',x===b?'true':'false');draw()});
 q.addEventListener('input',draw);
+const nav=document.querySelector('.wfnav'),mb=nav.querySelector('.wfmenu');
+const setMenu=o=>{nav.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);mb.textContent=o?'Close':'Menu'};
+mb.addEventListener('click',()=>setMenu(!nav.classList.contains('open')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setMenu(false);mb.focus()}});
+document.addEventListener('click',e=>{if(!nav.contains(e.target))setMenu(false)});
+const navH=()=>document.documentElement.style.setProperty('--nav',nav.offsetHeight+'px');
+addEventListener('resize',navH);navH();
 draw();
 }
 </script>
