@@ -17,6 +17,7 @@ import { webcrypto as crypto } from 'node:crypto';
 import { latestPatchNotes } from './patch-notes.mjs';
 import { gearScore, readItemLevels } from './gear-score.mjs';
 import { specsOf } from './roles.mjs';
+import { RAIDS, raidsOf } from './raids.mjs';
 
 const region = 'eu', locale = 'en_GB';
 const id = process.env.BLIZZARD_CLIENT_ID, secret = process.env.BLIZZARD_CLIENT_SECRET;
@@ -186,7 +187,7 @@ const LOGIN_EVERY = 6 * 3600e3;
 // Professions and gear for everyone, and quests and dungeon kills from level 58. Blizzard only changes these
 // when someone logs out, so a member is read again only after a new login, at most MAX_DETAILS per run.
 const MAX_DETAILS = 150;
-const DETAILS_VERSION = 5;   // raise this to read everyone again after changing what is stored
+const DETAILS_VERSION = 6;   // raise this to read everyone again after changing what is stored
 const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
 function chainState(questNames, activeNames) {
   return T05.steps.map(s => {
@@ -253,8 +254,10 @@ async function updateDetails(list) {
       d.t05 = chain.filter(x => x === 'done').length;
       d.t05now = chain.includes('now') ? chain.indexOf('now') : -1;
       d.ony = T05.onyxia.last.some(q => done.has(q)) ? 'done' : T05.onyxia.steps.some(q => done.has(q) || active.has(q)) ? 'now' : 'todo';
-      const bosses = statsOf(stats).filter(x => x.group === BOSS_KILLS);
-      d.raids = Object.fromEntries(T05.raids.map(r => [r, bosses.filter(b => b.name.includes(`(${r})`)).reduce((n, b) => n + b.quantity, 0)]));
+      const ach = await call(`${base}/achievements`, 'profile');
+      if (ach.status === 429) stop = true;
+      if (ach.status !== 200 && ach.status !== 404) return;
+      d.raids = raidsOf(ach.data?.achievements || [], statsOf(stats));
     }
     if (stop) return;
     details.members[ch.id] = d; ok++;
@@ -266,6 +269,7 @@ async function updateDetails(list) {
   for (const id of Object.keys(details.recipes)) if (!known.has(id)) delete details.recipes[id];
   console.log(`Member details: ${ok} read, ${todo.length + later} left for the next run`);
   await updateGearScores(list);
+  console.log(`Raid bosses: ${Object.keys(RAIDS).map(r => `${Object.values(details.members).filter(d => d.raids?.[r] > 0).length} members in ${r}`).join(', ')}`);
   const max = list.filter(x => x.character?.level >= 60).map(x => details.members[x.character.id]?.spec), n = role => max.filter(s => s?.[0]?.[2] === role).length;
   console.log(`Roles at level 60: ${n('tank')} tank, ${n('heal')} heal, ${n('dps')} dps, ${max.filter(s => s?.[0]?.[3]).length} of them a guess, ${max.filter(s => !s?.length).length} unknown, ${max.filter(s => s?.length > 1).length} with a second set of talents`);
 }
@@ -583,7 +587,7 @@ async function sitePart(file, name, obj) {
 await sitePart('data.js', 'WOWF_DATA', { updatedIso: now, source: 'web', chars, problem });
 await sitePart('guild.js', 'WOWF_GUILD', { updatedIso: now, source: 'web', errors, guilds: hist.guilds });
 await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members, patch });
-await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: Object.fromEntries(Object.entries(details.members).map(([id, { worn, ...d }]) => [id, d])), recipes: details.recipes, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).filter(([id]) => !activity.gone?.[id]).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
+await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: Object.keys(RAIDS), bosses: Object.fromEntries(Object.entries(RAIDS).map(([r, x]) => [r, x.bosses])), members: Object.fromEntries(Object.entries(details.members).map(([id, { worn, ...d }]) => [id, d])), recipes: details.recipes, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).filter(([id]) => !activity.gone?.[id]).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
 for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
 writeFileSync('site/.nojekyll', '');
