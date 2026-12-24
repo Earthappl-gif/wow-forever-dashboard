@@ -12,18 +12,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a crafter's reference ledger, calm and quick to scan
-   IDEA: a leatherworker's pattern book, three tabbed sections of recipe cards
+   IDEA: a leatherworker's pattern book, one list with a coloured heading per specialization
    PICTURE: the recipe grid itself, each card a link to Wowhead
    COLOUR and TYPE: tanned parchment and dark leather, gold accent; Cinzel titles, Inter body
-   LAYOUT: title band, sticky filter bar, three columns that stack on phones */
+   LAYOUT: title band, sticky filter bar, one list, divided per specialization, each part sorted by skill */
 :root{color-scheme:light dark;
 --side:calc(max(0px,(100vw - 1180px)/2) + max(4vw,16px));   /* the same edges as the menu */
 --bg:light-dark(#f4ead6,#1b140f);--card:light-dark(#fffaf0,#261c15);--ink:light-dark(#2b1b10,#f1e4cc);
 --mut:light-dark(#6b5643,#b9a58a);--line:light-dark(#e2d2b4,#3a2b20);--gold:light-dark(#9a6a12,#e0b25a);
 --g-bg:light-dark(#d7ecc0,#21401a);--g-ink:light-dark(#1f4209,#cdeaa8);
 --y-bg:light-dark(#fbeaa0,#4a3d08);--y-ink:light-dark(#5a4500,#f8e48a);
---o-bg:light-dark(#f8bf8f,#5a2a0d);--o-ink:light-dark(#5a2306,#ffcfa6);
---x-bg:light-dark(#ece2cf,#33271e);--x-ink:light-dark(#6b5643,#b9a58a)}
+--o-bg:light-dark(#f8bf8f,#5a2a0d);--o-ink:light-dark(#5a2306,#ffcfa6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -62,7 +61,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 </style>
 <header class="top">
   <h1>Leatherworking specializations</h1>
-  <p>Every recipe you can only make as a Dragonscale, Elemental or Tribal leatherworker in WoW Forever. Click any recipe to open it on Wowhead in a new tab.</p>
+  <p>Every recipe you can only make as a Dragonscale, Elemental or Tribal leatherworker in WoW Forever plus the new recipes from skill 285 that need no specialization, divided per specialization. Click any recipe to open it on Wowhead in a new tab.</p>
 </header>
 
 <style>
@@ -77,23 +76,23 @@ html{scroll-padding-top:170px}
 .chip.y[aria-pressed=true]{background:var(--y-bg);color:var(--y-ink);border-color:var(--y-ink)}
 .chip.o[aria-pressed=true]{background:var(--o-bg);color:var(--o-ink);border-color:var(--o-ink)}
 .cnt{font-size:13px;color:var(--mut);margin-left:auto}
-.key{max-width:1400px;margin:0 auto;padding:12px var(--side) 0;font-size:14px;color:var(--mut)}
-.key summary{cursor:pointer;min-height:32px;line-height:32px;color:var(--ink)}.key p{margin:4px 0}
+.key{padding:12px var(--side) 0;font-size:14px;color:var(--mut)}
+.key summary{cursor:pointer;min-height:32px;line-height:32px;color:var(--ink)}.key p{margin:4px 0 8px;max-width:100ch}.key b{color:var(--ink)}
 @media(max-width:900px){.bar{position:static}.bar input{width:100%;height:44px}.chip{height:40px}}
 </style>
 <div class="bar">
   <input id="q" type="search" placeholder="Search, like AP or helm" aria-label="Search recipes">
   <div class="grp" id="sp" role="group" aria-label="Specialization">
-    <button class="chip" data-s="all" aria-pressed="true">All three</button>
+    <button class="chip" data-s="all" aria-pressed="true">All</button>
     <button class="chip" data-s="d" aria-pressed="false">Dragonscale</button>
     <button class="chip" data-s="e" aria-pressed="false">Elemental</button>
     <button class="chip" data-s="t" aria-pressed="false">Tribal</button>
+    <button class="chip" data-s="n" aria-pressed="false">No specialization</button>
   </div>
   <div class="grp" id="lv" role="group" aria-label="Skill level">
     <button class="chip g" data-l="g" aria-pressed="true">Low 200–245</button>
     <button class="chip y" data-l="y" aria-pressed="true">Mid 250–275</button>
     <button class="chip o" data-l="o" aria-pressed="true">High 280–300</button>
-    <button class="chip" data-l="x" aria-pressed="true">Skill unlisted</button>
   </div>
   <div class="grp" id="ar" role="group" aria-label="Armor type">
     <button class="chip" data-a="all" aria-pressed="true">All armor</button>
@@ -103,87 +102,87 @@ html{scroll-padding-top:170px}
 </div>
 
 <style>
-.wrap{padding:18px var(--side) 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1400px;margin:0 auto}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
-.col{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.ch{padding:12px 14px;color:#fff}
-.ch h2{font:700 20px/1.1 Cinzel,Georgia,serif;margin:0}
-.ch span{font-size:13px;opacity:.9}
-.d .ch{background:#1d6b55}.e .ch{background:#a4401b}.t .ch{background:#5a4aa8}
-.list{padding:4px 8px 8px}
-.rc{display:block;position:relative;text-decoration:none;padding:9px 8px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;transition:background .15s,border-color .15s,box-shadow .15s,transform .15s}
-.rc:hover,.rc:focus-visible{background:light-dark(#fdebb8,#4a3514);border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 0 14px light-dark(rgba(176,122,30,.45),rgba(224,178,90,.45));transform:translateX(3px);z-index:1}
-.rc:hover .rn>span:first-child,.rc:focus-visible .rn>span:first-child{color:var(--gold)}
+.wrap{padding:14px var(--side) 8px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 8px}
+.list section:first-child .gh{border-radius:11px 11px 0 0}
+.rc{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr) 44px;gap:2px 14px;align-items:center;text-decoration:none;padding:9px 8px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;transition:background .15s,border-color .15s}
+.rc:hover,.rc:focus-visible{background:light-dark(#fdebb8,#4a3514);border-color:var(--gold)}
+.rc:hover .rn>span,.rc:focus-visible .rn>span{color:var(--gold)}
 .rc:last-child{border-bottom:0}
-.rn{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:600;font-size:14px;line-height:1.3}
-.rn i{font-style:normal;font-size:12px;color:var(--gold);margin-left:4px}
-.b{font:600 12px Inter,sans-serif;padding:2px 8px;border-radius:5px;flex:none;font-variant-numeric:tabular-nums}
-.b.g{background:var(--g-bg);color:var(--g-ink)}.b.y{background:var(--y-bg);color:var(--y-ink)}.b.o{background:var(--o-bg);color:var(--o-ink)}.b.x{background:var(--x-bg);color:var(--x-ink)}
-.rs{font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.4}
-.ep{color:#c66bff;font-weight:600}
-.foot{padding:4px 14px 14px;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
-.foot b{color:var(--ink);font-weight:600}
-.wrap.one{grid-template-columns:minmax(0,1fr);max-width:760px}
+.rn{font-weight:600;font-size:14px;line-height:1.3}
+.rn i{font-style:normal;font-size:12px;color:var(--gold);margin-left:4px;white-space:nowrap}.rn .new{color:light-dark(#2f7d1c,#7ed957);margin:0 6px 0 0}
+/* room beside the list: the label stands in the left margin, in front of the row */
+@media(min-width:1260px){.rc{position:relative}.rn .new{position:absolute;right:calc(100% + 18px);top:50%;transform:translateY(-50%);margin:0}}
+.b{font:600 12px/1.5 Inter,sans-serif;padding:2px 8px;border-radius:5px;text-align:center;font-variant-numeric:tabular-nums}
+.b.g{background:var(--g-bg);color:var(--g-ink)}.b.y{background:var(--y-bg);color:var(--y-ink)}.b.o{background:var(--o-bg);color:var(--o-ink)}
+.gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 -8px;padding:10px 16px;color:#fff}
+.gh h2{font:700 19px/1.2 Cinzel,Georgia,serif;margin:0}.gh span{font-size:13px}
+.gh.d{background:#1d6b55}.gh.e{background:#a4401b}.gh.t{background:#5a4aa8}.gh.n{background:#7a5410}
+.rs{font-size:12.5px;color:var(--mut);line-height:1.4}
+.ep{color:light-dark(#8a2fc9,#c66bff);font-weight:600}
 .empty{padding:16px 8px;color:var(--mut);font-size:14px}
+@media(max-width:900px){.rc{grid-template-columns:minmax(0,1fr) 44px;gap:3px 8px}.rs{grid-column:1/-1;grid-row:2}}
 </style>
 <details class="key"><summary>What do the abbreviations mean?</summary>
-  <p>The coloured number is the Leatherworking skill you need. A dash means the skill is not known. † = listed in only one or two guides, so check in-game.</p>
-  <p>arm armor · Agi agility · Sta stamina · Str strength · Int intellect · Spi spirit · AP attack power · Crit, Hit and Dodge ratings · SP spell power · SD spell damage · Heal bonus healing · mp5 mana per 5 seconds</p>
+  <p>The coloured number is the Leatherworking skill you need. You can choose a specialization at Leatherworking 225 and character level 40, so recipes below 225 also wait for that.</p>
+  <p>arm armor · Agi agility · Sta stamina · Str strength · Int intellect · Spi spirit · AP attack power · Def defense · SP spell damage and healing · SD spell damage · Heal bonus healing · mp5 mana per 5 seconds</p>
   <p>Resistance: FR fire · NR nature · FrR frost · SR shadow · ArR arcane · all res all of them</p>
 </details>
-<main class="wrap" id="wrap"></main>
+<details class="key" id="info"><summary>Set bonuses, trainers and class sets</summary></details>
+<main class="wrap"><div class="list" id="wrap"></div></main>
 
 <style>
-.note{padding:6px var(--side) 28px;max-width:1400px;margin:0 auto;font-size:13px;color:var(--mut)}
+.note{padding:6px var(--side) 28px;font-size:13px;color:var(--mut)}
 .note p{margin:4px 0}
 </style>
 <footer class="note">
-  <p>Stats from the WoW Forever 1.60.1 client data (metabot.gg), recipe lists from Warcraft Tavern and the Fextralife wiki, December 2026. Volcanic Shoulders shows frost resistance in that data, which may be an error.</p>
+  <p>Recipes, skill levels, stats and sources checked against Wowhead's WoW Forever database on 24 December 2026. Volcanic Shoulders really does show frost resistance there. Drop places are where players have found a pattern so far, so there can be more.</p>
 </footer>
 
 <script>
 document.addEventListener('keydown', e => { if ((e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); location.href = 'index.html#search'; } });
 {
 const S=[
-{k:'d',name:'Dragonscale',sub:'Mail armor',trainer:'Peter Galen (Azshara, Alliance) · Thorkaf Dragoneye (Badlands, Horde)',sets:['Black set: 2pc +1% hit, 3pc +2% melee crit','Blue set: 2pc +4 all res, 3pc +28 SP','Green set: 2pc 3 mp5, 3pc 15% regen while casting'],
-r:[['Dragonscale Gauntlets',225,'171 arm · 6 Agi · 7 Sta · 14 Crit',1],
+{k:'d',name:'Dragonscale',trainer:'Peter Galen (Azshara, Alliance) · Thorkaf Dragoneye (Badlands, Horde)',sets:['Black set: 2pc +1% hit, 3pc +2% melee crit','Blue set: 2pc +4 all res, 3pc +28 SP','Green set: 2pc 3 mp5, 3pc 15% regen while casting'],
+r:[['Dragonscale Gauntlets',200,'171 arm · 6 Agi · 7 Sta · 1% crit',1],
+['Dragonscale Breastplate',230,'306 arm · 10 Sta · 13 all res · Use: absorb 600 magic damage',1],
 ['Green Dragonscale Breastplate',235,'311 arm · 10 Sta · 11 NR · 21 SD · 10 Heal · Green set',1],
 ['Green Dragonscale Leggings',245,'282 arm · 10 Sta · 11 NR · 17 SD · 22 Heal · Green set',1],
-['Dragonscale Breastplate',250,'306 arm · 10 Sta · 13 all res · Use: absorb 600 magic damage',1],
+['Green Dragonscale Gauntlets',255,'208 arm · 5 Sta · 18 NR · 40 Heal · 14 SD · Green set',1],
 ['Blue Dragonscale Breastplate',260,'338 arm · 28 Int · 8 ArR · 8 SP · Blue set',1],
 ['Black Dragonscale Breastplate',265,'344 arm · 8 Sta · 12 FR · 50 AP · Black set',1],
 ['Blue Dragonscale Shoulders',270,'262 arm · 21 Int · 6 ArR · 6 SP · Blue set',1],
 ['Black Dragonscale Shoulders',270,'266 arm · 9 Sta · 6 FR · 40 AP · Black set',1],
-['Green Dragonscale Gauntlets',275,'Stats not found',1,1],
 ['Black Dragonscale Leggings',290,'320 arm · 8 Sta · 13 FR · 54 AP · Black set',1],
 ['Red Dragonscale Breastplate',290,'360 arm · 20 FR · 57 Heal · 19 SD',1],
-['Blue Dragonscale Leggings',300,'310 arm · 20 Int · 12 ArR · 19 SP · Blue set',1,1],
-['Black Dragonscale Boots',300,'Epic · 270 arm · 10 Sta · 24 FR · 28 AP',1,1],
-['Chromatic Cloak',0,'Epic · 48 arm · 10 Sta · 12 FR · 12 SR · 14 Crit',0,1],
-['Chromatic Gauntlets',0,'Epic · 279 arm · 5 FR/NR/FrR/SR · 44 AP · 14 Crit',1,1]]},
-{k:'e',name:'Elemental',sub:'Leather with resistances',trainer:'Sarah Tanner (Searing Gorge, Alliance) · Brumn Winterhoof (Arathi Highlands, Horde)',sets:['Storm set: 2pc 10% proc 15–25 Nature, 3pc 4% proc +30 energy, 4pc +14 AP','Volcanic set: 3pc 5% proc 30–50 Fire'],
-r:[['Gauntlets of the Sea',225,'85 arm · 7 Agi · 18 SD · 6 Heal · Use: heal 300–500'],
-['Helm of Fire',245,'118 arm · 17 Agi · 10 Sta · 5 FR · Use: fireball'],
+['Blue Dragonscale Leggings',290,'310 arm · 20 Int · 12 ArR · 19 SP · Blue set',1],
+['Black Dragonscale Boots',300,'Epic · 270 arm · 10 Sta · 24 FR · 28 AP',1],
+['Chromatic Cloak',300,'Epic · 48 arm · 10 Sta · 12 FR · 12 SR · 1% crit'],
+['Chromatic Gauntlets',300,'Epic · 279 arm · 5 FR/NR/FrR/SR · 44 AP · 1% crit',1]]},
+{k:'e',name:'Elemental',trainer:'Sarah Tanner (Searing Gorge, Alliance) · Brumn Winterhoof (Arathi Highlands, Horde)',sets:['Storm set: 2pc 10% proc 15–25 Nature, 3pc 4% proc +30 energy, 4pc +14 AP','Volcanic set: 3pc 5% proc 30–50 Fire'],
+r:[['Gauntlets of the Sea',205,'85 arm · 7 Agi · 18 SD · 6 Heal · Use: heal 300–500'],
+['Helm of Fire',225,'118 arm · 17 Agi · 10 Sta · 5 FR · Use: fireball'],
 ['Living Shoulders',245,'117 arm · 13 Spi · 8 Sta · 3 NR · 31 Heal · 10 SD'],
 ['Volcanic Leggings',245,'124 arm · 10 Sta · 20 FR · Volcanic set'],
-['Stormshroud Pants',250,'138 arm · 28 Crit · 12 Dodge · Storm set'],
+['Stormshroud Pants',250,'138 arm · 2% crit · 1% dodge · Storm set'],
 ['Living Leggings',260,'142 arm · 25 Spi · 8 Sta · 5 NR · 26 Heal · 9 SD'],
 ['Volcanic Breastplate',260,'148 arm · 11 Sta · 20 FR · Volcanic set'],
-['Stormshroud Armor',260,'163 arm · 28 Crit · 12 Dodge · Storm set'],
-['Stormshroud Shoulders',270,'126 arm · 12 Sta · 14 Crit · 12 Dodge · Storm set'],
+['Stormshroud Armor',260,'163 arm · 2% crit · 1% dodge · Storm set'],
+['Stormshroud Shoulders',270,'126 arm · 12 Sta · 1% crit · 1% dodge · Storm set'],
+['Storm Gauntlets',270,'218 arm · 7 Sta · 18 SP · 1% hit · +3 Lightning damage on hit',1],
 ['Volcanic Shoulders',280,'117 arm · 4 Sta · 13 FrR · Volcanic set'],
 ['Living Breastplate',290,'169 arm · 25 Spi · 10 Sta · 5 NR · 26 Heal · 9 SD'],
-['Stormshroud Gloves',290,'109 arm · 14 Crit · 10 Hit · Storm set'],
-['Shifting Cloak',300,'Epic · 48 arm · 17 Agi · 8 Sta · 12 Dodge'],
-['Molten Helm',0,'Epic · 150 arm · 16 Sta · 29 FR · 12 Dodge',0,1],
-['Molten Belt',0,'Epic · 118 arm · 28 Agi · 16 Sta · 12 FR',0,1],
-['Storm Gauntlets',0,'218 arm · 7 Sta · 18 SP · 10 Hit · +3 Lightning damage on hit',1],
-['Invulnerable Mail',0,'Epic · 404 arm · 20 Sta · 5% proc: immune to melee for 3 sec',1]]},
-{k:'t',name:'Tribal',sub:'Leather for druids and rogues',trainer:'Caryssia Moonhunter (Feralas, Alliance) · Se\'Jib (Stranglethorn Vale, Horde)',sets:['Devilsaur set: 2pc +2% hit','Ironfeather set: 2pc +20 SP'],
-r:[['Wolfshead Helm',200,'109 arm · 10 Spi · Druid: +5 rage / +5 energy on shift'],
+['Stormshroud Gloves',290,'109 arm · 1% crit · 1% hit · Storm set'],
+['Invulnerable Mail',295,'Epic · 404 arm · 20 Sta · 5% proc: immune to melee for 3 sec',1],
+['Shifting Cloak',300,'Epic · 48 arm · 17 Agi · 8 Sta · 1% dodge'],
+['Molten Helm',300,'Epic · 150 arm · 16 Sta · 29 FR · 1% dodge'],
+['Molten Belt',300,'Epic · 118 arm · 28 Agi · 16 Sta · 12 FR']]},
+{k:'t',name:'Tribal',trainer:'Caryssia Moonhunter (Feralas, Alliance) · Se\'Jib (Stranglethorn Vale, Horde)',sets:['Devilsaur set: 2pc +2% hit','Ironfeather set: 2pc +20 SP'],
+r:[['Wolfshead Helm',200,'109 arm · 10 Spi · Druid: +5 rage from Enrage, +5 energy from Shifting Power'],
 ['Feathered Breastplate',225,'146 arm · 24 Spi · 10 Int · 19 SP'],
 ['Chimeric Gloves',240,'87 arm · 8 Sta · 12 ArR · 12 NR'],
 ['Ironfeather Shoulders',245,'117 arm · 20 Int · 8 Spi · 15 SP · Ironfeather set'],
+['Wildthorn Mail',245,'322 arm · 5 Sta · 11 SP · 1% hit',1],
 ['Chimeric Boots',250,'99 arm · 9 Sta · 12 ArR · 12 NR'],
 ['Frostsaber Boots',250,'99 arm · 9 Sta · 12 FR · 12 SR'],
 ['Warbear Harness',250,'158 arm · 27 Sta · 11 Str · 18 Agi'],
@@ -192,34 +191,103 @@ r:[['Wolfshead Helm',200,'109 arm · 10 Spi · Druid: +5 rage / +5 energy on shi
 ['Warbear Woolies',260,'142 arm · 28 Str · 12 Sta · 18 Agi'],
 ['Chimeric Vest',265,'150 arm · 11 Sta · 17 ArR · 17 NR'],
 ['Ironfeather Breastplate',265,'165 arm · 28 Spi · 12 Int · 21 SP · Ironfeather set'],
-['Devilsaur Gauntlets',265,'103 arm · 9 Sta · 28 AP · 14 Crit · Devilsaur set'],
+['Devilsaur Gauntlets',265,'103 arm · 9 Sta · 28 AP · 1% crit · Devilsaur set'],
 ['Frostsaber Gloves',270,'95 arm · 7 Sta · 13 FrR · 13 SR'],
 ['Frostsaber Tunic',290,'158 arm · 12 Sta · 18 FrR · 18 SR'],
 ['Helm of the Great Chief',290,'292 arm · 12 Spi · 30 Heal · 15 SD',1],
-['Devilsaur Leggings',290,'148 arm · 12 Sta · 46 AP · 14 Crit · Devilsaur set'],
+['Devilsaur Leggings',290,'148 arm · 12 Sta · 46 AP · 1% crit · Devilsaur set'],
+['Corehound Boots',295,'Epic · 126 arm · 13 Agi · 10 Sta · 24 FR'],
 ['Hide of the Wild',300,'Epic · 48 arm · 10 Int · 8 Sta · 42 Heal · 14 SD'],
-['Wildthorn Mail',0,'322 arm · 5 Sta · 11 SP · 10 Hit',1],
-['Corehound Boots',0,'Epic · 126 arm · 13 Agi · 10 Sta · 24 FR',0,1],
-['Corehound Belt',0,'Epic · 118 arm · 16 Int · 12 FR · 62 Heal · 21 SD',0,1]]}];
+['Corehound Belt',300,'Epic · 118 arm · 16 Int · 12 FR · 62 Heal · 21 SD']]}];
+
+// New in Forever, for every leatherworker: the patterns ask for no specialization (Wowhead, 24 December 2026)
+const N=[
+{r:[['Black Dragonscale Helm',300,'Epic · 319 arm · 21 Agi · 38 Int · 1% crit · Blackhand Assassin, Blackrock Spire',1],
+['Blue Dragonscale Helm',300,'Epic · 319 arm · 18 Int · 1% hit · 25 SP · Several enemies, The Shaper\'s Terrace',1],
+['Red Dragonscale Leggings',300,'Epic · 344 arm · 31 Int · 20 SP · Crimson Battle Mage, Stratholme',1],
+['Pristine Scorpid Leggings',300,'Epic · 344 arm · 18 Str · 1% crit · 38 SP · Spectral Researcher, Scholomance',1],
+['Living Crown',300,'Epic · 152 arm · 18 Int · 14 Spi · 73 Heal · 25 SD · Warpwood Treant, Dire Maul'],
+['Ironfeather Leggings',300,'Epic · 164 arm · 18 Int · 1% crit · 38 SP · Firebrand Invoker, Blackrock Spire'],
+['Warbear Helm',300,'Epic · 152 arm · 18 Str · 14 Agi · 33 Sta · Eldreth Seether, Dire Maul'],
+['Timbermaw Tunic',300,'Epic · 187 arm · 33 Str · 18 Agi · 1% crit · Blackmaw Druid, Blackmaw Hold'],
+['Dawn Armor',300,'Epic · 187 arm · 37 Agi · 1% crit · 1% hit · Gordok Ogre-Mage, Feralas']]},
+{src:'Rare drop, Hyjal Summit and Barrow Deeps raids',r:[['Eternity Pauldrons',300,'Epic · 312 arm · 21 Sta · 18 Spi · 30 Heal · 10 SD',1],
+['Mourning Handguards',300,'Epic · 260 arm · 21 Agi · 18 Sta · 14 Int',1],
+['Tranquil Wristguards',300,'Epic · 182 arm · 16 Str · 14 Sta · 10 Int',1],
+['Outlaw\'s Collar',300,'Epic · 160 arm · 21 Agi · 31 Sta · 1.5% crit · Head'],
+['Elderwild Pants',300,'Epic · 173 arm · 27 Sta · 24 Spi · 40 Heal · 13 SD'],
+['Elderwild Waistcord',300,'Epic · 111 arm · 21 Sta · 18 Spi · 30 Heal · 10 SD'],
+['Wild Leather Armor Kit',300,'Permanently adds 4 Def and 10 Sta to chest, legs, hands or feet (item level 45 and up)']]},
+{src:'with Cenarion Circle, Aendel Windspear, Silithus',sep:' ',r:[['Scalegut Clenchers',285,'215 arm · 11 Agi · 19 Sta · 5 NR · Friendly',1],
+['Scalegut Belt',290,'193 arm · 14 Agi · 17 Sta · 6 NR · Honored',1],
+['Scalegut Treaders',295,'236 arm · 8 Agi · 8 NR · 38 AP · Honored',1],
+['Broodwatcher\'s Clenchers',285,'215 arm · 20 Spi · 7 NR · 16 Heal · 5 SD · Friendly',1],
+['Broodwatcher\'s Belt',290,'193 arm · 21 Sta · 4 NR · 16 Heal · 5 SD · Honored',1],
+['Broodwatcher\'s Treaders',295,'236 arm · 10 Sta · 4 NR · 43 Heal · 14 SD · Honored',1],
+['Bileblister Claws',285,'103 arm · 19 Sta · 11 Int · 5 NR · Friendly'],
+['Bileblister Girdle',290,'93 arm · 17 Sta · 14 Int · 6 NR · Honored'],
+['Bileblister Boots',295,'114 arm · 8 Spi · 8 NR · 22 SP · Honored'],
+['Hivethrasher\'s Claws',285,'103 arm · 7 Agi · 20 Sta · 7 NR · Friendly'],
+['Hivethrasher\'s Girdle',290,'93 arm · 7 Agi · 21 Sta · 4 NR · Honored'],
+['Hivethrasher\'s Boots',295,'114 arm · 19 Agi · 10 Sta · 4 NR · Honored']]},
+{src:'Aisarra Nightmeadow, Mount Hyjal',p:'Class sets (Spiritcaller, Wildstalker, Grimstitch, Grovekeeper): legs unlock at Friendly with the Guardians of Hyjal, after the quest Friendly Advice. Gloves, shoulders and boots need more reputation and a choice between the three. A pattern costs 1 Seal of Armorcrafting, or Malleable Essence of Nature (8 for legs, 6 for the others). You can wear only one Artisan\'s Tier piece at a time.',r:[
+['Spiritcaller Pants',300,'Epic · 338 arm · 20 Sta · 19 Int · 12 Spi · 9 NR · 1% crit · 22 Heal · 7 SD · Shaman, The Spiritcaller set',1],
+['Spiritcaller Epaulets',300,'Epic · 290 arm · 15 Sta · 14 Int · 12 Spi · 7 NR · 24 Heal · 8 SD · Shaman, The Spiritcaller set',1],
+['Spiritcaller Gauntlets',300,'Epic · 242 arm · 14 Sta · 21 Int · 7 NR · 24 Heal · 8 SD · Shaman, The Spiritcaller set',1],
+['Spiritcaller Greaves',300,'Epic · 266 arm · 14 Sta · 12 Int · 11 Spi · 7 NR · 34 Heal · 11 SD · Shaman, The Spiritcaller set',1],
+['Spiritcaller Leggings',300,'Epic · 338 arm · 18 Str · 19 Sta · 12 Int · 10 NR · 1% crit · 11 SP · Shaman, Spiritcaller\'s Rage set',1],
+['Spiritcaller Spaulders',300,'Epic · 290 arm · 14 Str · 15 Sta · 10 Int · 7 NR · 1% less dodged or parried · 12 SP · Shaman, Spiritcaller\'s Rage set',1],
+['Spiritcaller Grips',300,'Epic · 242 arm · 14 Str · 13 Sta · 10 Int · 7 NR · 0.9% hit · 12 SP · Shaman, Spiritcaller\'s Rage set',1],
+['Spiritcaller Treads',300,'Epic · 266 arm · 13 Str · 10 Sta · 9 Int · 7 NR · 1% crit · 13 SP · Shaman, Spiritcaller\'s Rage set',1],
+['Spiritcaller Kilt',300,'Epic · 338 arm · 20 Sta · 19 Int · 9 NR · 27 SP · Shaman, Spiritcaller\'s Storm set',1],
+['Spiritcaller Mantle',300,'Epic · 290 arm · 15 Sta · 13 Int · 7 NR · 1% crit · 12 SP · Shaman, Spiritcaller\'s Storm set',1],
+['Spiritcaller Gloves',300,'Epic · 242 arm · 14 Sta · 12 Int · 11 Spi · 7 NR · 0.9% hit · 13 SP · Shaman, Spiritcaller\'s Storm set',1],
+['Spiritcaller Boots',300,'Epic · 266 arm · 14 Sta · 11 Int · 7 NR · 25 SP · Shaman, Spiritcaller\'s Storm set',1],
+['Wildstalker\'s Legguards',300,'Epic · 338 arm · 20 Agi · 18 Sta · 18 Int · 9 NR · 1% crit · Hunter, Wildstalker set',1],
+['Wildstalker\'s Spaulders',300,'Epic · 290 arm · 22 Agi · 10 Sta · 6 Int · 7 NR · 1% crit · Hunter, Wildstalker set',1],
+['Wildstalker\'s Gauntlets',300,'Epic · 242 arm · 13 Agi · 11 Sta · 12 Int · 7 Spi · 7 NR · 1% crit · Hunter, Wildstalker set',1],
+['Wildstalker\'s Greaves',300,'Epic · 266 arm · 15 Agi · 11 Sta · 10 Int · 12 Spi · 7 NR · 0.9% hit · Hunter, Wildstalker set',1],
+['Grimstitch Pants',300,'Epic · 162 arm · 16 Str · 19 Agi · 19 Sta · 9 NR · 1.5% hit · Rogue, Grimstitch set',0],
+['Grimstitch Spaulders',300,'Epic · 138 arm · 9 Str · 16 Agi · 16 Sta · 7 NR · 1% crit · Rogue, Grimstitch set',0],
+['Grimstitch Gloves',300,'Epic · 115 arm · 10 Str · 13 Agi · 15 Sta · 7 NR · 1% crit · Rogue, Grimstitch set',0],
+['Grimstitch Boots',300,'Epic · 127 arm · 21 Agi · 14 Sta · 7 NR · 1.1% hit · Rogue, Grimstitch set',0],
+['Grovekeeper Trousers',300,'Epic · 162 arm · 20 Sta · 19 Int · 13 Spi · 9 NR · 21 SP · Druid, Grovekeeper Eclipse set',0],
+['Grovekeeper Shoulderpads',300,'Epic · 138 arm · 14 Sta · 16 Int · 7 NR · 13 SP · 5 spell pierce · Druid, Grovekeeper Eclipse set',0],
+['Grovekeeper Grips',300,'Epic · 115 arm · 15 Sta · 14 Int · 7 NR · 20 SP · Druid, Grovekeeper Eclipse set',0],
+['Grovekeeper Stompers',300,'Epic · 127 arm · 14 Sta · 12 Int · 11 Spi · 7 NR · 0.9% hit · 13 SP · Druid, Grovekeeper Eclipse set',0],
+['Grovekeeper Legguards',300,'Epic · 162 arm · 20 Sta · 19 Int · 16 Spi · 9 NR · 33 Heal · 11 SD · Druid, Grovekeeper Raiment set',0],
+['Grovekeeper Pauldrons',300,'Epic · 138 arm · 14 Sta · 12 Int · 11 Spi · 7 NR · 24 Heal · 8 SD · 4 mp5 · Druid, Grovekeeper Raiment set',0],
+['Grovekeeper Handguards',300,'Epic · 115 arm · 15 Sta · 13 Int · 7 Spi · 7 NR · 1% crit · 14 Heal · 5 SD · Druid, Grovekeeper Raiment set',0],
+['Grovekeeper Boots',300,'Epic · 127 arm · 14 Sta · 21 Int · 7 NR · 24 Heal · 8 SD · Druid, Grovekeeper Raiment set',0],
+['Grovekeeper Kilt',300,'Epic · 162 arm · 18 Str · 14 Agi · 21 Sta · 16 Int · 10 NR · Druid, Grovekeeper Ferocity set',0],
+['Grovekeeper Mantle',300,'Epic · 138 arm · 15 Str · 8 Agi · 18 Sta · 12 Int · 7 NR · Druid, Grovekeeper Ferocity set',0],
+['Grovekeeper Mitts',300,'Epic · 115 arm · 12 Str · 14 Agi · 15 Sta · 11 Int · 7 NR · Druid, Grovekeeper Ferocity set',0],
+['Grovekeeper Sandals',300,'Epic · 127 arm · 11 Str · 18 Agi · 14 Sta · 7 Int · 7 NR · Druid, Grovekeeper Ferocity set',0],
+['Grovekeeper Leggings',300,'Epic · 162 arm · 19 Str · 15 Agi · 22 Sta · 9 NR · 7 Def · Druid, Grovekeeper Rage set',0],
+['Grovekeeper Spaulders',300,'Epic · 138 arm · 13 Str · 8 Agi · 22 Sta · 7 NR · 7 Def · Druid, Grovekeeper Rage set',0],
+['Grovekeeper Gauntlets',300,'Epic · 115 arm · 15 Str · 18 Sta · 7 NR · 0.9% less dodged or parried · 7 Def · Druid, Grovekeeper Rage set',0],
+['Grovekeeper Treads',300,'Epic · 127 arm · 15 Str · 18 Sta · 7 NR · 0.7% hit · 7 Def · Druid, Grovekeeper Rage set',0]]}];
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const lvl=n=>!n?'x':n<=245?'g':n<=275?'y':'o';
+const lvl=n=>n<=245?'g':n<=275?'y':'o';
 const url=n=>'https://www.wowhead.com/forever/search?q='+encodeURIComponent(n);
-const on={g:1,y:1,o:1,x:1};let mail=false,only='all';
+const on={g:1,y:1,o:1};let mail=false,only='all';
 const wrap=document.getElementById('wrap'),q=document.getElementById('q'),cnt=document.getElementById('cnt');
 
-const card=([n,s,st,m,u])=>{const l=lvl(s);
- const stats=esc(st).replace(/^Epic/,'<span class="ep">Epic</span>');
+const tag={d:'Dragonscale',e:'Elemental',t:'Tribal',n:'No specialization'};
+const card=([n,s,st,m,k])=>{const stats=esc(st).replace(/^Epic/,'<span class="ep">Epic</span>');
  return `<a class="rc" href="${url(n)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(n)} on Wowhead">
- <div class="rn"><span>${esc(n)}${m?'<i>mail</i>':''}${u?' †':''}</span><span class="b ${l}">${s||'–'}</span></div>
- <div class="rs">${stats}</div></a>`};
+ <span class="rn">${k==='n'?'<i class="new">new recipe</i>':''}<span>${esc(n)}</span>${m?'<i>mail</i>':''}</span><span class="rs">${stats}</span><span class="b ${lvl(s)}">${s}</span></a>`};
 
-const draw=()=>{const t=q.value.trim().toLowerCase();let shown=0;
- wrap.classList.toggle('one',only!=='all');wrap.innerHTML=S.filter(x=>only==='all'||x.k===only).map(sp=>{const rows=sp.r.filter(r=>on[lvl(r[1])]&&(!mail||r[3])&&(!t||(r[0]+' '+r[2]).toLowerCase().includes(t)));shown+=rows.length;
- return `<section class="col ${sp.k}"><div class="ch"><h2>${sp.name}</h2><span>${sp.sub}</span></div>
- <div class="list">${rows.length?rows.map(card).join(''):'<div class="empty">No recipes match these filters.</div>'}</div>
- <div class="foot">${sp.sets.map(x=>esc(x)).join('<br>')}<br><b>Trainer:</b> ${esc(sp.trainer)}</div></section>`}).join('');
- cnt.textContent=shown+' of '+S.reduce((a,s)=>a+s.r.length,0)+' recipes'};
+// lowest skill first; draw() divides them per specialization
+const all=[...S.flatMap(g=>g.r.map(([n,s,st,m])=>[n,s,st,m,g.k])),
+ ...N.flatMap(g=>g.r.map(([n,s,st,m])=>[n,s,st+(g.src?(g.sep||' · ')+g.src:''),m,'n']))].sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0]));
+document.getElementById('info').insertAdjacentHTML('beforeend',S.map(g=>`<p><b>${g.name}</b> · ${g.sets.map(esc).join(' · ')}<br>Trainer: ${esc(g.trainer)}</p>`).join('')+N.filter(g=>g.p).map(g=>`<p>${esc(g.p)}</p>`).join(''));
+
+const draw=()=>{const t=q.value.trim().toLowerCase();
+ const rows=all.filter(r=>(only==='all'||r[4]===only)&&on[lvl(r[1])]&&(!mail||r[3])&&(!t||(r[0]+' '+r[2]+' '+tag[r[4]]+(r[4]==='n'?' new recipe':'')).toLowerCase().includes(t)));
+ wrap.innerHTML=Object.keys(tag).map(k=>[k,rows.filter(r=>r[4]===k)]).filter(([,g])=>g.length).map(([k,g])=>`<section aria-label="${tag[k]}"><div class="gh ${k}"><h2>${tag[k]}</h2><span>${g.length} recipe${g.length===1?'':'s'}</span></div>${g.map(card).join('')}</section>`).join('')||'<div class="empty">No recipes match these filters.</div>';
+ cnt.textContent=rows.length+' of '+all.length+' recipes'};
 
 document.getElementById('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  const k=b.dataset.l;on[k]=on[k]?0:1;b.setAttribute('aria-pressed',on[k]?'true':'false');draw()});
