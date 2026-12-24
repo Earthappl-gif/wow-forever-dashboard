@@ -103,13 +103,16 @@ html{scroll-padding-top:170px}
 
 <style>
 .wrap{padding:14px var(--side) 8px}
-.list{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 8px;overflow:hidden}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 8px}
+.list section:first-child .gh{border-radius:11px 11px 0 0}
 .rc{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr) 44px;gap:2px 14px;align-items:center;text-decoration:none;padding:9px 8px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;transition:background .15s,border-color .15s}
 .rc:hover,.rc:focus-visible{background:light-dark(#fdebb8,#4a3514);border-color:var(--gold)}
 .rc:hover .rn>span,.rc:focus-visible .rn>span{color:var(--gold)}
 .rc:last-child{border-bottom:0}
 .rn{font-weight:600;font-size:14px;line-height:1.3}
-.rn i{font-style:normal;font-size:12px;color:var(--gold);margin-left:4px;white-space:nowrap}.rn .new{color:light-dark(#2f7d1c,#7ed957)}
+.rn i{font-style:normal;font-size:12px;color:var(--gold);margin-left:4px;white-space:nowrap}.rn .new{color:light-dark(#2f7d1c,#7ed957);margin:0 6px 0 0}
+/* room beside the list: the label stands in the left margin, in front of the row */
+@media(min-width:1260px){.rc{position:relative}.rn .new{position:absolute;right:calc(100% + 18px);top:50%;transform:translateY(-50%);margin:0}}
 .b{font:600 12px/1.5 Inter,sans-serif;padding:2px 8px;border-radius:5px;text-align:center;font-variant-numeric:tabular-nums}
 .b.g{background:var(--g-bg);color:var(--g-ink)}.b.y{background:var(--y-bg);color:var(--y-ink)}.b.o{background:var(--o-bg);color:var(--o-ink)}
 .gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 -8px;padding:10px 16px;color:#fff}
@@ -274,7 +277,7 @@ const wrap=document.getElementById('wrap'),q=document.getElementById('q'),cnt=do
 const tag={d:'Dragonscale',e:'Elemental',t:'Tribal',n:'No specialization'};
 const card=([n,s,st,m,k])=>{const stats=esc(st).replace(/^Epic/,'<span class="ep">Epic</span>');
  return `<a class="rc" href="${url(n)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(n)} on Wowhead">
- <span class="rn"><span>${esc(n)}</span>${m?'<i>mail</i>':''}${k==='n'?'<i class="new">new recipe</i>':''}</span><span class="rs">${stats}</span><span class="b ${lvl(s)}">${s}</span></a>`};
+ <span class="rn">${k==='n'?'<i class="new">new recipe</i>':''}<span>${esc(n)}</span>${m?'<i>mail</i>':''}</span><span class="rs">${stats}</span><span class="b ${lvl(s)}">${s}</span></a>`};
 
 // lowest skill first; draw() divides them per specialization
 const all=[...S.flatMap(g=>g.r.map(([n,s,st,m])=>[n,s,st,m,g.k])),
