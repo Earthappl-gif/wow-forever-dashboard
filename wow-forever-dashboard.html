@@ -258,8 +258,9 @@ Kwark Tas</textarea></label>
   <p class="note" id="bkMsg" role="status"></p>
 </section>
 <section class="mkt" id="mkt" data-page="market" hidden>
-  <h2>Best leatherworking craft right now</h2>
+  <h2 id="mktTitle">Best leatherworking craft right now</h2>
   <p class="sub" id="mktSub">Loading Auction House prices…</p>
+  <label class="lbl">Profession<select id="mktProf"></select></label>
   <div id="mktBest"></div>
   <span class="lbl">Auction House</span>
   <div class="chips" id="mktFaction" role="group" aria-label="Auction House"></div>
@@ -1207,27 +1208,49 @@ if (window.WOWF_DATA) {
     if (Date.now() - used >= 5 * 6e4 && location.hash !== '#ah' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) location.reload();
   }, 3e4);
 
-  // ---------- Auction House: best leatherworking craft ----------
+  // ---------- Auction House: best craft per profession ----------
   {
     const U = 'https://umbralmarket.com/api/forever/v1';
     // Reagents sold by trade-goods vendors (copper, WoW Classic prices). Used when they are cheaper than the AH or not listed.
     const VENDOR = { 2320:10, 2321:100, 4291:500, 8343:2000, 14341:5000, 4289:50,
       // Bleach and dyes: red, green, blue, yellow, gray, black, orange, purple, pink
-      2324:25, 2604:50, 2605:100, 6260:50, 4341:500, 4340:350, 2325:1000, 6261:1000, 4342:2500, 10290:2500 };
-    const VENDOR_NAMES = { 2320: 'Coarse Thread', 2321: 'Fine Thread', 4291: 'Silken Thread', 8343: 'Heavy Silken Thread', 14341: 'Rune Thread', 4289: 'Salt', 2324: 'Bleach', 2604: 'Red Dye', 2605: 'Green Dye', 6260: 'Blue Dye', 4341: 'Yellow Dye', 4340: 'Gray Dye', 2325: 'Black Dye', 6261: 'Orange Dye', 4342: 'Purple Dye', 10290: 'Pink Dye' };
-    const cache = { get(k, maxAge){ try { const v = JSON.parse(localStorage.getItem('wowf_m_'+k)); return v && Date.now() - v.t < maxAge ? v.d : null; } catch(e){ return null; } },
-                    set(k, d){ try { localStorage.setItem('wowf_m_'+k, JSON.stringify({ t: Date.now(), d })); } catch(e){} } };
+      2324:25, 2604:50, 2605:100, 6260:50, 4341:500, 4340:350, 2325:1000, 6261:1000, 4342:2500, 10290:2500,
+      // Vials: empty, leaded, crystal, imbued. Then weak, strong and elemental flux, coal, hot and soothing spices
+      3371:4, 3372:40, 8925:500, 18256:6000, 2880:100, 3466:2000, 18567:150000, 3857:500, 2692:40, 3713:160,
+      // Copper Rod, Wooden Stock, Heavy Stock, Engineer's Ink
+      6217:124, 4399:200, 4400:2000, 10647:2000 };
+    const VENDOR_NAMES = { 2320: 'Coarse Thread', 2321: 'Fine Thread', 4291: 'Silken Thread', 8343: 'Heavy Silken Thread', 14341: 'Rune Thread', 4289: 'Salt', 2324: 'Bleach', 2604: 'Red Dye', 2605: 'Green Dye', 6260: 'Blue Dye', 4341: 'Yellow Dye', 4340: 'Gray Dye', 2325: 'Black Dye', 6261: 'Orange Dye', 4342: 'Purple Dye', 10290: 'Pink Dye',
+      3371: 'Empty Vial', 3372: 'Leaded Vial', 8925: 'Crystal Vial', 18256: 'Imbued Vial', 2880: 'Weak Flux', 3466: 'Strong Flux', 18567: 'Elemental Flux', 3857: 'Coal', 2692: 'Hot Spices', 3713: 'Soothing Spices', 6217: 'Copper Rod', 4399: 'Wooden Stock', 4400: 'Heavy Stock', 10647: "Engineer's Ink" };
+    const kept = {};   // also in memory, so a full browser storage does not mean loading everything again at every click
+    const cache = { get(k, maxAge){ try { const v = kept[k] ||= JSON.parse(localStorage.getItem('wowf_m_'+k)); return v && Date.now() - v.t < maxAge ? v.d : null; } catch(e){ return null; } },
+                    set(k, d){ kept[k] = { t: Date.now(), d }; try { localStorage.setItem('wowf_m_'+k, JSON.stringify(kept[k])); } catch(e){} } };
+    // Copies from when this page only knew leatherworking
+    try { for (const k of Object.keys(localStorage)) if (k === 'wowf_m_recipes' || k.startsWith('wowf_m_prices_')) localStorage.removeItem(k); } catch(e){}
     const getJ = async u => { const r = await fetch(U + u); if (!r.ok) throw new Error('error ' + r.status); return r.json(); };
     const g = c => { if (c == null) return '–'; const neg = c < 0; c = Math.abs(Math.round(c)); const gold = Math.floor(c/10000), sil = Math.floor(c/100)%100, cop = c%100; return (neg?'-':'') + (gold ? gold+'g ' : '') + (gold||sil ? sil+'s' : cop+'c'); };
     const chars = (window.WOWF_DATA.chars || []).filter(c => c.prof);
     const facOf = c => String(c.prof?.faction?.type || '').toLowerCase();
     let faction = store.get('m_faction') || facOf(chars[0] || {}) || 'horde';
-    // 'known' = recipes a character has learned, '1' = skill is high enough, '0' = all
-    const known = new Set(chars.flatMap(c => (c.profs?.primaries || []).filter(x => /leatherworking/i.test(nm(x.profession))).flatMap(x => (x.tiers || []).flatMap(t => (t.known_recipes || []).map(r => r.name)))));
-    let show = store.get('m_show') || (known.size ? 'known' : '1');
+    // Professions as Umbral Market names them, with the highest skill and the learned recipes of your characters
+    const PROFS = { alchemy: 'Alchemy', blacksmithing: 'Blacksmithing', cooking: 'Cooking', enchanting: 'Enchanting', engineering: 'Engineering', 'first-aid': 'First Aid', fishing: 'Fishing', herbalism: 'Herbalism', leatherworking: 'Leatherworking', mining: 'Mining', skinning: 'Skinning', tailoring: 'Tailoring' };
+    const mineIn = Object.fromEntries(Object.entries(PROFS).map(([k, label]) => {
+      const is = n => String(n || '').toLowerCase() === label.toLowerCase();
+      let skill = 0; const known = new Set();
+      for (const c of chars) {
+        for (const x of profRows(c.profs)) if (is(x.name)) skill = Math.max(skill, Number(x.cur) || 0);
+        for (const x of [...(c.profs?.primaries || []), ...(c.profs?.secondaries || [])]) if (is(nm(x.profession))) for (const t of x.tiers || []) for (const r of t.known_recipes || []) known.add(r.name);
+      }
+      return [k, { skill, known }];
+    }));
+    let prof = store.get('m_prof'); if (!Object.hasOwn(PROFS, prof)) prof = 'leatherworking';
+    // 'known' = recipes a character has learned, '1' = skill is high enough, '0' = all. A profession only offers what fits it.
+    const shows = () => [mineIn[prof].known.size && 'known', mineIn[prof].skill && '1', '0'].filter(Boolean);
+    const showNow = () => { const s = store.get('m_show'); return shows().includes(s) ? s : shows()[0]; };
     const minProfit = () => Number(store.get('m_min')) || 5;
-    let lwSkill = 0;
-    for (const c of chars) for (const x of profRows(c.profs)) if (/leatherworking/i.test(x.name)) lwSkill = Math.max(lwSkill, Number(x.cur) || 0);
+    const own = Object.keys(PROFS).filter(k => mineIn[k].skill), others = Object.keys(PROFS).filter(k => !mineIn[k].skill);
+    const profOpts = l => l.map(k => `<option value="${k}">${PROFS[k]}${mineIn[k].skill ? ' (skill ' + esc(mineIn[k].skill) + ')' : ''}</option>`).join('');
+    $('mktProf').innerHTML = own.length && others.length ? `<optgroup label="Your characters">${profOpts(own)}</optgroup><optgroup label="Other professions">${profOpts(others)}</optgroup>` : profOpts(own.concat(others));
+    $('mktProf').value = prof;
     $('mkt').hidden = false;
 
     // From the cache, or loaded again when that is too old. If Umbral Market is down, the old copy is better than nothing.
@@ -1236,17 +1259,19 @@ if (window.WOWF_DATA) {
       try { const d = await get(); cache.set(key, d); return d; }
       catch (e) { const old = cache.get(key, Infinity); if (old) return old; throw e; }
     };
-    let turn = 0;   // only the newest choice of Auction House or recipes may draw
+    let turn = 0;   // only the newest choice of profession, Auction House or recipes may draw
     async function load(){
       const mine = ++turn, fac = faction;
       const houses = await fresh('houses', 864e5, () => getJ('/houses?region=eu'));
       const set = (houses.sets || []).find(x => String(x.ruleset).toLowerCase() === 'pvp' || String(x.label).toLowerCase() === 'pvp');
       if (!set) throw new Error('No PvP auction house found');
-      const rec = await fresh('recipes', 864e5, async () => {
-        const r = await getJ('/recipes?profession=leatherworking');
-        return { list: r.recipes.filter(x => x.product).map(x => ({ name: x.name, product: x.product, qty: x.qty || 1, reagents: x.reagents, skill: x.skill, yellow: x.yellow, taught: (x.taught_by || []).length > 0 })), item_url: r.item_url };
+      const rec = await fresh('allrecipes', 864e5, async () => {
+        const r = await getJ('/recipes');
+        const unsold = {};   // recipes that make no item, such as enchants put straight on gear
+        for (const x of r.recipes) if (!x.product) unsold[x.profession] = (unsold[x.profession] || 0) + 1;
+        return { unsold, list: r.recipes.filter(x => x.product).map(x => ({ prof: x.profession, name: x.name, product: x.product, qty: x.qty || 1, reagents: x.reagents, skill: x.skill, yellow: x.yellow, taught: (x.taught_by || []).length > 0 })), item_url: r.item_url };
       });
-      const pr = await fresh('prices_' + set.set + '_' + fac, 36e5, async () => {
+      const pr = await fresh('allprices_' + set.set + '_' + fac, 36e5, async () => {
         const h = await getJ(`/items?region=eu&set=${encodeURIComponent(set.set)}&faction=${encodeURIComponent(fac)}`);
         const col = Object.fromEntries(h.fields.map((n, i) => [n, i]));
         const need = new Set();
@@ -1259,7 +1284,8 @@ if (window.WOWF_DATA) {
     }
 
     function render(rec, pr){
-      const it = pr.items;
+      const it = pr.items, { skill: mySkill, known } = mineIn[prof], show = showNow();
+      $('mktTitle').textContent = `Best ${PROFS[prof].toLowerCase()} craft right now`;
       // Careful on both sides: sell for the lowest listing when that is under the average, and buy for the average
       // unless even the lowest listing costs more. One cheap or dear listing then never makes a craft look too good.
       const seen = id => [it[id]?.mkt, it[id]?.minp].filter(x => x > 0);
@@ -1267,41 +1293,47 @@ if (window.WOWF_DATA) {
       const unit = id => { const a = seen(id).length ? Math.max(...seen(id)) : null; const v = VENDOR[id]; if (v != null && (a == null || v < a)) return v; return a; };
       const rows = [], unpriced = [];   // unpriced: recipes with a material that has no price
       for (const r of rec.list) {
+        const me = mineIn[r.prof]; if (!me) continue;
         const sell = sellPrice(r.product);
         if (!sell) continue;
         let cost = 0; const missing = [];
         for (const [id, n] of r.reagents) { const u = unit(id); if (u == null) missing.push(id); else cost += u * n; }
         const need = r.skill ?? r.yellow ?? null;
-        const can = lwSkill > 0 && (r.skill == null ? (r.yellow == null || lwSkill >= r.yellow - 25) : lwSkill >= r.skill);
-        if (missing.length) { unpriced.push({ ...r, known: known.has(r.name), can, missing, name: it[r.product]?.n || r.name }); continue; }
-        rows.push({ ...r, known: known.has(r.name), sell: sell * r.qty, cost, profit: sell * r.qty * 0.95 - cost, spd: it[r.product]?.spd, listed: it[r.product]?.qty, name: it[r.product]?.n || r.name, need, can });
+        const can = me.skill > 0 && (r.skill == null ? (r.yellow == null || me.skill >= r.yellow - 25) : me.skill >= r.skill);
+        if (missing.length) { unpriced.push({ ...r, known: me.known.has(r.name), can, missing, name: it[r.product]?.n || r.name }); continue; }
+        rows.push({ ...r, known: me.known.has(r.name), sell: sell * r.qty, cost, profit: sell * r.qty * 0.95 - cost, spd: it[r.product]?.spd, listed: it[r.product]?.qty, name: it[r.product]?.n || r.name, need, can });
       }
-      const fits = r => show === '0' || (show === 'known' ? r.known : r.can);
+      const fits = r => r.prof === prof && (show === '0' || (show === 'known' ? r.known : r.can));
       const shown = rows.filter(r => r.profit > 0 && fits(r)).sort((a, b) => b.profit - a.profit).slice(0, 15);
       const sold = rows.filter(r => r.profit > 0 && fits(r) && (r.spd || 0) >= 1).sort((a, b) => b.profit - a.profit)[0];
       const top = sold || shown[0];
       const link = id => esc(String(rec.item_url || 'https://umbralmarket.com/forever/item/{id}').replace('{id}', id));
       $('mktBest').innerHTML = top
-        ? `<div class="best"><div><small class="note">Best pick right now${sold ? ' (sells at least once a day)' : ''}</small><br><b>${whA(top.product, esc(top.name))}</b></div><div><small class="note">Profit each</small><br><b>${esc(g(top.profit))}</b></div><div class="note">Sells for ${esc(g(top.sell))}, materials ${esc(g(top.cost))}${top.spd != null ? ', about ' + esc(Number(top.spd).toFixed(1)) + ' sold per day in the EU' : ''}.</div></div>`
+        ? `<div class="best"><div><small class="note">Best pick right now${sold ? ' (sells at least once a day)' : ''}</small><br><b>${whA(top.product, esc(top.name))}${top.qty > 1 ? ' × ' + esc(top.qty) : ''}</b></div><div><small class="note">Profit each</small><br><b>${esc(g(top.profit))}</b></div><div class="note">Sells for ${esc(g(top.sell))}, materials ${esc(g(top.cost))}${top.spd != null ? ', about ' + esc(Number(top.spd).toFixed(1)) + ' sold per day in the EU' : ''}.</div></div>`
         : '<p class="note">No craft in this list makes a profit right now.</p>';
-      $('mktRows').innerHTML = shown.map(r => `<tr><td><a href="${link(r.product)}"${wh(r.product)}>${esc(r.name)}</a>${r.known || !r.taught ? '' : ' <span class="note">(pattern needed)</span>'}<span class="note pm">Sells for ${esc(g(r.sell))}, materials ${esc(g(r.cost))}</span><details class="mats"><summary>Materials</summary>${r.reagents.map(([id, n]) => `<span>${esc(n)} × ${whA(id, esc(it[id]?.n || VENDOR_NAMES[id] || 'Item ' + id))}, ${esc(g(unit(id) * n))}</span>`).join('')}</details><button type="button" class="lnk note" data-ah="${esc(r.product)}" aria-label="Price history of ${esc(r.name)}">Price history</button></td><td class="${r.profit >= 0 ? 'pos' : 'neg'}">${esc(g(r.profit))}</td><td class="hm">${esc(g(r.sell))}</td><td class="hm">${esc(g(r.cost))}</td><td>${r.spd == null ? '–' : r.spd < 0.05 ? 'almost none' : esc(Number(r.spd).toFixed(1))}</td><td class="hm">${esc(r.listed ?? 0)}</td><td class="hm">${esc(r.need ?? '–')}</td></tr>`).join('')
-        || '<tr><td colspan="7" class="note">No profitable craft here right now. Try "All recipes" or another Auction House.</td></tr>';
+      $('mktRows').innerHTML = shown.map(r => `<tr><td><a href="${link(r.product)}"${wh(r.product)}>${esc(r.name)}</a>${r.qty > 1 ? ' × ' + esc(r.qty) : ''}${r.known || !r.taught ? '' : ' <span class="note">(recipe not learned)</span>'}<span class="note pm">Sells for ${esc(g(r.sell))}, materials ${esc(g(r.cost))}</span><details class="mats"><summary>Materials</summary>${r.reagents.map(([id, n]) => `<span>${esc(n)} × ${whA(id, esc(it[id]?.n || VENDOR_NAMES[id] || 'Item ' + id))}, ${esc(g(unit(id) * n))}</span>`).join('')}</details><button type="button" class="lnk note" data-ah="${esc(r.product)}" aria-label="Price history of ${esc(r.name)}">Price history</button></td><td class="${r.profit >= 0 ? 'pos' : 'neg'}">${esc(g(r.profit))}</td><td class="hm">${esc(g(r.sell))}</td><td class="hm">${esc(g(r.cost))}</td><td>${r.spd == null ? '–' : r.spd < 0.05 ? 'almost none' : esc(Number(r.spd).toFixed(1))}</td><td class="hm">${esc(r.listed ?? 0)}</td><td class="hm">${esc(r.need ?? '–')}</td></tr>`).join('')
+        || `<tr><td colspan="7" class="note">No profitable craft here right now. Try ${show === '0' ? '' : '"All recipes" or '}another Auction House.</td></tr>`;
       const age = Math.floor((Date.now() - pr.at) / 36e5), old = age >= 2;   // Umbral Market did not answer
       $('mktSub').innerHTML = (old ? `<span class="warn">These prices are old, from ${age < 48 ? age + ' hours' : Math.floor(age / 24) + ' days'} ago: Umbral Market does not answer.</span> <button type="button" class="lnk" data-again>Try again</button> ` : '') + esc(`${pr.label || 'PvP'} ruleset, ${faction === 'neutral' ? 'Blackwater (neutral)' : faction[0].toUpperCase() + faction.slice(1)} Auction House, prices loaded at ${new Date(pr.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Profit = sale price minus 5% AH cut minus materials bought on the AH.`);
-      $('mktNote').innerHTML = 'Your highest Leatherworking skill: ' + esc(lwSkill || 'unknown') + '. "(pattern needed)" means your characters have not learned the recipe yet. Thread, salt and dye use vendor prices. The sale price is the lowest listing when that is below the average, and materials count at their average price or more. "Sold per day" is a region-wide estimate. Prices refresh once an hour. <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>';
+      $('mktNote').innerHTML = (mySkill ? `Your highest ${PROFS[prof]} skill: ${esc(mySkill)}.` : `None of your characters on this page has ${PROFS[prof]}, so all recipes are shown.`) + ' "(recipe not learned)" means your characters have not learned the recipe yet. Materials that vendors always sell, such as thread, dye, vials and flux, never count for more than the vendor price. The sale price is the lowest listing when that is below the average, and materials count at their average price or more. "Sold per day" is a region-wide estimate. Prices refresh once an hour. <a href="https://umbralmarket.com/forever">Data by Umbral Market</a>';
+      if (prof === 'alchemy') $('mktNote').innerHTML += '<br>Transmutes can have a cooldown, so check how often you can make one.';
+      const un = rec.unsold[prof];
+      if (un) $('mktNote').innerHTML += `<br>${un === 1 ? 'One recipe makes' : esc(un) + ' recipes make'} nothing you can put on the Auction House${prof === 'enchanting' ? ' (enchants cast straight on gear)' : ''}, so ${un === 1 ? 'it is' : 'they are'} left out.`;
       const left = unpriced.filter(fits);
       if (left.length) $('mktNote').innerHTML += `<br>Not in this list, because a material is not for sale right now: ${left.slice(0, 12).map(r => `${whA(r.product, esc(r.name))} (${r.missing.map(id => whA(id, 'missing material')).join(', ')})`).join(', ')}${left.length > 12 ? ` and ${left.length - 12} more` : ''}.`;
       $('mktFaction').innerHTML = ['horde','alliance','neutral'].map(f => `<button data-f="${f}" aria-pressed="${f === faction}">${f === 'neutral' ? 'Blackwater' : f[0].toUpperCase() + f.slice(1)}</button>`).join('');
-      $('mktFilter').innerHTML = [known.size && ['known', 'Recipes I know (' + known.size + ')'], ['1', 'My skill is high enough'], ['0', 'All recipes']].filter(Boolean).map(([k, l]) => `<button data-m="${k}" aria-pressed="${k === show}">${l}</button>`).join('');
-      // Craft-now alert: a recipe you know, that really sells, with at least the profit you set.
+      const label = { known: 'Recipes I know (' + known.size + ')', 1: 'My skill is high enough', 0: 'All recipes' };
+      $('mktFilter').innerHTML = shows().map(k => `<button data-m="${k}" aria-pressed="${k === show}">${label[k]}</button>`).join('');
+      // Craft-now alert, for every profession whichever one is picked: a recipe you know, that really sells, with at least the profit you set.
       const min = minProfit();
-      const hot = rows.filter(r => (known.size ? r.known : r.can) && (r.spd || 0) >= 1 && r.profit >= min * 10000).sort((a, b) => b.profit - a.profit);
+      const hot = rows.filter(r => (mineIn[r.prof].known.size ? r.known : r.can) && (r.spd || 0) >= 1 && r.profit >= min * 10000).sort((a, b) => b.profit - a.profit);
       setAlerts('craft', (old ? [] : hot).slice(0, 3).map(r => `<b>Craft now: ${whA(r.product, esc(r.name))}</b><span>${esc(g(r.profit))} profit each.<span class="hm"> Sells for ${esc(g(r.sell))}, materials ${esc(g(r.cost))}, about ${esc(Number(r.spd).toFixed(1))} sold per day.</span></span><a href="#market">Open the market</a>`));
-      $('mktAlert').textContent = old ? 'No alerts while the prices are old.' : hot.length ? hot.length + (hot.length === 1 ? ' recipe' : ' recipes') + ' you know ' + (hot.length === 1 ? 'reaches' : 'reach') + ' this now. The best ' + (hot.length > 3 ? 'three show' : hot.length === 1 ? 'one shows' : 'ones show') + ' on Home.' : 'No recipe you know reaches this now, counting only items that sell at least once a day.';
+      $('mktAlert').textContent = old ? 'No alerts while the prices are old.' : hot.length ? hot.length + (hot.length === 1 ? ' recipe' : ' recipes') + ' you know, in all your professions, ' + (hot.length === 1 ? 'reaches' : 'reach') + ' this now. The best ' + (hot.length > 3 ? 'three show' : hot.length === 1 ? 'one shows' : 'ones show') + ' on Home.' : 'No recipe you know reaches this now, counting only items that sell at least once a day.';
     }
 
     $('mktFaction').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; faction = b.dataset.f; store.set('m_faction', faction); run(); });
-    $('mktFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show = b.dataset.m; store.set('m_show', show); run(); });
+    $('mktFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; store.set('m_show', b.dataset.m); run(); });
+    $('mktProf').addEventListener('change', () => { prof = $('mktProf').value; store.set('m_prof', prof); run(); });
     $('mktMin').value = minProfit();
     $('mktMin').addEventListener('change', () => { const v = parseFloat($('mktMin').value); if (v > 0) store.set('m_min', String(v)); $('mktMin').value = minProfit(); run(); });
     function run(){

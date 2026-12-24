@@ -1,6 +1,6 @@
 # WoW Forever dashboard
 
-One page that shows your World of Warcraft: Forever characters (EU) and the most profitable leatherworking crafts on the Auction House right now.
+One page that shows your World of Warcraft: Forever characters (EU) and the most profitable crafts on the Auction House right now.
 
 ## What it shows
 
@@ -16,7 +16,7 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 - Gold (Gold tab): type in your gold and get a graph. Blizzard doesn't share gold, so it can't fill in by itself. Kept in your browser only. **Save a backup** on this tab puts everything you typed by hand (gold, watchlist, officer notes, recruits, linked alts, Keep list) in one file, and **Restore a backup** adds it to another browser. Anyone who has the file can read it.
 - How old the data is, at the top of every page that shows it, with a warning when the refresh seems to have stopped (after 60 minutes, or 30 on your PC). The page reloads itself once you have not touched it for 5 minutes, and keeps your filters and place.
 - Alerts (Home): a recipe you know that makes at least the profit you set, and items on your watchlist that pass your price. The watchlist and price history (24 hours to since launch) are on the Auction House tab, kept in your browser only.
-- "Best leatherworking craft right now": every leatherworking recipe ranked by profit (sale price minus the 5% AH cut minus materials), for the Horde, Alliance or Blackwater Auction House on the PvP ruleset. Prices: [Data by Umbral Market](https://umbralmarket.com/forever), refreshed hourly from Blizzard.
+- "Best craft right now": pick any profession in the dropdown (your characters' own come first) and see its recipes ranked by profit (sale price minus the 5% AH cut minus materials), for the Horde, Alliance or Blackwater Auction House on the PvP ruleset. Prices: [Data by Umbral Market](https://umbralmarket.com/forever), refreshed hourly from Blizzard.
 
 ## Web version
 
