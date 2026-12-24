@@ -97,7 +97,7 @@ To add or remove characters, edit `characters.txt` in that same folder (`%LOCALA
 | `Start dashboard.bat` | What you double-click. Runs the launcher. |
 | `start-dashboard.ps1` | Gets a Blizzard token, fetches your characters, writes `data.js`, opens the page. |
 | `wow-forever-dashboard.html` | The dashboard page. Also fetches Auction House prices from Umbral Market. |
-| `lw-specializations.html` | Your Leatherworking specializations page: one list of the specialization recipes and the new high-level ones. The recipe lists are typed in the page itself. |
+| `lw-specializations.html` | Your Leatherworking specializations page: the recipes per specialization and the new high-level ones for everyone. The recipe lists are typed in the page itself. |
 | `characters.txt` | Your character names. |
 | `t05.json` | The steps of the Tier 0.5 quest chain. |
 | `scripts/fetch.mjs` | The web version's fetcher, run by GitHub every 15 minutes. Also keeps the guild history. People who left are looked up once every 28 days; whoever no longer exists at Blizzard is removed, as Blizzard's API rules ask. |
