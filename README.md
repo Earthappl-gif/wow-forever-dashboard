@@ -4,19 +4,22 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 
 ## What it shows
 
-- Four menu groups: Home, Characters (Gear and skills, Tier 0.5, History, Gold), Market (Best crafts, Auction House, Specializations) and Guild (Overview, Members, Joined and left, Officers). Press `/` to search pages, guild members and items.
+- Four menu groups: Home, Characters (Gear and skills, Tier 0.5, History, Gold), Market (Best crafts, Deals, Shopping list, Auction House, Specializations) and Guild (Overview, Members, Crafters, Joined and left, Officers). Press `/` to search pages, guild members, recipes and items.
 - Home: what to do next (Tier 0.5 step, profitable crafts, price alerts), your characters at a glance, the latest news, your guild and your gold.
 - Each character (Gear and skills): picture, level, race and class, guild, professions with skill, gear in quality colours, honorable kills and PvP rank.
 - Members (Guild): one list with search, filters and sorting, also for former members. Click a name anywhere for a profile with gear, professions, raid kills, Tier 0.5, history and your note.
+- Crafters (Guild): search any recipe and see who in the guild knows it, last online first, with the materials and a request to copy into the game. It also lists recipes nobody knows yet. Known recipes come from each member's profile (level 10 and up).
 - Joined and left (Guild): who joined and left your guild, by the date it was first seen. Blizzard only shows the current roster, so the Start dashboard window compares it every 10 minutes and keeps the history in `%LOCALAPPDATA%\WoWForeverDashboard\guild-history.json` (never committed). The history starts on the day you install this version.
 - Tier 0.5 tracker (Characters): every step of the quest chain as done, in progress or to do, with the date where known, and how often you killed the last boss of each dungeon.
 - History (Characters): finished quests, boss kills and levels with dates. Blizzard gives no quest dates, so they count from the day this was added.
 - Guild overview (Guild): members per level and class, and guild size over time. Click a number or bar to see those members. You choose after how many days someone counts as inactive. Blizzard hides logins below level 10.
-- Officers (Officers tab): a weekly summary to copy into chat (joined, left, levelled up, went inactive, new gear), the roster by player with linked alts, gear history per member with dates, who joined and left, members to promote, a progress board (raid readiness, Tier 0.5, professions), kick candidates and recruits. "Open the officer view" gives a link (`?view=officer`) without your gold, watchlist and characters. It only hides them on the page: anyone with the dashboard password can open the full page too.
-- Gold (Gold tab): type in your gold and get a graph. Blizzard doesn't share gold, so it can't fill in by itself. Kept in your browser only. **Save a backup** on this tab puts everything you typed by hand (gold, watchlist, officer notes, recruits, linked alts, Keep list) in one file, and **Restore a backup** adds it to another browser. Anyone who has the file can read it.
+- Officers (Officers tab): a weekly summary to copy into chat (joined, left, levelled up, went inactive, new gear), the roster by player with linked alts, gear history per member with dates, who joined and left, members to promote, a progress board (raid readiness with missing enchants, Tier 0.5, professions), kick candidates and recruits. "Open the officer view" gives a link (`?view=officer`) without your gold, watchlist and characters. It only hides them on the page: anyone with the dashboard password can open the full page too.
+- Gold (Gold tab): type in your gold and get a graph. Blizzard doesn't share gold, so it can't fill in by itself. Kept in your browser only. **Save a backup** on this tab puts everything you typed by hand (gold, watchlist, shopping list, officer notes, recruits, linked alts, Keep list) in one file, and **Restore a backup** adds it to another browser. Anyone who has the file can read it.
 - How old the data is, at the top of every page that shows it, with a warning when the refresh seems to have stopped (after 60 minutes, or 30 on your PC). The page reloads itself once you have not touched it for 5 minutes, and keeps your filters and place.
 - Alerts (Home): a recipe you know that makes at least the profit you set, and items on your watchlist that pass your price. The watchlist and price history (24 hours to since launch) are on the Auction House tab, kept in your browser only.
 - "Best craft right now": pick any profession in the dropdown (your characters' own come first) and see its recipes ranked by profit (sale price minus the 5% AH cut minus materials), for the Horde, Alliance or Blackwater Auction House on the PvP ruleset. Prices: [Data by Umbral Market](https://umbralmarket.com/forever), refreshed hourly from Blizzard.
+- Deals (Market): items that are at least 20% cheaper right now than on a normal day this week, and that really sell.
+- Shopping list (Market): pick what you want to make and get all materials added up, what to buy where, and the cost. Kept in your browser only.
 
 ## Web version
 
@@ -97,7 +100,7 @@ To add or remove characters, edit `characters.txt` in that same folder (`%LOCALA
 | `lw-specializations.html` | Your Leatherworking specializations page. |
 | `characters.txt` | Your character names. |
 | `t05.json` | The steps of the Tier 0.5 quest chain. |
-| `scripts/fetch.mjs` | The web version's fetcher, run by GitHub every 15 minutes. Also keeps the guild history. |
+| `scripts/fetch.mjs` | The web version's fetcher, run by GitHub every 15 minutes. Also keeps the guild history. People who left are looked up once every 28 days; whoever no longer exists at Blizzard is removed, as Blizzard's API rules ask. |
 
 `data.js` is generated on your PC and is not stored in this repository. The progress history and last logins are made by the web version only; the page on your PC loads them from there, and asks for the web version's password once. The rest of the page on your PC needs no password.
 
