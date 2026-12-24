@@ -8,8 +8,8 @@
 // HISTORY_FILE (default history/guild-history.json) is the guild history kept between runs;
 // the workflow loads it from, and saves it to, the "data" branch. Next to it are
 // progress-history.json (finished quests, boss kills and levels, with dates) and
-// guild-logins.json (last login per guild member), and guild-details.json (professions, gear,
-// Tier 0.5 and Onyxia progress per guild member), and guild-activity.json (new gear, levels gained and
+// guild-logins.json (last login per guild member), and guild-details.json (professions, recipes, gear,
+// enchants, Tier 0.5 and Onyxia progress per guild member), and guild-activity.json (new gear, levels gained and
 // members who went inactive, with dates), and patch-notes.json (the latest patch notes, see patch-notes.mjs).
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, copyFileSync, existsSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -184,7 +184,7 @@ const LOGIN_EVERY = 6 * 3600e3;
 // Professions and gear for everyone, and quests and dungeon kills from level 58. Blizzard only changes these
 // when someone logs out, so a member is read again only after a new login, at most MAX_DETAILS per run.
 const MAX_DETAILS = 150;
-const DETAILS_VERSION = 2;   // raise this to read everyone again after changing what is stored
+const DETAILS_VERSION = 3;   // raise this to read everyone again after changing what is stored
 const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
 function chainState(questNames, activeNames) {
   return T05.steps.map(s => {
@@ -193,6 +193,18 @@ function chainState(questNames, activeNames) {
   });
 }
 const BOSS_KILLS = 14821;
+// Enchants: [slot, what is on it or null, kind of weapon or off-hand]. Only slots that can have an enchant, so an empty
+// one is a missing enchant. Head, shoulders and scopes come from reputations or engineers and count as extra on the page.
+// Poisons, oils, stones and shaman weapon buffs wear off, so only permanent ones count.
+const ENCHANT_SLOTS = ['HEAD', 'NECK', 'SHOULDER', 'BACK', 'CHEST', 'WRIST', 'HANDS', 'LEGS', 'FEET', 'MAIN_HAND', 'OFF_HAND', 'RANGED'];
+const WEAPON_KIND = { TWOHWEAPON: '2h', SHIELD: 'shield', HOLDABLE: 'held' };
+function enchantsOf(items) {
+  return items.filter(i => ENCHANT_SLOTS.includes(i.slot.type) && (i.slot.type !== 'RANGED' || ['Bow', 'Gun', 'Crossbow'].includes(i.item_subclass?.name))).map(i => {
+    const e = (i.enchantments || []).find(x => x.enchantment_slot?.type === 'PERMANENT');
+    const row = [i.slot.type, e ? e.source_item?.name || String(e.display_string || 'Enchanted').replace(/^Enchanted: /, '') : null], kind = /_HAND$/.test(i.slot.type) && WEAPON_KIND[i.inventory_type?.type];
+    return kind ? [...row, kind] : row;
+  });
+}
 const statsOf = st => (st?.categories || []).flatMap(c => [c, ...(c.sub_categories || [])]).flatMap(c => (c.statistics || []).map(x => ({ ...x, group: c.id })));
 async function updateDetails(list) {
   const present = new Set(list.map(x => String(x.character?.id)));
@@ -211,6 +223,11 @@ async function updateDetails(list) {
     for (const [kind, group] of [[1, profs.primaries], [2, profs.secondaries]]) for (const x of group || []) {
       const t = (x.tiers || []).at(-1) || x;
       if (x.profession?.name && t.max_skill_points) d.profs.push([x.profession.name, t.skill_points, kind]);
+      // Known recipes by id; the names are kept once for the whole guild. The profession itself is also in Blizzard's list.
+      for (const r of (x.tiers || []).flatMap(t => t.known_recipes || [])) if (r?.id && r.name && r.name !== x.profession?.name) {
+        (d.rec ??= []).push(r.id);
+        details.recipes[r.id] = [r.name, x.profession.name];
+      }
     }
     const equip = await get('equipment');
     if (!equip) return;
@@ -221,6 +238,7 @@ async function updateDetails(list) {
       n + (i.inventory_type?.type === 'TWOHWEAPON' && !items.some(o => o.slot.type === 'OFF_HAND') ? 2 : 1), 0);
     d.epics = items.filter(i => ['EPIC', 'LEGENDARY'].includes(i.quality?.type)).length;
     if (ch.level >= 58) {
+      d.ench = enchantsOf(items);
       const [quests, completed, stats] = await Promise.all(['quests', 'quests/completed', 'achievements/statistics'].map(get));
       if (!quests || !completed || !stats) return;
       const done = new Set((completed.quests || []).map(q => q?.name)), active = new Set((quests.in_progress || []).map(q => q?.name));
@@ -237,6 +255,8 @@ async function updateDetails(list) {
   };
   const worker = async () => { for (let ch; !stop && (ch = todo.shift());) await read(ch); };
   await Promise.all(Array.from({ length: 6 }, worker));
+  const known = new Set(Object.values(details.members).flatMap(d => d.rec || []).map(String));
+  for (const id of Object.keys(details.recipes)) if (!known.has(id)) delete details.recipes[id];
   console.log(`Member details: ${ok} read, ${todo.length + later} left for the next run`);
 }
 
@@ -301,6 +321,29 @@ function isIncomplete(gh, list) {
   return false;
 }
 
+// Blizzard's API rules: keep player data at most 30 days unless you check that the character still exists. Members
+// are read all the time; people who left are looked up once a month. Whoever no longer exists, or can't be found
+// (Blizzard hides characters below level 10), is forgotten: only an event without a name stays, for the guild size.
+const RECHECK = 28 * 864e5, MAX_RECHECKS = 60, FORGOTTEN = 'Former member';
+async function recheckLeavers(gh) {
+  const due = gh.members.filter(m => !m.inGuild && Date.now() - new Date(m.checkedAt || m.leftAt || 0) > RECHECK).slice(0, MAX_RECHECKS);
+  let kept = 0;
+  const gone = new Set();
+  for (const m of due) {
+    const name = logins.members[m.id]?.name || m.name;
+    const r = await call(`/profile/wow/character/${encodeURIComponent(name.toLowerCase().replace(/\s+/g, '-'))}`, 'profile');
+    if (r.status === 200 && r.data?.id === m.id) { m.checkedAt = now; kept++; }
+    else if (r.status === 200 || r.status === 404) gone.add(m.id);   // any other answer: try again next run
+    else if (r.status === 429) break;
+  }
+  if (gone.size) {
+    gh.members = gh.members.filter(m => !gone.has(m.id));
+    gh.events = gh.events.filter(e => !(gone.has(e.id) && e.type === 'rename')).map(e => gone.has(e.id) ? { t: e.t, after: e.after, type: e.type, id: 0, name: FORGOTTEN, oldName: null, level: null, classId: null, rank: null } : e);
+    for (const id of gone) delete logins.members[id];
+  }
+  if (due.length) console.log(`Former members checked: ${kept} still exist, ${gone.size} forgotten`);
+}
+
 const guildPaths = new Map();
 for (const c of chars) {
   const g = c.status === 200 && c.prof && c.prof.guild;
@@ -314,6 +357,7 @@ for (const c of chars) {
 const hist = await readSaved(histFile, h => Array.isArray(h.guilds), { version: 1, guilds: [] });
 const logins = await readSaved(loginsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
 const details = await readSaved(detailsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
+details.recipes ??= {};   // recipe id -> [name, profession]
 const now = new Date().toISOString();
 const activity = await readSaved(activityFile, h => h.gear && h.levels, { version: 1, since: now, items: {}, gear: {}, levels: {}, inactive: {}, away: [] });
 const errors = [];
@@ -371,7 +415,7 @@ for (const [path, gname] of guildPaths) {
       if (raceId !== null) m.raceId = raceId;
       m.rank = row.rank;
       m.lastSeen = now;
-      if (!m.inGuild) { m.inGuild = true; m.leftAt = null; events.push(ev('join', m, now, after)); joined++; }
+      if (!m.inGuild) { m.inGuild = true; m.leftAt = null; delete m.checkedAt; events.push(ev('join', m, now, after)); joined++; }
     }
   }
   for (const [key, m] of byId) {
@@ -379,6 +423,7 @@ for (const [path, gname] of guildPaths) {
   }
   gh.members = [...byId.values()].sort((a, b) => String(a.name).localeCompare(String(b.name)));
   gh.events = events;
+  await recheckLeavers(gh);
   gh.lastCheck = now;
   gh.count = list.length;
   console.log(first ? `Guild ${gh.name}: ${list.length} members. History starts now.` : `Guild ${gh.name}: ${list.length} members, ${joined} joined, ${left} left since last check`);
@@ -504,7 +549,7 @@ async function sitePart(file, name, obj) {
 await sitePart('data.js', 'WOWF_DATA', { updatedIso: now, source: 'web', chars, problem });
 await sitePart('guild.js', 'WOWF_GUILD', { updatedIso: now, source: 'web', errors, guilds: hist.guilds });
 await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members, patch });
-await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).filter(([id]) => !activity.gone?.[id]).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
+await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members, recipes: details.recipes, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).filter(([id]) => !activity.gone?.[id]).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
 for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
 writeFileSync('site/.nojekyll', '');
