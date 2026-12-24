@@ -10,10 +10,11 @@
 // progress-history.json (finished quests, boss kills and levels, with dates) and
 // guild-logins.json (last login per guild member), and guild-details.json (professions, gear,
 // Tier 0.5 and Onyxia progress per guild member), and guild-activity.json (new gear, levels gained and
-// members who went inactive, with dates).
+// members who went inactive, with dates), and patch-notes.json (the latest patch notes, see patch-notes.mjs).
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, copyFileSync, existsSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { webcrypto as crypto } from 'node:crypto';
+import { latestPatchNotes } from './patch-notes.mjs';
 
 const region = 'eu', locale = 'en_GB';
 const id = process.env.BLIZZARD_CLIENT_ID, secret = process.env.BLIZZARD_CLIENT_SECRET;
@@ -22,6 +23,7 @@ const progressFile = join(dirname(histFile), 'progress-history.json');
 const loginsFile = join(dirname(histFile), 'guild-logins.json');
 const detailsFile = join(dirname(histFile), 'guild-details.json');
 const activityFile = join(dirname(histFile), 'guild-activity.json');
+const patchFile = join(dirname(histFile), 'patch-notes.json');
 if (!id || !secret) { console.error('Missing BLIZZARD_CLIENT_ID or BLIZZARD_CLIENT_SECRET repository secret.'); process.exit(1); }
 
 // ---------- Encryption ----------
@@ -484,6 +486,15 @@ const sheetLink = (process.env.OFFICER_SHEET_URL || '').trim();
 const sheet = sheetLink ? await readSheet(sheetLink) : null;
 if (sheet) console.log(sheet.error ? `Officer sheet: ${sheet.error}` : `Officer sheet: ${sheet.rows.length} rows, of which ${sheet.rows.filter(x => x.type === 'invited').length} invites`);
 
+// ---------- Latest patch notes ----------
+// Extra, so a problem here never stops the rest of the refresh: the page then keeps the notes it had.
+let patch = await readSaved(patchFile, h => Array.isArray(h.classes) && Array.isArray(h.general), null);
+try {
+  const { ok, ...fresh } = await latestPatchNotes(request, patch);
+  if (fresh.classes.length || fresh.general.length) { patch = fresh; await saveHistory(patchFile, patch); }
+  console.log(`Patch notes: ${ok ? 'read' : 'the forum did not answer, kept the last ones'}, classes ${fresh.classes[0]?.date || 'none'}, general ${fresh.general[0]?.date || 'none'}`);
+} catch (e) { console.log(`Patch notes: could not be read (${e.message}), kept the last ones`); }
+
 // ---------- Site ----------
 mkdirSync('site', { recursive: true });
 // Every page file is encrypted: the page asks for the password and then sets window[name].
@@ -492,7 +503,7 @@ async function sitePart(file, name, obj) {
 }
 await sitePart('data.js', 'WOWF_DATA', { updatedIso: now, source: 'web', chars, problem });
 await sitePart('guild.js', 'WOWF_GUILD', { updatedIso: now, source: 'web', errors, guilds: hist.guilds });
-await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members });
+await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members, patch });
 await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).filter(([id]) => !activity.gone?.[id]).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
 for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);

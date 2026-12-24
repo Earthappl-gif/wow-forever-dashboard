@@ -5,7 +5,7 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 ## What it shows
 
 - Four menu groups: Home, Characters (Gear and skills, Tier 0.5, History, Gold), Market (Best crafts, Auction House, Specializations) and Guild (Overview, Members, Joined and left, Officers). Press `/` to search pages, guild members and items.
-- Home: what to do next (Tier 0.5 step, profitable crafts, price alerts), your characters at a glance, the latest news, your guild and your gold.
+- Home: what to do next (Tier 0.5 step, profitable crafts, price alerts), the latest WoW Forever patch notes (class and ability changes apart from the rest, read from Blizzard's forum posts at every refresh), your characters at a glance, the latest news, your guild and your gold.
 - Each character (Gear and skills): picture, level, race and class, guild, professions with skill, gear in quality colours, honorable kills and PvP rank.
 - Members (Guild): one list with search, filters and sorting, also for former members. Click a name anywhere for a profile with gear, professions, raid kills, Tier 0.5, history and your note.
 - Joined and left (Guild): who joined and left your guild, by the date it was first seen. Blizzard only shows the current roster, so the Start dashboard window compares it every 10 minutes and keeps the history in `%LOCALAPPDATA%\WoWForeverDashboard\guild-history.json` (never committed). The history starts on the day you install this version.
