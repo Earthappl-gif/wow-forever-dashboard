@@ -8,13 +8,14 @@
 // HISTORY_FILE (default history/guild-history.json) is the guild history kept between runs;
 // the workflow loads it from, and saves it to, the "data" branch. Next to it are
 // progress-history.json (finished quests, boss kills and levels, with dates) and
-// guild-logins.json (last login per guild member), and guild-details.json (professions, recipes, gear,
+// guild-logins.json (last login per guild member), and guild-details.json (professions, recipes, gear, gear score,
 // enchants, Tier 0.5 and Onyxia progress per guild member), and guild-activity.json (new gear, levels gained and
 // members who went inactive, with dates), and patch-notes.json (the latest patch notes, see patch-notes.mjs).
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, copyFileSync, existsSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { webcrypto as crypto } from 'node:crypto';
 import { latestPatchNotes } from './patch-notes.mjs';
+import { gearScore, readItemLevels } from './gear-score.mjs';
 
 const region = 'eu', locale = 'en_GB';
 const id = process.env.BLIZZARD_CLIENT_ID, secret = process.env.BLIZZARD_CLIENT_SECRET;
@@ -184,7 +185,7 @@ const LOGIN_EVERY = 6 * 3600e3;
 // Professions and gear for everyone, and quests and dungeon kills from level 58. Blizzard only changes these
 // when someone logs out, so a member is read again only after a new login, at most MAX_DETAILS per run.
 const MAX_DETAILS = 150;
-const DETAILS_VERSION = 3;   // raise this to read everyone again after changing what is stored
+const DETAILS_VERSION = 4;   // raise this to read everyone again after changing what is stored
 const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
 function chainState(questNames, activeNames) {
   return T05.steps.map(s => {
@@ -205,6 +206,8 @@ function enchantsOf(items) {
     return kind ? [...row, kind] : row;
   });
 }
+const gearOf = equip => (equip.equipped_items || []).filter(i => i?.item?.id && i.slot?.type && !['SHIRT', 'TABARD'].includes(i.slot.type));
+const wornOf = items => items.map(i => [i.slot.type, i.item.id, i.quality?.type, i.inventory_type?.type, ...(i.level?.value ? [i.level.value] : [])]);   // for gear-score.mjs
 const statsOf = st => (st?.categories || []).flatMap(c => [c, ...(c.sub_categories || [])]).flatMap(c => (c.statistics || []).map(x => ({ ...x, group: c.id })));
 async function updateDetails(list) {
   const present = new Set(list.map(x => String(x.character?.id)));
@@ -231,12 +234,13 @@ async function updateDetails(list) {
     }
     const equip = await get('equipment');
     if (!equip) return;
-    const items = (equip.equipped_items || []).filter(i => i?.item?.id && i.slot?.type && !['SHIRT', 'TABARD'].includes(i.slot.type));
+    const items = gearOf(equip);
     // Slots with rare or better gear. A two-handed weapon fills both hands.
     const GOOD = ['RARE', 'EPIC', 'LEGENDARY'];
     d.blue = items.filter(i => GOOD.includes(i.quality?.type)).reduce((n, i) =>
       n + (i.inventory_type?.type === 'TWOHWEAPON' && !items.some(o => o.slot.type === 'OFF_HAND') ? 2 : 1), 0);
     d.epics = items.filter(i => ['EPIC', 'LEGENDARY'].includes(i.quality?.type)).length;
+    if (ch.level >= 60) d.worn = wornOf(items);
     if (ch.level >= 58) {
       d.ench = enchantsOf(items);
       const [quests, completed, stats] = await Promise.all(['quests', 'quests/completed', 'achievements/statistics'].map(get));
@@ -258,6 +262,21 @@ async function updateDetails(list) {
   const known = new Set(Object.values(details.members).flatMap(d => d.rec || []).map(String));
   for (const id of Object.keys(details.recipes)) if (!known.has(id)) delete details.recipes[id];
   console.log(`Member details: ${ok} read, ${todo.length + later} left for the next run`);
+  await updateGearScores(list);
+}
+
+// The gear score of everyone at level 60, worked out again every run because an item level can arrive later than the gear.
+async function updateGearScores(list) {
+  const people = list.map(x => [x.character, details.members[x.character?.id]]).filter(([, d]) => d?.worn);
+  const ids = new Set(people.flatMap(([, d]) => d.worn.filter(x => !x[4]).map(x => x[1])));
+  const { read, failed } = await readItemLevels(ids, details.levels, today());
+  for (const id of Object.keys(details.levels)) if (!ids.has(+id)) delete details.levels[id];
+  for (const [ch, d] of people) {
+    const { score, unknown } = gearScore(d.worn, details.levels, ch.playable_class?.id === 3);
+    d.gs = score;
+    if (unknown) d.gsMiss = unknown; else delete d.gsMiss;
+  }
+  console.log(`Gear scores: ${people.length} members, ${people.filter(([, d]) => d.gsMiss).length} with an item level missing. Item levels: ${read} read, ${failed} failed`);
 }
 
 // Gear history: which item each member wears per slot, and the day an item was first seen on them. Swapping
@@ -358,6 +377,7 @@ const hist = await readSaved(histFile, h => Array.isArray(h.guilds), { version: 
 const logins = await readSaved(loginsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
 const details = await readSaved(detailsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
 details.recipes ??= {};   // recipe id -> [name, profession]
+details.levels ??= {};   // item id -> [item level, day it was read], see gear-score.mjs
 const now = new Date().toISOString();
 const activity = await readSaved(activityFile, h => h.gear && h.levels, { version: 1, since: now, items: {}, gear: {}, levels: {}, inactive: {}, away: [] });
 const errors = [];
@@ -427,6 +447,15 @@ for (const [path, gname] of guildPaths) {
   gh.lastCheck = now;
   gh.count = list.length;
   console.log(first ? `Guild ${gh.name}: ${list.length} members. History starts now.` : `Guild ${gh.name}: ${list.length} members, ${joined} joined, ${left} left since last check`);
+}
+
+// The gear score of your own characters goes to the log, to compare with the number in the game. Their names are public in characters.txt.
+for (const c of chars) {
+  if (c.status !== 200 || c.prof.level < 60 || !c.equip) continue;
+  const worn = wornOf(gearOf(c.equip)), levels = { ...details.levels };
+  await readItemLevels(worn.filter(x => !x[4]).map(x => x[1]), levels, today());
+  const { score, unknown } = gearScore(worn, levels, c.prof.character_class?.id === 3);
+  console.log(`${c.name}: gear score ${score}${unknown ? `, ${unknown} items without a level` : ''}, last login ${new Date(c.prof.last_login_timestamp).toISOString()}`);
 }
 
 async function saveHistory(path, obj) {
@@ -549,7 +578,7 @@ async function sitePart(file, name, obj) {
 await sitePart('data.js', 'WOWF_DATA', { updatedIso: now, source: 'web', chars, problem });
 await sitePart('guild.js', 'WOWF_GUILD', { updatedIso: now, source: 'web', errors, guilds: hist.guilds });
 await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members, patch });
-await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: details.members, recipes: details.recipes, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).filter(([id]) => !activity.gone?.[id]).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
+await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: T05.raids, members: Object.fromEntries(Object.entries(details.members).map(([id, { worn, ...d }]) => [id, d])), recipes: details.recipes, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).filter(([id]) => !activity.gone?.[id]).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
 for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
 writeFileSync('site/.nojekyll', '');

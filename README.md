@@ -4,10 +4,11 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 
 ## What it shows
 
-- Four menu groups: Home, Characters (Gear and skills, Tier 0.5, History, Gold), Market (Best crafts, Deals, Shopping list, Auction House, Specializations) and Guild (Overview, Members, Crafters, Joined and left, Officers). Press `/` to search pages, guild members, recipes and items.
+- Four menu groups: Home, Characters (Gear and skills, Tier 0.5, History, Gold), Market (Best crafts, Deals, Shopping list, Auction House, Specializations) and Guild (Overview, Members, Raid ready, Crafters, Joined and left, Officers). Press `/` to search pages, guild members, recipes and items.
 - Home: what to do next (Tier 0.5 step, profitable crafts, price alerts), the latest WoW Forever patch notes (class and ability changes apart from the rest, read from Blizzard's forum posts at every refresh), your characters at a glance, the latest news, your guild and your gold.
 - Each character (Gear and skills): picture, level, race and class, guild, professions with skill, gear in quality colours, honorable kills and PvP rank.
 - Members (Guild): one list with search, filters and sorting, also for former members. Click a name anywhere for a profile with gear, professions, raid kills, Tier 0.5, history and your note.
+- Raid ready (Guild): every level 60 member by gear score, with the ones above 740 on top. You can pick another limit. The score uses the formula of the GearScore add-ons (`scripts/gear-score.mjs`). Blizzard's API has no item levels at the moment, so they are read once per item from Wowhead. The Overview shows how many are ready per class.
 - Crafters (Guild): search any recipe and see who in the guild knows it, last online first, with the materials and a request to copy into the game. It also lists recipes nobody knows yet. Known recipes come from each member's profile (level 10 and up).
 - Joined and left (Guild): who joined and left your guild, by the date it was first seen. Blizzard only shows the current roster, so the Start dashboard window compares it every 10 minutes and keeps the history in `%LOCALAPPDATA%\WoWForeverDashboard\guild-history.json` (never committed). The history starts on the day you install this version.
 - Tier 0.5 tracker (Characters): every step of the quest chain as done, in progress or to do, with the date where known, and how often you killed the last boss of each dungeon.

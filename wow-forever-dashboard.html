@@ -119,7 +119,7 @@ body.officer .own{display:none!important}
 [hidden]{display:none!important}
 .lnk{background:none;color:inherit;padding:0;min-height:32px;font-size:inherit;font-weight:inherit;text-align:left;text-decoration:underline;text-decoration-color:#5a5f6d;text-underline-offset:4px;border-radius:4px}.lnk:hover{color:var(--gold);text-decoration-color:currentColor}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:16px}
-.hgrid>.panel{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.hgrid .panel>*{max-width:100%}.panel .go{margin-top:auto;padding-top:10px;color:var(--gold)}
+#gCards{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.hgrid>.panel{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.hgrid .panel>*{max-width:100%}.panel .go{margin-top:auto;padding-top:10px;color:var(--gold)}
 .pn{width:100%}.pn.cut{max-height:230px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}.pn h3{color:var(--gold);margin:12px 0 2px}.pn ul ul{padding-left:16px}.pn li{display:list-item;border:0;padding:3px 0;line-height:1.45}.pn li span:last-child{color:inherit;white-space:normal}.pn li.plain{list-style:disc;margin-left:18px}.pn li.dev{color:var(--mute);font-style:italic}
 .stack{display:grid;gap:16px;align-content:start}.stack .panel{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .sheet{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;width:100%}.sheet .pic{width:96px;height:120px;border-radius:10px;background:radial-gradient(circle at 50% 35%,#3a3426,#15171c 70%);overflow:hidden}.sheet .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
@@ -128,6 +128,10 @@ body.officer .own{display:none!important}
 .news{width:100%}.news li{justify-content:flex-start;gap:14px;align-items:baseline}.news li .t{flex:0 0 92px;color:var(--mute);font-size:14px;white-space:normal}.news li .x{color:var(--ink);white-space:normal}
 .bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;margin:8px 0 0;width:100%}.bars i{display:block;height:14px;min-width:2px;background:var(--gold);border-radius:0 4px 4px 0}.bars .n{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
 .bars button{all:unset;display:contents;cursor:pointer}.bars button:hover .l{color:var(--gold)}.bars button:focus-visible .l{outline:2px solid var(--gold);outline-offset:2px}
+.bars.of span:has(>i){display:grid}.bars.of i{grid-area:1/1}.bars.of i:first-child{background:#454b59}
+.rr{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 104px;gap:4px 18px;align-items:center;width:100%;min-height:54px;padding:7px 10px;background:none;color:var(--ink);font-weight:400;text-align:left;border-radius:8px;border-top:1px solid var(--line)}.rr:hover{background:#2b2f3a}
+.rr b{display:block;font-weight:600}.rr small{color:var(--mute);font-size:14px}.rr .tr{position:relative;height:12px;border-radius:6px;background:#1b1e26}.rr .tr i{display:block;height:100%;border-radius:6px;background:#8a7440}.rr .tr u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.rr.near .tr i{background:var(--gold)}.rr.yes .tr i{background:#7fd67a}.rr .sc{text-align:right}.rr .sc b{font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}.rr.yes .sc b{color:#7fd67a}.rr.near .sc b{color:var(--gold)}.rrs{margin-bottom:6px}
 dialog{background:var(--card);color:var(--ink);border:1px solid #454b59;border-radius:14px;padding:0;width:min(720px,calc(100vw - 24px));max-height:min(86vh,900px)}dialog::backdrop{background:rgba(0,0,0,.65)}
 dialog .in{padding:20px}dialog .top{position:sticky;top:0;background:var(--card);display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--line);z-index:1}
 dialog .top button{flex:none}#who textarea{width:100%}#finder{margin-top:9vh}#finder .in{padding:14px}#fQ{width:100%}#fRes a,#fRes button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:46px;align-items:center;padding:6px 10px;color:var(--ink);background:none;border-radius:8px;text-decoration:none;text-align:left;font-weight:400}#fRes a:hover,#fRes button:hover,#fRes :focus-visible,#fRes .first{background:#2b2f3a}
@@ -164,6 +168,7 @@ h3.sec,#officers h3{font-size:19px;color:var(--ink);margin:30px 0 8px}
 .srow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.srow>div:first-child{flex:1 1 220px}
 #sBody td input{width:84px;min-height:44px}tr.have td:not(:nth-child(3)){opacity:.55}
 @media(max-width:700px){
+.rr{grid-template-columns:minmax(0,1fr) auto;padding:9px 4px}.rr .tr{grid-row:2;grid-column:1/-1;height:8px}
 header,main,.mkt{padding-left:14px;padding-right:14px}
 header{padding-top:16px;padding-bottom:14px}
 .hm{display:none!important}.pm{display:block}.mkt th{white-space:normal}
@@ -177,7 +182,7 @@ header{padding-top:16px;padding-bottom:14px}
 .t05 li.done .dt{flex-basis:auto;margin-left:0;font-size:13px}.t05 li.done{flex-wrap:nowrap}
 #wList thead{display:none}#wList table,#wList tbody{display:block}#wList tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:end}#wList td{border:0;padding:0;text-align:left}#wList td[data-l]::before{content:attr(data-l);display:block;color:var(--mute);font-size:13px}#wList td input{width:100%;min-height:44px;text-align:left}
 #officers textarea{min-width:96px}
-.wfsub[data-sub=market] a,.wfsub[data-sub=guild] a{padding:0 2px;position:relative;font-size:13.5px}.wfnav .wfsub .badge{position:absolute;top:1px;right:4px;margin:0;padding:0 5px;font-size:11px;line-height:15px}
+.wfsub[data-sub=market] a,.wfsub[data-sub=guild] a{padding:0 2px;position:relative;font-size:13.5px}.wfnav .wfsub[data-sub=guild]{gap:6px;padding:0 10px}.wfnav .wfsub[data-sub=guild] a{padding:0;font-size:13px;flex:0 0 auto}.wfnav .wfsub[data-sub=guild]{justify-content:space-between}.wfnav .wfsub :is([data-pg=raid],[data-pg=moves]){width:min-content}.wfnav .wfsub [data-pg=moves]{min-width:62px}.wfnav .wfsub .badge{position:absolute;top:1px;right:4px;margin:0;padding:0 5px;font-size:11px;line-height:15px}
 .rec>summary{grid-template-columns:minmax(0,1fr) 20px}.rec>summary .rw{grid-row:2}.rec>summary::after{grid-row:1/3;grid-column:2}
 #sBuy thead{display:none}#sBuy table,#sBuy tbody{display:block}#sBuy tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}#sBuy td{border:0;padding:0}#sBuy td:first-child{grid-column:1/-1}#sBuy td:last-child{grid-column:2/-1}#sBuy td[data-l]::before{content:attr(data-l);display:block;color:var(--mute);font-size:13px}#sBuy td input{width:100%}
 .opts label{flex:1 1 130px}.opts select,.opts input{width:100%;max-width:none}
@@ -207,7 +212,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 .wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
 </style></head>
 <body>
-<nav class="wfnav" aria-label="Pages"><div class="wfin"><a class="wfbrand" href="#home">WoW Forever</a><div class="wfgroups"><a class="wfl own" data-g="home" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</a><a class="wfl own" data-g="char" href="#characters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Characters</a><a class="wfl own" data-g="market" href="#market"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.500" rx="7" ry="3"/><path d="M5 6.500v11c0 1.700 3.100 3 7 3s7-1.300 7-3v-11M5 12c0 1.700 3.100 3 7 3s7-1.300 7-3"/></svg>Market</a><a class="wfl" data-g="guild" href="#guild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v12l-7 6-7-6z"/><path d="M12 7v8M8.500 11h7"/></svg>Guild</a></div><button type="button" class="wffind" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg>Search <kbd>/</kbd></button><span id="wfext"></span></div><div class="wfsub" data-sub="char" hidden><a data-pg="characters" href="#characters">Gear and skills</a><a data-pg="tier" href="#tier">Tier 0.5</a><a data-pg="progress" href="#progress">History</a><a data-pg="gold" href="#gold">Gold</a></div><div class="wfsub" data-sub="market" hidden><a data-pg="market" href="#market">Best crafts</a><a data-pg="deals" href="#deals">Deals</a><a data-pg="shop" href="#shop">Shopping list</a><a data-pg="ah" href="#ah">Auction House</a><a href="lw-specializations.html">Specializations</a></div><div class="wfsub" data-sub="guild" hidden><a data-pg="guild" href="#guild">Overview</a><a data-pg="members" href="#members">Members</a><a data-pg="crafters" href="#crafters">Crafters</a><a data-pg="moves" href="#moves">Joined and left</a><a data-pg="officers" href="#officers">Officers</a></div></nav>
+<nav class="wfnav" aria-label="Pages"><div class="wfin"><a class="wfbrand" href="#home">WoW Forever</a><div class="wfgroups"><a class="wfl own" data-g="home" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</a><a class="wfl own" data-g="char" href="#characters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Characters</a><a class="wfl own" data-g="market" href="#market"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.500" rx="7" ry="3"/><path d="M5 6.500v11c0 1.700 3.100 3 7 3s7-1.300 7-3v-11M5 12c0 1.700 3.100 3 7 3s7-1.300 7-3"/></svg>Market</a><a class="wfl" data-g="guild" href="#guild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v12l-7 6-7-6z"/><path d="M12 7v8M8.500 11h7"/></svg>Guild</a></div><button type="button" class="wffind" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg>Search <kbd>/</kbd></button><span id="wfext"></span></div><div class="wfsub" data-sub="char" hidden><a data-pg="characters" href="#characters">Gear and skills</a><a data-pg="tier" href="#tier">Tier 0.5</a><a data-pg="progress" href="#progress">History</a><a data-pg="gold" href="#gold">Gold</a></div><div class="wfsub" data-sub="market" hidden><a data-pg="market" href="#market">Best crafts</a><a data-pg="deals" href="#deals">Deals</a><a data-pg="shop" href="#shop">Shopping list</a><a data-pg="ah" href="#ah">Auction House</a><a href="lw-specializations.html">Specializations</a></div><div class="wfsub" data-sub="guild" hidden><a data-pg="guild" href="#guild">Overview</a><a data-pg="members" href="#members">Members</a><a data-pg="raid" href="#raid">Raid ready</a><a data-pg="crafters" href="#crafters">Crafters</a><a data-pg="moves" href="#moves">Joined and left</a><a data-pg="officers" href="#officers">Officers</a></div></nav>
 <div class="fresh" id="fresh" role="status" hidden></div>
 <header data-page="home">
   <h1>Home</h1>
@@ -347,6 +352,11 @@ Kwark Tas</textarea></label>
   <div class="scroll" id="lTable"></div>
   <div class="bar"><button class="ghost" id="lMore" hidden>Show more</button></div>
   <p class="note" id="hNote"></p>
+</section>
+<section class="mkt" id="raidready" data-page="raid">
+  <h2>Raid ready</h2>
+  <p class="sub" id="rSub"></p>
+  <div id="rBody"></div>
 </section>
 <section class="mkt" id="crafters" data-page="crafters">
   <h2>Who can craft it?</h2>
@@ -563,8 +573,8 @@ function toast(text, undo){
   toastTimer = setTimeout(() => t.remove(), 10000);
 }
 // Every page: its name, and the menu group it is in.
-const PAGES = { home: ['Home', 'home'], characters: ['Gear and skills', 'char'], tier: ['Tier 0.5', 'char'], progress: ['History', 'char'], gold: ['Gold', 'char'], market: ['Best crafts', 'market'], deals: ['Deals', 'market'], shop: ['Shopping list', 'market'], ah: ['Auction House', 'market'], guild: ['Guild', 'guild'], members: ['Members', 'guild'], crafters: ['Crafters', 'guild'], moves: ['Joined and left', 'guild'], officers: ['Officers', 'guild'] };
-const OFFICER_PAGES = ['guild', 'members', 'crafters', 'moves', 'officers'];
+const PAGES = { home: ['Home', 'home'], characters: ['Gear and skills', 'char'], tier: ['Tier 0.5', 'char'], progress: ['History', 'char'], gold: ['Gold', 'char'], market: ['Best crafts', 'market'], deals: ['Deals', 'market'], shop: ['Shopping list', 'market'], ah: ['Auction House', 'market'], guild: ['Guild', 'guild'], members: ['Members', 'guild'], raid: ['Raid ready', 'guild'], crafters: ['Crafters', 'guild'], moves: ['Joined and left', 'guild'], officers: ['Officers', 'guild'] };
+const OFFICER_PAGES = ['guild', 'members', 'raid', 'crafters', 'moves', 'officers'];
 let drawHome = () => {};   // set below, once everything it shows is known
 let openInAh = () => {};   // opens an item on the Auction House page
 let showHistory = () => {};   // opens the History page for one character
@@ -998,7 +1008,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
     $('oSub').textContent = 'There is no guild data yet.';
     for (const id of ['overview', 'memberlist', 'history']) for (const el of $(id).children) if (el.tagName !== 'H2') el.hidden = true;
     for (const el of $('crafters').children) if (el.tagName !== 'H2' && el.id !== 'cMsg') el.hidden = true;
-    $('cMsg').textContent = 'There is no guild data yet.';
+    $('cMsg').textContent = $('rSub').textContent = 'There is no guild data yet.';
     for (const id of ['memberlist', 'history']) { const p = $(id).querySelector('.sub'); p.hidden = false; p.textContent = 'There is no guild data yet.'; }
     $('gSub').hidden = false;
   } else {
@@ -1020,12 +1030,16 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       const recent = t => ev.filter(e => e.type === t && new Date(e.t) >= week).length;
       $('gSub').textContent = 'Tracking since ' + day(g.since) + '. Last checked ' + day(g.lastCheck) + '.' + (G.errors && G.errors.length ? ' ' + G.errors.join(' ') : '');
       const now = (g.members || []).filter(m => m.inGuild), active = now.filter(m => idleOf(m) !== null && idleOf(m) < 7);
-      $('gStats').innerHTML = [[now.length, 'members now', 'data-list="all"'], [active.length, 'logged in the last 7 days', 'data-list="act"'], [now.filter(m => m.level >= 60).length, 'level 60', 'data-list="max"'], [recent('join'), 'joined in the last 7 days', 'data-go="moves"'], [recent('leave'), 'left in the last 7 days', 'data-go="moves"']].map(([v, l, a]) => `<button class="stat" ${a}><b>${esc(v)}</b><small>${l}</small></button>`).join('');
+      $('gStats').innerHTML = [[now.length, 'members now', 'data-list="all"'], [active.length, 'logged in the last 7 days', 'data-list="act"'], [now.filter(m => m.level >= 60).length, 'level 60', 'data-list="max"'], ...(now.some(m => gsOf(m) != null) ? [[now.filter(isRaid).length, 'raid ready', 'data-raid=""']] : []), [recent('join'), 'joined in the last 7 days', 'data-go="moves"'], [recent('leave'), 'left in the last 7 days', 'data-go="moves"']].map(([v, l, a]) => `<button class="stat" ${a}><b>${esc(v)}</b><small>${l}</small></button>`).join('');
       // Bars of one colour: the label names the class or level range, the number stands beside each bar.
       const bars = (rows, attr) => { const top = Math.max(1, ...rows.map(x => x[1])); return `<div class="bars">${rows.map(([l, n, v]) => `<button ${attr}="${esc(v)}" title="Show these ${esc(n)} members"><span class="l">${l}</span><span><i style="width:${100 * n / top}%"></i></span><span class="n">${n}</span></button>`).join('')}</div>`; };
       const byCls = Object.keys(CLASS).map(id => [CLASS[id][0], now.filter(m => m.classId === +id).length, id]).sort((a, b) => b[1] - a[1]);
+      // Raid ready per class: the grey bar is everyone at level 60, the gold part is who has the gear score.
+      const sixty = now.filter(m => m.level >= 60), ready = sixty.filter(isRaid), scored = sixty.some(m => gsOf(m) != null), most = Math.max(1, ...Object.keys(CLASS).map(id => sixty.filter(m => m.classId === +id).length));
+      const byReady = Object.keys(CLASS).map(id => [CLASS[id][0], ready.filter(m => m.classId === +id).length, sixty.filter(m => m.classId === +id).length, id]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
+      const raidCard = `<div class="panel"><h2>Raid ready</h2>${scored ? `<p class="note" style="margin:0">Level 60 with a gear score above ${gsLimit()}. The grey bar is everyone at level 60.</p><div class="bars of">${byReady.map(([l, n, of, id]) => `<button data-raid="${id}" title="Show the level 60 members of this class"><span class="l">${l}</span><span><i style="width:${100 * of / most}%"></i>${n ? `<i style="width:${100 * n / most}%"></i>` : ''}</span><span class="n">${n} of ${of}</span></button>`).join('')}</div>` : '<p class="note">Gear scores appear after the next refresh.</p>'}<a class="go" href="#raid" data-raidall>Who is raid ready</a></div>`;
       const byLvl = [[60, 60], [50, 59], [40, 49], [30, 39], [20, 29], [10, 19], [1, 9]].map(([a, b]) => [a === b ? 'Level 60' : a + ' to ' + b, now.filter(m => m.level >= a && m.level <= b).length, a + '-' + b]);
-      $('gCards').innerHTML = `<div class="panel"><h2>Levels</h2>${bars(byLvl, 'data-lvl')}</div><div class="panel"><h2>Classes</h2>${bars(byCls, 'data-cls')}</div><div class="panel"><h2>Latest changes</h2><ul class="news">${ev.filter(e => e.type !== 'rename').slice(0, 7).map(e => `<li><span class="t">${esc(shortDay(e.t))}</span><span class="x">${nameOf(e)} ${e.type === 'join' ? '<span class="ok">joined</span>' : '<span class="neg">left</span>'}</span></li>`).join('') || '<li class="note">No changes noticed yet.</li>'}</ul><a class="go" href="#moves">All changes</a></div>`;
+      $('gCards').innerHTML = `<div class="panel"><h2>Levels</h2>${bars(byLvl, 'data-lvl')}</div><div class="panel"><h2>Classes</h2>${bars(byCls, 'data-cls')}</div><div class="panel"><h2>Latest changes</h2><ul class="news">${ev.filter(e => e.type !== 'rename').slice(0, 7).map(e => `<li><span class="t">${esc(shortDay(e.t))}</span><span class="x">${nameOf(e)} ${e.type === 'join' ? '<span class="ok">joined</span>' : '<span class="neg">left</span>'}</span></li>`).join('') || '<li class="note">No changes noticed yet.</li>'}</ul><a class="go" href="#moves">All changes</a></div>` + raidCard;
       $('gFilter').innerHTML = FILTERS.map(([k, l]) => `<button data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join('');
       const list = ev.filter(e => filter === 'all' || e.type === filter);
       const what = e => e.type === 'join' ? '<span class="pos">Joined</span>' : e.type === 'leave' ? '<span class="neg">Left</span>' : 'Renamed';
@@ -1041,6 +1055,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       size.push({ t: new Date(g.since).getTime(), v: n });
       lineChart($('gChart'), size.reverse(), { name: 'Members', step: true, fmt: v => String(Math.round(v * 10) / 10) });
       health();
+      drawRaid();
       drawO();
       onCrafters();
     };
@@ -1079,7 +1094,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       $('hNote').textContent = known ? `Last login is known for ${known} of ${now.length} members and is checked every 6 hours. Blizzard hides characters below level 10. An inactive character can be someone's alt.` : 'Last logins are not loaded yet. They appear after the next refresh.';
     };
     const showList = v => { Object.assign(view, { hf: 'all', lCls: '', lvlRange: '', gQ: '' }, v); hf = view.hf; lvlRange = view.lvlRange; $('lCls').value = view.lCls; $('gQ').value = ''; keepView('hf', hf); hShown = 50; health(); location.hash = '#members'; };
-    $('overview').addEventListener('click', e => { const d = e.target.closest('button')?.dataset || {}; if (d.go) location.hash = '#' + d.go; else if (d.list) showList({ hf: d.list }); else if (d.cls) showList({ lCls: d.cls }); else if (d.lvl) showList({ lvlRange: d.lvl }); });
+    $('overview').addEventListener('click', e => { const d = e.target.closest('button,a')?.dataset || {}; if ('raidall' in d || 'raid' in d) { keepView('rCls', d.raid || ''); drawRaid(); location.hash = '#raid'; } else if (d.go) location.hash = '#' + d.go; else if (d.list) showList({ hf: d.list }); else if (d.cls) showList({ lCls: d.cls }); else if (d.lvl) showList({ lvlRange: d.lvl }); });
     for (const [id, k] of [['hDays', 'h_days'], ['hLvl', 'h_lvl']]) $(id).addEventListener('change', () => { store.set(k, $(id).value); hShown = 50; health(); });
     $('lCls').addEventListener('change', () => { keepView('lCls', $('lCls').value); hShown = 50; health(); });
     $('hFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.h) { hf = b.dataset.h; keepView('hf', hf); } else { lvlRange = ''; keepView('lvlRange', ''); } hShown = 50; health(); });
@@ -1108,12 +1123,36 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
     const isType = (name, type) => (inSheet.get(sameName(name)) || []).some(x => x.type === type);
     const jget = (k, d) => { try { return JSON.parse(store.get(k)) ?? d; } catch (e) { return d; } };
     const notes = () => jget('o_notes', {});
+    // ---------- Raid ready: level 60 members by gear score (scripts/gear-score.mjs) ----------
+    // "Raid ready" is a gear score above the limit, the same limit on every page. The limit is kept in this browser.
+    const gsLimit = () => +opt('gs', 740), gsOf = m => info[m.id]?.gs ?? null, isRaid = m => m.level >= 60 && gsOf(m) > gsLimit();
+    const gsText = m => gsOf(m) == null ? '–' : gsOf(m) + (info[m.id].gsMiss ? '+' : '');
+    const gsSelect = () => sel('gs', 'Raid ready above', [...new Set([600, 650, 680, 700, 720, 740, 760, 780, 800, 850, 900, 1000, gsLimit()])].sort((a, b) => a - b).map(v => [v, 'gear score ' + v]), 740);
+    const NEAR = 50;   // this close to the limit counts as almost there
+    const drawRaid = () => {
+      const g = guilds[pick], limit = gsLimit(), c = view.rCls || '', sixty = g.members.filter(m => m.inGuild && m.level >= 60);
+      const mine = sixty.filter(m => !c || m.classId === +c), known = mine.filter(m => gsOf(m) != null).sort((a, b) => gsOf(b) - gsOf(a) || full(a).localeCompare(full(b))), unknown = mine.filter(m => gsOf(m) == null);
+      const top = Math.max(limit * 1.1, ...sixty.map(m => gsOf(m) || 0));
+      const away = m => idleOf(m) !== null && idleOf(m) > 14 ? `, <span class="warn">last on ${idleOf(m)} days ago</span>` : '';
+      const row = kind => m => { const s = gsOf(m), miss = info[m.id].gsMiss; return `<button type="button" class="rr ${kind}" data-who="${esc(m.id)}"><span><b>${esc(full(m))}</b><small>${cls(m.classId)}${away(m)}</small></span><span class="tr" aria-hidden="true"><i style="width:${100 * s / top}%"></i><u style="left:${100 * limit / top}%"></u></span><span class="sc"><b>${gsText(m)}</b><small>${miss ? `${miss} ${miss === 1 ? 'item' : 'items'} unknown` : s > limit ? `${s - limit} above` : `${limit + 1 - s} to go`}</small></span></button>`; };
+      const groups = [['yes', 'Raid ready', m => isRaid(m), 'Nobody yet.'], ['near', 'Almost there', m => !isRaid(m) && gsOf(m) > limit - NEAR, ''], ['', 'Still gearing up', m => gsOf(m) <= limit - NEAR, '']].map(([k, t, f, none]) => [k, t, known.filter(f), none]);
+      $('rSub').textContent = `Level 60 members with a gear score above ${limit}, from high to low. Click someone to see their gear.`;
+      $('rBody').innerHTML = `<div class="opts">${gsSelect()}<label>Class<select data-rcls><option value="">All classes</option>${Object.entries(CLASS).map(([id, x]) => `<option value="${id}"${id === String(c) ? ' selected' : ''}>${x[0]}</option>`).join('')}</select></label></div>` + (!known.length && mine.length ? '<p class="note">Gear scores are not loaded yet. They appear after the next refresh.</p>' : `
+        <div class="stats">${[...groups.map(x => [x[2].length, x[1].toLowerCase()]), [mine.length, 'level 60']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+        ${groups.filter(x => x[2].length || x[3]).map(([k, t, list, none]) => `<div class="panel"><h2 class="rrs">${t} (${list.length})</h2>${list.map(row(k)).join('') || `<p class="note">${none}</p>`}</div>`).join('')}
+        ${unknown.length ? `<p class="note">Gear not known yet: ${unknown.map(nameOf).join(', ')}. It appears after they log out once.</p>` : ''}
+        <p class="note">The white line in each bar is the limit. The score uses the same formula as the GearScore Forever add-on: item level, quality and slot, without enchants. It counts what someone wore at their last logout, so a fishing pole or PvP set lowers it. A plus means the item level of one or more items is unknown, so the real score is higher. Item levels come from Wowhead.</p>`);
+    };
+    $('rBody').addEventListener('change', e => {
+      if (e.target.dataset.o) { store.set('o_gs', e.target.value); draw(); $('rBody').querySelector('[data-o]').focus(); }
+      else if ('rcls' in e.target.dataset) { keepView('rCls', e.target.value); drawRaid(); $('rBody').querySelector('[data-rcls]').focus(); }
+    });
     // ---------- Member profile: everything the dashboard knows about one member ----------
     const profile = id => {
       const g = guilds[pick], m = (g.members || []).find(x => String(x.id) === String(id)); if (!m) return;
       const d = info[m.id] || {}, a = A.gear[m.id], T = (window.WOWF_PROGRESS || {}).t05, who = $('who');
       const p = m.inGuild ? playersOf(g).find(p => p.chars.includes(m)) : null, others = p ? p.chars.filter(x => x !== m) : [];
-      const facts = [[m.level, 'level'], m.inGuild && [idleText(m), 'last login'], d.blue != null && [`${d.blue} of ${SLOTS}`, 'slots with blue gear or better'], d.epics != null && [d.epics, 'epic items'], d.t05 != null && [`${d.t05} of ${O.steps}`, 'Tier 0.5 steps'], d.ony && [{ done: 'Done', now: 'Started', todo: 'Not started' }[d.ony], 'Onyxia key quest'], ...Object.entries(d.raids || {}).map(([r, n]) => [n, `boss kills in ${r}`])].filter(Boolean);
+      const facts = [[m.level, 'level'], d.gs != null && [gsText(m), isRaid(m) ? 'gear score, raid ready' : 'gear score'], m.inGuild && [idleText(m), 'last login'], d.blue != null && [`${d.blue} of ${SLOTS}`, 'slots with blue gear or better'], d.epics != null && [d.epics, 'epic items'], d.t05 != null && [`${d.t05} of ${O.steps}`, 'Tier 0.5 steps'], d.ony && [{ done: 'Done', now: 'Started', todo: 'Not started' }[d.ony], 'Onyxia key quest'], ...Object.entries(d.raids || {}).map(([r, n]) => [n, `boss kills in ${r}`])].filter(Boolean);
       const log = [...(g.events || []).filter(e => e.id === m.id).map(e => [new Date(e.t), e.type === 'join' ? 'Joined the guild' : e.type === 'leave' ? 'Left the guild' : `Renamed from ${e.oldName}`]), ...(A.levels[m.id] || []).slice(1).map(x => [new Date(x[0] + 'T12:00'), 'Reached level ' + x[1]]), ...(a?.log || []).map(x => [new Date(x[0] + 'T12:00'), null, itemLink(x[2])])].sort((x, y) => y[0] - x[0]).slice(0, 25);
       who.innerHTML = `<div class="top"><div><h2 id="whoName">${esc(full(m))}</h2><p class="sub">${cls(m.classId)}${m.rank == null ? '' : ' · ' + rank(m.rank)} · ${m.inGuild ? (m.before ? 'in the guild since before ' + esc(shortDay(g.since)) : 'joined ' + esc(shortDay(m.firstSeen))) : `<span class="neg">left ${esc(shortDay(m.leftAt))}</span>`}</p>${byWho(m)}</div><button class="ghost small" data-x>Close</button></div>
         <div class="in"><div class="facts">${facts.map(([v, l]) => `<div class="tile"><b style="font-size:20px">${typeof v === 'string' && v.startsWith('<') ? v : esc(v)}</b><small>${esc(l)}</small></div>`).join('')}</div>
@@ -1237,7 +1276,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       }],
       board: ['Progress board', g => {
         const all = g.members.filter(m => m.inGuild).map(m => ({ m, d: info[m.id] })), sixty = all.filter(x => x.m.level >= 60);
-        const sub = opt('board', 'raid'), prof = opt('prof', 'Leatherworking'), minBlue = +opt('blue', 14), act = x => idleOf(x.m) !== null && idleOf(x.m) <= 14;
+        const sub = opt('board', 'raid'), prof = opt('prof', 'Leatherworking'), act = x => idleOf(x.m) !== null && idleOf(x.m) <= 14;
         const nav = `<div class="chips">${[['raid', 'Raid readiness'], ['gear', 'Gear history'], ['kills', 'Raid kills'], ['t05', 'Tier 0.5'], ['prof', 'Professions']].map(([k, l]) => `<button data-ob="${k}" aria-pressed="${k === sub}">${l}</button>`).join('')}</div>`;
         if (!Object.keys(info).length) return nav + '<p class="note">Member details are not loaded yet. They appear after the next refresh.</p>';
         if (sub === 'prof') {
@@ -1271,18 +1310,18 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
             ${tableOf(['Name', 'Steps done', 'Now on', ['Class', 'hm'], ['Last login', 'hm']], rows.map(x => [nameOf(x.m), `${x.d.t05} of ${O.steps}<div class="meter" style="margin:4px 0 0;max-width:140px"><i style="width:${100 * x.d.t05 / O.steps}%"></i></div>`, x.d.t05 === O.steps ? '<span class="ok">Finished</span>' : x.d.t05now >= 0 && T ? esc(T.steps[x.d.t05now].q) : '–', cls(x.m.classId), idleText(x.m)]), 'Nobody has started the Tier 0.5 chain.')}`;
         }
         // Missing enchants count for "Ready" only when you choose so.
-        const maxMiss = opt('ench', 'any'), miss = x => missingEnchants(x.m.id), geared = x => x.d?.blue != null && x.d.blue >= minBlue, enchanted = x => maxMiss === 'any' || (miss(x) && miss(x).length <= +maxMiss);
+        const maxMiss = opt('ench', 'any'), miss = x => missingEnchants(x.m.id), geared = x => isRaid(x.m), enchanted = x => maxMiss === 'any' || (miss(x) && miss(x).length <= +maxMiss);
         const ready = x => geared(x) && enchanted(x) && act(x);
-        const rows = sixty.slice().sort((a, b) => ready(b) - ready(a) || (b.d?.blue ?? 0) - (a.d?.blue ?? 0));
+        const rows = sixty.slice().sort((a, b) => ready(b) - ready(a) || (gsOf(b.m) ?? -1) - (gsOf(a.m) ?? -1));
         const seen = rows.filter(x => act(x) && miss(x)), per = new Map();
         for (const x of seen) for (const e of miss(x)) { const k = e.label === 'Shield' ? 'Off-hand' : e.label; if (!per.has(k)) per.set(k, { k, q: e.q, n: 0 }); per.get(k).n++; }
         const top = [...per.values()].sort((a, b) => b.n - a.n), text = [`Missing enchants, ${g.name}`, ...seen.filter(x => miss(x).length).sort((a, b) => miss(a).length - miss(b).length).map(x => `${full(x.m)}: ${miss(x).map(e => e.label).join(', ')}`)].join('\n');
-        return nav + `<div class="opts">${sel('blue', 'Raid ready from', [8, 10, 12, 13, 14, 15, 16, 17].map(v => [v, v + ' slots with blue or better gear']), 14)}${sel('ench', 'Enchants for raid ready', [['any', 'Do not count'], ['3', 'At most 3 missing'], ['1', 'At most 1 missing'], ['0', 'None missing']], 'any')}</div>
-          <div class="stats">${[[sixty.length, 'level 60'], [sixty.filter(ready).length, 'raid ready'], [sixty.filter(x => x.d?.ony === 'done').length, 'can enter Onyxia'], [sixty.filter(x => miss(x)?.length === 0).length, 'fully enchanted']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+        return nav + `<div class="opts">${gsSelect()}${sel('ench', 'Enchants for raid ready', [['any', 'Do not count'], ['3', 'At most 3 missing'], ['1', 'At most 1 missing'], ['0', 'None missing']], 'any')}</div>
+          <div class="stats">${[[sixty.length, 'level 60'], [sixty.filter(ready).length, 'raid ready and active'], [sixty.filter(x => x.d?.ony === 'done').length, 'can enter Onyxia'], [sixty.filter(x => miss(x)?.length === 0).length, 'fully enchanted']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
           ${top.length ? `<div class="panel"><h3 style="margin-top:0">Where enchants are missing</h3><p class="note" style="margin:0">Of ${seen.length} level 60 members who were on in the last 14 days. Click one to see who in the guild can make it.</p><div class="bars">${top.map(x => `<button type="button" data-craftq="${esc(x.q)}" title="Who can make one?"><span class="l">${esc(x.k)}</span><span><i style="width:${100 * x.n / seen.length}%"></i></span><span class="n">${x.n}</span></button>`).join('')}</div><div class="bar"><button type="button" class="ghost small" data-copy="${esc(text)}">Copy the list for Discord</button></div></div>` : ''}
-          ${tableOf(['Name', 'Ready', 'Blue gear', 'Missing enchants', ['Onyxia', 'hm'], ['Class', 'hm'], ['Epics', 'hm'], ['Tier 0.5', 'hm'], ['Last login', 'hm']], rows.map(x => { const d = x.d || {}, e = miss(x); return [nameOf(x.m), ready(x) ? '<span class="ok" style="white-space:nowrap">✓ Ready</span>' : d.blue == null ? '<span class="note">unknown</span>' : !act(x) ? 'Inactive' : !geared(x) ? 'Gear' : 'Enchants', d.blue != null ? d.blue + ' of ' + SLOTS : '–', !e ? '–' : e.length ? `<span class="warn">${e.length}</span> <span class="note">${e.map(y => esc(y.label)).join(', ')}</span>` : '<span class="ok">✓ None</span>', { done: '<span class="ok">✓ Done</span>', now: 'Started', todo: 'No' }[d.ony] || '–', cls(x.m.classId), d.epics ?? '–', d.t05 != null ? d.t05 + ' of ' + O.steps : '–', idleText(x.m)]; }), 'No level 60 members yet.')}
+          ${tableOf(['Name', 'Ready', 'Gear score', ['Blue gear', 'hm'], 'Missing enchants', ['Onyxia', 'hm'], ['Class', 'hm'], ['Epics', 'hm'], ['Tier 0.5', 'hm'], ['Last login', 'hm']], rows.map(x => { const d = x.d || {}, e = miss(x); return [nameOf(x.m), ready(x) ? '<span class="ok" style="white-space:nowrap">✓ Ready</span>' : d.gs == null ? '<span class="note">unknown</span>' : !act(x) ? 'Inactive' : !geared(x) ? 'Gear' : 'Enchants', gsText(x.m), d.blue != null ? d.blue + ' of ' + SLOTS : '–', !e ? '–' : e.length ? `<span class="warn">${e.length}</span> <span class="note">${e.map(y => esc(y.label)).join(', ')}</span>` : '<span class="ok">✓ None</span>', { done: '<span class="ok">✓ Done</span>', now: 'Started', todo: 'No' }[d.ony] || '–', cls(x.m.classId), d.epics ?? '–', d.t05 != null ? d.t05 + ' of ' + O.steps : '–', idleText(x.m)]; }), 'No level 60 members yet.')}
           <p class="note">Missing enchants looks at necklace, cloak, chest, bracers, gloves, legs, boots, weapon and off-hand. A weak enchant counts too. Poisons, oils and other effects that wear off do not. Head and shoulder enchants and scopes are harder to get, so they only show in a member's profile.</p>
-          <p class="note">Ready means level 60, logged in during the last 14 days, and at least the number of blue or better slots you choose, out of 17. It counts what they wore at their last logout, and a two-handed weapon counts as two. Blizzard doesn't share item levels for most classic gear, so this page can't show one. Onyxia means the Drakefire Amulet quest is finished. It can't show whether the amulet is in their bags, or their fire resistance.</p>`;
+          <p class="note">Ready means level 60, logged in during the last 14 days, and a gear score above the limit you choose, the same limit as on the page Raid ready. It counts what they wore at their last logout. A plus means the item level of one or more items is unknown, so the real score is higher. Onyxia means the Drakefire Amulet quest is finished. It can't show whether the amulet is in their bags, or their fire resistance.</p>`;
       }],
       people: ['Kick and recruit', g => {
         const idle = +opt('kidle', 30), lvl = +opt('klvl', 60), from = +opt('krank', 3), marked = jget('o_keep', []), isKept = m => sheet ? isType(full(m), 'keep') : marked.includes(m.id);
@@ -1377,7 +1416,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
     $('oTabs').addEventListener('click', e => { const b = e.target.closest('button[data-ot]'); if (b) { store.set('o_tab', b.dataset.ot); drawO(); } });
     $('oBody').addEventListener('change', e => {
       const t = e.target;
-      if (t.dataset.o) { store.set('o_' + t.dataset.o, t.value); drawO(); $('oBody').querySelector(`[data-o="${t.dataset.o}"]`)?.focus(); }
+      if (t.dataset.o) { store.set('o_' + t.dataset.o, t.value); if (t.dataset.o === 'gs') draw(); else drawO(); $('oBody').querySelector(`[data-o="${t.dataset.o}"]`)?.focus(); }
     });
     for (const box of [$('oBody'), $('who')]) box.addEventListener('input', e => {
       const id = e.target.dataset.note; if (!id) return;
