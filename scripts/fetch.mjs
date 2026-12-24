@@ -206,6 +206,8 @@ function enchantsOf(items) {
     return kind ? [...row, kind] : row;
   });
 }
+const gearOf = equip => (equip.equipped_items || []).filter(i => i?.item?.id && i.slot?.type && !['SHIRT', 'TABARD'].includes(i.slot.type));
+const wornOf = items => items.map(i => [i.slot.type, i.item.id, i.quality?.type, i.inventory_type?.type, ...(i.level?.value ? [i.level.value] : [])]);   // for gear-score.mjs
 const statsOf = st => (st?.categories || []).flatMap(c => [c, ...(c.sub_categories || [])]).flatMap(c => (c.statistics || []).map(x => ({ ...x, group: c.id })));
 async function updateDetails(list) {
   const present = new Set(list.map(x => String(x.character?.id)));
@@ -232,13 +234,13 @@ async function updateDetails(list) {
     }
     const equip = await get('equipment');
     if (!equip) return;
-    const items = (equip.equipped_items || []).filter(i => i?.item?.id && i.slot?.type && !['SHIRT', 'TABARD'].includes(i.slot.type));
+    const items = gearOf(equip);
     // Slots with rare or better gear. A two-handed weapon fills both hands.
     const GOOD = ['RARE', 'EPIC', 'LEGENDARY'];
     d.blue = items.filter(i => GOOD.includes(i.quality?.type)).reduce((n, i) =>
       n + (i.inventory_type?.type === 'TWOHWEAPON' && !items.some(o => o.slot.type === 'OFF_HAND') ? 2 : 1), 0);
     d.epics = items.filter(i => ['EPIC', 'LEGENDARY'].includes(i.quality?.type)).length;
-    if (ch.level >= 60) d.worn = items.map(i => [i.slot.type, i.item.id, i.quality?.type, i.inventory_type?.type, ...(i.level?.value ? [i.level.value] : [])]);
+    if (ch.level >= 60) d.worn = wornOf(items);
     if (ch.level >= 58) {
       d.ench = enchantsOf(items);
       const [quests, completed, stats] = await Promise.all(['quests', 'quests/completed', 'achievements/statistics'].map(get));
@@ -445,6 +447,15 @@ for (const [path, gname] of guildPaths) {
   gh.lastCheck = now;
   gh.count = list.length;
   console.log(first ? `Guild ${gh.name}: ${list.length} members. History starts now.` : `Guild ${gh.name}: ${list.length} members, ${joined} joined, ${left} left since last check`);
+}
+
+// The gear score of your own characters goes to the log, to compare with the number in the game. Their names are public in characters.txt.
+for (const c of chars) {
+  if (c.status !== 200 || c.prof.level < 60 || !c.equip) continue;
+  const worn = wornOf(gearOf(c.equip)), levels = { ...details.levels };
+  await readItemLevels(worn.filter(x => !x[4]).map(x => x[1]), levels, today());
+  const { score, unknown } = gearScore(worn, levels, c.prof.character_class?.id === 3);
+  console.log(`${c.name}: gear score ${score}${unknown ? `, ${unknown} items without a level` : ''}, last login ${new Date(c.prof.last_login_timestamp).toISOString()}`);
 }
 
 async function saveHistory(path, obj) {
