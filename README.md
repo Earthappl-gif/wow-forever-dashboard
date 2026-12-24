@@ -5,7 +5,7 @@ One page that shows your World of Warcraft: Forever characters (EU) and the most
 ## What it shows
 
 - Four menu groups: Home, Characters (Gear and skills, Tier 0.5, History, Gold), Market (Best crafts, Deals, Shopping list, Auction House, Specializations) and Guild (Overview, Members, Crafters, Joined and left, Officers). Press `/` to search pages, guild members, recipes and items.
-- Home: what to do next (Tier 0.5 step, profitable crafts, price alerts), your characters at a glance, the latest news, your guild and your gold.
+- Home: what to do next (Tier 0.5 step, profitable crafts, price alerts), the latest WoW Forever patch notes (class and ability changes apart from the rest, read from Blizzard's forum posts at every refresh), your characters at a glance, the latest news, your guild and your gold.
 - Each character (Gear and skills): picture, level, race and class, guild, professions with skill, gear in quality colours, honorable kills and PvP rank.
 - Members (Guild): one list with search, filters and sorting, also for former members. Click a name anywhere for a profile with gear, professions, raid kills, Tier 0.5, history and your note.
 - Crafters (Guild): search any recipe and see who in the guild knows it, last online first, with the materials and a request to copy into the game. It also lists recipes nobody knows yet. Known recipes come from each member's profile (level 10 and up).

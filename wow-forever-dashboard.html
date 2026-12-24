@@ -120,6 +120,7 @@ body.officer .own{display:none!important}
 .lnk{background:none;color:inherit;padding:0;min-height:32px;font-size:inherit;font-weight:inherit;text-align:left;text-decoration:underline;text-decoration-color:#5a5f6d;text-underline-offset:4px;border-radius:4px}.lnk:hover{color:var(--gold);text-decoration-color:currentColor}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:16px}
 .hgrid>.panel{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.hgrid .panel>*{max-width:100%}.panel .go{margin-top:auto;padding-top:10px;color:var(--gold)}
+.pn{width:100%}.pn.cut{max-height:230px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}.pn h3{color:var(--gold);margin:12px 0 2px}.pn ul ul{padding-left:16px}.pn li{display:list-item;border:0;padding:3px 0;line-height:1.45}.pn li span:last-child{color:inherit;white-space:normal}.pn li.plain{list-style:disc;margin-left:18px}.pn li.dev{color:var(--mute);font-style:italic}
 .stack{display:grid;gap:16px;align-content:start}.stack .panel{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .sheet{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;width:100%}.sheet .pic{width:96px;height:120px;border-radius:10px;background:radial-gradient(circle at 50% 35%,#3a3426,#15171c 70%);overflow:hidden}.sheet .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
 .kv{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0}.kv b{color:var(--gold)}
@@ -240,6 +241,7 @@ Kwark Tas</textarea></label>
 
 <section class="mkt" data-page="home">
   <div id="hNext" hidden><h2 style="font-size:22px;margin-bottom:10px">What to do next</h2><div class="todo"><div id="hTier"></div><div id="alerts" class="todo" role="status" style="margin:0"></div></div></div>
+  <div class="hgrid" id="hPatch"></div>
   <div class="hgrid" id="hChars"></div>
   <div class="hgrid" id="hMore"></div>
 </section>
@@ -1878,6 +1880,22 @@ drawHome = () => {
     <div class="panel"><h2>Gold</h2>${last ? `<div class="stats"><div class="stat"><b>${esc(gt(last.g))}</b><small>on ${esc(fmtDay(last.t))}</small></div>${diff !== null ? `<div class="stat"><b>${diff > 0 ? '+' : ''}${esc(gt(diff))}</b><small>since ${esc(fmtDay(from.t))}</small></div>` : ''}</div>` : '<p class="note">Blizzard does not share your gold. Type it in now and then to follow it here.</p>'}<a class="go" href="#gold">${last ? 'Update your gold' : 'Add your gold'}</a></div></div>`;
 };
 drawHome();
+
+// ---------- Home: the latest patch notes ----------
+// Read from Blizzard's forum posts by the web version (scripts/patch-notes.mjs). Drawn once, so that an opened list stays open.
+{
+  const N = window.WOWF_PROGRESS?.patch, day = d => new Date(d + 'T12:00').toLocaleDateString([], { day: 'numeric', month: 'long' });
+  const items = l => `<ul>${l.map(x => `<li class="${x.note ? 'dev' : x.b ? '' : 'plain'}">${x.b ? `<b>${esc(x.t)}</b>` : esc(x.t)}${x.kids ? items(x.kids) : ''}</li>`).join('')}</ul>`;
+  const panel = (id, title, posts, single) => !posts?.length ? '' : `<div class="panel"><h2>${title}</h2><p class="sub">${esc(day(posts[0].date))}</p><div class="pn" id="${id}">${posts.map(p =>
+    `${p.title ? `<h3>${esc(p.title)}</h3>` : ''}${p.intro ? `<p class="note" style="margin:4px 0">${esc(p.intro)}</p>` : ''}${p.sections.map(s => (single && /^classes$/i.test(s.name) ? '' : `<h3>${esc(s.name)}</h3>`) + items(s.items)).join('')}`).join('')}</div>
+    <button class="ghost" data-pn="${id}" aria-controls="${id}" aria-expanded="false" hidden>Show all</button><div class="go lnks">${posts.map(p => okUrl(p.url) ? `<a style="color:inherit" href="${esc(p.url)}" target="_blank" rel="noopener">${posts.length > 1 && p.title ? esc(p.title) : "Read Blizzard's post"}</a>` : '').join('')}</div></div>`;
+  $('hPatch').innerHTML = N ? panel('pnClass', 'Class and ability changes', N.classes, true) + panel('pnGeneral', 'General patch notes', N.general) : '';
+  $('hPatch').hidden = !$('hPatch').innerHTML;
+  // Only a long list is cut. Its height is known only while Home is on screen.
+  const fit = () => { for (const b of $('hPatch').querySelectorAll('[data-pn]')) { const box = $(b.dataset.pn); if (b.hidden && box.scrollHeight > 290) { box.classList.add('cut'); b.hidden = false; } } };
+  fit(); window.addEventListener('hashchange', () => setTimeout(fit)); window.addEventListener('resize', fit);
+  $('hPatch').addEventListener('click', e => { const b = e.target.closest('[data-pn]'); if (!b) return; const cut = $(b.dataset.pn).classList.toggle('cut'); b.textContent = cut ? 'Show all' : 'Show less'; b.setAttribute('aria-expanded', String(!cut)); });
+}
 
 // ---------- Search: pages, guild members and Auction House items, with / or Ctrl+K ----------
 {
