@@ -15,7 +15,7 @@
    IDEA: a leatherworker's pattern book, one list with a coloured heading per specialization
    PICTURE: the recipe grid itself, each card a link to Wowhead
    COLOUR and TYPE: tanned parchment and dark leather, gold accent; Cinzel titles, Inter body
-   LAYOUT: title band, sticky filter bar, one list, divided per specialization, each part sorted by skill */
+   LAYOUT: title band, sticky filter bar, a part per specialization, sorted by skill; under All the three stand side by side */
 :root{color-scheme:light dark;
 --side:calc(max(0px,(100vw - 1180px)/2) + max(4vw,16px));   /* the same edges as the menu */
 --bg:light-dark(#f4ead6,#1b140f);--card:light-dark(#fffaf0,#261c15);--ink:light-dark(#2b1b10,#f1e4cc);
@@ -103,8 +103,9 @@ html{scroll-padding-top:170px}
 
 <style>
 .wrap{padding:14px var(--side) 8px}
-.list{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 8px}
-.list section:first-child .gh{border-radius:11px 11px 0 0}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.list section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 8px}
+.gh{border-radius:11px 11px 0 0}
 .rc{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr) 44px;gap:2px 14px;align-items:center;text-decoration:none;padding:9px 8px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;transition:background .15s,border-color .15s}
 .rc:hover,.rc:focus-visible{background:light-dark(#fdebb8,#4a3514);border-color:var(--gold)}
 .rc:hover .rn>span,.rc:focus-visible .rn>span{color:var(--gold)}
@@ -120,8 +121,11 @@ html{scroll-padding-top:170px}
 .gh.d{background:#1d6b55}.gh.e{background:#a4401b}.gh.t{background:#5a4aa8}.gh.n{background:#7a5410}
 .rs{font-size:12.5px;color:var(--mut);line-height:1.4}
 .ep{color:light-dark(#8a2fc9,#c66bff);font-weight:600}
-.empty{padding:16px 8px;color:var(--mut);font-size:14px}
+.empty{grid-column:1/-1;padding:16px 8px;color:var(--mut);font-size:14px}
 @media(max-width:900px){.rc{grid-template-columns:minmax(0,1fr) 44px;gap:3px 8px}.rs{grid-column:1/-1;grid-row:2}}
+/* filter on All: the three specializations side by side, the rest below them */
+@media(min-width:901px){.list.all{grid-template-columns:repeat(3,minmax(0,1fr))}.list.all .n{grid-column:1/-1}
+.list.all section:not(.n) .rc{grid-template-columns:minmax(0,1fr) 44px;gap:3px 8px}.list.all section:not(.n) .rs{grid-column:1/-1;grid-row:2}}
 </style>
 <details class="key"><summary>What do the abbreviations mean?</summary>
   <p>The coloured number is the Leatherworking skill you need. You can choose a specialization at Leatherworking 225 and character level 40, so recipes below 225 also wait for that.</p>
@@ -286,7 +290,8 @@ document.getElementById('info').insertAdjacentHTML('beforeend',S.map(g=>`<p><b>$
 
 const draw=()=>{const t=q.value.trim().toLowerCase();
  const rows=all.filter(r=>(only==='all'||r[4]===only)&&on[lvl(r[1])]&&(!mail||r[3])&&(!t||(r[0]+' '+r[2]+' '+tag[r[4]]+(r[4]==='n'?' new recipe':'')).toLowerCase().includes(t)));
- wrap.innerHTML=Object.keys(tag).map(k=>[k,rows.filter(r=>r[4]===k)]).filter(([,g])=>g.length).map(([k,g])=>`<section aria-label="${tag[k]}"><div class="gh ${k}"><h2>${tag[k]}</h2><span>${g.length} recipe${g.length===1?'':'s'}</span></div>${g.map(card).join('')}</section>`).join('')||'<div class="empty">No recipes match these filters.</div>';
+ wrap.classList.toggle('all',only==='all');
+ wrap.innerHTML=Object.keys(tag).map(k=>[k,rows.filter(r=>r[4]===k)]).filter(([,g])=>g.length).map(([k,g])=>`<section class="${k}" aria-label="${tag[k]}"><div class="gh ${k}"><h2>${tag[k]}</h2><span>${g.length} recipe${g.length===1?'':'s'}</span></div>${g.map(card).join('')}</section>`).join('')||'<div class="empty">No recipes match these filters.</div>';
  cnt.textContent=rows.length+' of '+all.length+' recipes'};
 
 document.getElementById('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
