@@ -119,7 +119,7 @@ body.officer .own{display:none!important}
 [hidden]{display:none!important}
 .lnk{background:none;color:inherit;padding:0;min-height:32px;font-size:inherit;font-weight:inherit;text-align:left;text-decoration:underline;text-decoration-color:#5a5f6d;text-underline-offset:4px;border-radius:4px}.lnk:hover{color:var(--gold);text-decoration-color:currentColor}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-bottom:16px}
-.hgrid>.panel{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.hgrid .panel>*{max-width:100%}.panel .go{margin-top:auto;padding-top:10px;color:var(--gold)}
+#gCards{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.hgrid>.panel{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.hgrid .panel>*{max-width:100%}.panel .go{margin-top:auto;padding-top:10px;color:var(--gold)}
 .pn{width:100%}.pn.cut{max-height:230px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 75%,transparent);mask-image:linear-gradient(#000 75%,transparent)}.pn h3{color:var(--gold);margin:12px 0 2px}.pn ul ul{padding-left:16px}.pn li{display:list-item;border:0;padding:3px 0;line-height:1.45}.pn li span:last-child{color:inherit;white-space:normal}.pn li.plain{list-style:disc;margin-left:18px}.pn li.dev{color:var(--mute);font-style:italic}
 .stack{display:grid;gap:16px;align-content:start}.stack .panel{margin:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .sheet{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;width:100%}.sheet .pic{width:96px;height:120px;border-radius:10px;background:radial-gradient(circle at 50% 35%,#3a3426,#15171c 70%);overflow:hidden}.sheet .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
@@ -182,7 +182,7 @@ header{padding-top:16px;padding-bottom:14px}
 .t05 li.done .dt{flex-basis:auto;margin-left:0;font-size:13px}.t05 li.done{flex-wrap:nowrap}
 #wList thead{display:none}#wList table,#wList tbody{display:block}#wList tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:end}#wList td{border:0;padding:0;text-align:left}#wList td[data-l]::before{content:attr(data-l);display:block;color:var(--mute);font-size:13px}#wList td input{width:100%;min-height:44px;text-align:left}
 #officers textarea{min-width:96px}
-.wfsub[data-sub=market] a,.wfsub[data-sub=guild] a{padding:0 2px;position:relative;font-size:13.5px}.wfnav .wfsub .badge{position:absolute;top:1px;right:4px;margin:0;padding:0 5px;font-size:11px;line-height:15px}
+.wfsub[data-sub=market] a,.wfsub[data-sub=guild] a{padding:0 2px;position:relative;font-size:13.5px}.wfnav .wfsub[data-sub=guild]{gap:6px;padding:0 10px}.wfnav .wfsub[data-sub=guild] a{padding:0;font-size:13px;flex:0 0 auto}.wfnav .wfsub[data-sub=guild]{justify-content:space-between}.wfnav .wfsub :is([data-pg=raid],[data-pg=moves]){width:min-content}.wfnav .wfsub [data-pg=moves]{min-width:62px}.wfnav .wfsub .badge{position:absolute;top:1px;right:4px;margin:0;padding:0 5px;font-size:11px;line-height:15px}
 .rec>summary{grid-template-columns:minmax(0,1fr) 20px}.rec>summary .rw{grid-row:2}.rec>summary::after{grid-row:1/3;grid-column:2}
 #sBuy thead{display:none}#sBuy table,#sBuy tbody{display:block}#sBuy tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}#sBuy td{border:0;padding:0}#sBuy td:first-child{grid-column:1/-1}#sBuy td:last-child{grid-column:2/-1}#sBuy td[data-l]::before{content:attr(data-l);display:block;color:var(--mute);font-size:13px}#sBuy td input{width:100%}
 .opts label{flex:1 1 130px}.opts select,.opts input{width:100%;max-width:none}
@@ -1008,7 +1008,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
     $('oSub').textContent = 'There is no guild data yet.';
     for (const id of ['overview', 'memberlist', 'history']) for (const el of $(id).children) if (el.tagName !== 'H2') el.hidden = true;
     for (const el of $('crafters').children) if (el.tagName !== 'H2' && el.id !== 'cMsg') el.hidden = true;
-    $('cMsg').textContent = 'There is no guild data yet.';
+    $('cMsg').textContent = $('rSub').textContent = 'There is no guild data yet.';
     for (const id of ['memberlist', 'history']) { const p = $(id).querySelector('.sub'); p.hidden = false; p.textContent = 'There is no guild data yet.'; }
     $('gSub').hidden = false;
   } else {
