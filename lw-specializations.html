@@ -104,12 +104,12 @@ html{scroll-padding-top:170px}
 <style>
 .wrap{padding:14px var(--side) 8px}
 .list{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 8px;overflow:hidden}
-.rc{display:grid;grid-template-columns:minmax(0,270px) minmax(0,1fr) 44px;gap:2px 14px;align-items:center;text-decoration:none;padding:9px 8px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;transition:background .15s,border-color .15s}
+.rc{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr) 44px;gap:2px 14px;align-items:center;text-decoration:none;padding:9px 8px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;transition:background .15s,border-color .15s}
 .rc:hover,.rc:focus-visible{background:light-dark(#fdebb8,#4a3514);border-color:var(--gold)}
 .rc:hover .rn>span,.rc:focus-visible .rn>span{color:var(--gold)}
 .rc:last-child{border-bottom:0}
 .rn{font-weight:600;font-size:14px;line-height:1.3}
-.rn i{font-style:normal;font-size:12px;color:var(--gold);margin-left:4px}
+.rn i{font-style:normal;font-size:12px;color:var(--gold);margin-left:4px;white-space:nowrap}.rn .new{color:light-dark(#2f7d1c,#7ed957)}
 .b{font:600 12px/1.5 Inter,sans-serif;padding:2px 8px;border-radius:5px;text-align:center;font-variant-numeric:tabular-nums}
 .b.g{background:var(--g-bg);color:var(--g-ink)}.b.y{background:var(--y-bg);color:var(--y-ink)}.b.o{background:var(--o-bg);color:var(--o-ink)}
 .gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 -8px;padding:10px 16px;color:#fff}
@@ -272,9 +272,9 @@ const on={g:1,y:1,o:1};let mail=false,only='all';
 const wrap=document.getElementById('wrap'),q=document.getElementById('q'),cnt=document.getElementById('cnt');
 
 const tag={d:'Dragonscale',e:'Elemental',t:'Tribal',n:'No specialization'};
-const card=([n,s,st,m])=>{const stats=esc(st).replace(/^Epic/,'<span class="ep">Epic</span>');
+const card=([n,s,st,m,k])=>{const stats=esc(st).replace(/^Epic/,'<span class="ep">Epic</span>');
  return `<a class="rc" href="${url(n)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(n)} on Wowhead">
- <span class="rn"><span>${esc(n)}</span>${m?'<i>mail</i>':''}</span><span class="rs">${stats}</span><span class="b ${lvl(s)}">${s}</span></a>`};
+ <span class="rn"><span>${esc(n)}</span>${m?'<i>mail</i>':''}${k==='n'?'<i class="new">new recipe</i>':''}</span><span class="rs">${stats}</span><span class="b ${lvl(s)}">${s}</span></a>`};
 
 // lowest skill first; draw() divides them per specialization
 const all=[...S.flatMap(g=>g.r.map(([n,s,st,m])=>[n,s,st,m,g.k])),
@@ -282,7 +282,7 @@ const all=[...S.flatMap(g=>g.r.map(([n,s,st,m])=>[n,s,st,m,g.k])),
 document.getElementById('info').insertAdjacentHTML('beforeend',S.map(g=>`<p><b>${g.name}</b> · ${g.sets.map(esc).join(' · ')}<br>Trainer: ${esc(g.trainer)}</p>`).join('')+N.filter(g=>g.p).map(g=>`<p>${esc(g.p)}</p>`).join(''));
 
 const draw=()=>{const t=q.value.trim().toLowerCase();
- const rows=all.filter(r=>(only==='all'||r[4]===only)&&on[lvl(r[1])]&&(!mail||r[3])&&(!t||(r[0]+' '+r[2]+' '+tag[r[4]]).toLowerCase().includes(t)));
+ const rows=all.filter(r=>(only==='all'||r[4]===only)&&on[lvl(r[1])]&&(!mail||r[3])&&(!t||(r[0]+' '+r[2]+' '+tag[r[4]]+(r[4]==='n'?' new recipe':'')).toLowerCase().includes(t)));
  wrap.innerHTML=Object.keys(tag).map(k=>[k,rows.filter(r=>r[4]===k)]).filter(([,g])=>g.length).map(([k,g])=>`<section aria-label="${tag[k]}"><div class="gh ${k}"><h2>${tag[k]}</h2><span>${g.length} recipe${g.length===1?'':'s'}</span></div>${g.map(card).join('')}</section>`).join('')||'<div class="empty">No recipes match these filters.</div>';
  cnt.textContent=rows.length+' of '+all.length+' recipes'};
 
