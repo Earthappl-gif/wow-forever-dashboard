@@ -8,7 +8,7 @@
 // HISTORY_FILE (default history/guild-history.json) is the guild history kept between runs;
 // the workflow loads it from, and saves it to, the "data" branch. Next to it are
 // progress-history.json (finished quests, boss kills and levels, with dates) and
-// guild-logins.json (last login per guild member), and guild-details.json (professions, recipes, gear, gear score,
+// guild-logins.json (last login per guild member), and guild-details.json (professions, recipes, talents, gear, gear score,
 // enchants, Tier 0.5 and Onyxia progress per guild member), and guild-activity.json (new gear, levels gained and
 // members who went inactive, with dates), and patch-notes.json (the latest patch notes, see patch-notes.mjs).
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, copyFileSync, existsSync, renameSync } from 'node:fs';
@@ -16,6 +16,7 @@ import { dirname, join } from 'node:path';
 import { webcrypto as crypto } from 'node:crypto';
 import { latestPatchNotes } from './patch-notes.mjs';
 import { gearScore, readItemLevels } from './gear-score.mjs';
+import { specsOf } from './roles.mjs';
 
 const region = 'eu', locale = 'en_GB';
 const id = process.env.BLIZZARD_CLIENT_ID, secret = process.env.BLIZZARD_CLIENT_SECRET;
@@ -185,7 +186,7 @@ const LOGIN_EVERY = 6 * 3600e3;
 // Professions and gear for everyone, and quests and dungeon kills from level 58. Blizzard only changes these
 // when someone logs out, so a member is read again only after a new login, at most MAX_DETAILS per run.
 const MAX_DETAILS = 150;
-const DETAILS_VERSION = 4;   // raise this to read everyone again after changing what is stored
+const DETAILS_VERSION = 5;   // raise this to read everyone again after changing what is stored
 const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
 function chainState(questNames, activeNames) {
   return T05.steps.map(s => {
@@ -232,6 +233,8 @@ async function updateDetails(list) {
         details.recipes[r.id] = [r.name, x.profession.name];
       }
     }
+    const talents = await get('specializations');
+    if (talents) d.spec = specsOf(talents, ch.playable_class?.id);
     const equip = await get('equipment');
     if (!equip) return;
     const items = gearOf(equip);
@@ -263,6 +266,8 @@ async function updateDetails(list) {
   for (const id of Object.keys(details.recipes)) if (!known.has(id)) delete details.recipes[id];
   console.log(`Member details: ${ok} read, ${todo.length + later} left for the next run`);
   await updateGearScores(list);
+  const max = list.filter(x => x.character?.level >= 60).map(x => details.members[x.character.id]?.spec), n = role => max.filter(s => s?.[0]?.[2] === role).length;
+  console.log(`Roles at level 60: ${n('tank')} tank, ${n('heal')} heal, ${n('dps')} dps, ${max.filter(s => s?.[0]?.[3]).length} of them a guess, ${max.filter(s => !s?.length).length} unknown, ${max.filter(s => s?.length > 1).length} with a second set of talents`);
 }
 
 // The gear score of everyone at level 60, worked out again every run because an item level can arrive later than the gear.
