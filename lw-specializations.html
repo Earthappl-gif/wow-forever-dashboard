@@ -17,6 +17,7 @@
    COLOUR and TYPE: tanned parchment and dark leather, gold accent; Cinzel titles, Inter body
    LAYOUT: title band, sticky filter bar, three columns that stack on phones */
 :root{color-scheme:light dark;
+--side:calc(max(0px,(100vw - 1180px)/2) + max(4vw,16px));   /* the same edges as the menu */
 --bg:light-dark(#f4ead6,#1b140f);--card:light-dark(#fffaf0,#261c15);--ink:light-dark(#2b1b10,#f1e4cc);
 --mut:light-dark(#6b5643,#b9a58a);--line:light-dark(#e2d2b4,#3a2b20);--gold:light-dark(#9a6a12,#e0b25a);
 --g-bg:light-dark(#d7ecc0,#21401a);--g-ink:light-dark(#1f4209,#cdeaa8);
@@ -45,17 +46,17 @@ a{color:inherit}
 .wfnav .wffind svg,.wfnav .wfl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.wfnav .wffind svg{width:17px;height:17px}
 @media(max-width:760px){
 body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
-.wfnav{backdrop-filter:none}.wfnav .wfin,.wfnav .wfsub{padding:0 14px}.wfnav .wfin{min-height:52px;gap:14px}.wfnav .wffind kbd{display:none}
+.wfnav{backdrop-filter:none}.wfnav .wfin,.wfnav .wfsub{padding:0 14px}.wfnav .wfin{min-height:52px;gap:14px}.wfnav .wffind{min-height:44px}.wfnav .wffind kbd{display:none}
 .wfnav .wfgroups{position:fixed;left:0;right:0;bottom:0;z-index:50;gap:0;background:#181b22;border-top:1px solid #2e323d;padding-bottom:env(safe-area-inset-bottom)}
 .wfnav .wfgroups .wfl{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;min-height:60px;font-size:13px;border:0;border-top:3px solid transparent;position:relative}.wfnav .wfgroups .wfl[aria-current]{border-color:#e2b24a}
 .wfnav .wfgroups .wfl svg{display:block}.wfnav .wfgroups .badge{position:absolute;top:4px;left:calc(50% + 6px)}
 .wfnav .wfsub{gap:0}.wfnav .wfsub a{flex:1 1 auto;justify-content:center;text-align:center;font-size:14px;line-height:1.15;padding:0 4px}}
 .wfnote{max-width:1180px;margin:8px auto 0;padding:0 16px;color:#a59d8c;font-size:13px}
 </style></head>
-<body><nav class="wfnav" aria-label="Pages"><div class="wfin"><a class="wfbrand" href="index.html#home">WoW Forever</a><div class="wfgroups"><a class="wfl own" data-g="home" href="index.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</a><a class="wfl own" data-g="char" href="index.html#characters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Characters</a><a class="wfl own" data-g="market" href="index.html#market" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.500" rx="7" ry="3"/><path d="M5 6.500v11c0 1.700 3.100 3 7 3s7-1.300 7-3v-11M5 12c0 1.700 3.100 3 7 3s7-1.300 7-3"/></svg>Market</a><a class="wfl" data-g="guild" href="index.html#guild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v12l-7 6-7-6z"/><path d="M12 7v8M8.500 11h7"/></svg>Guild</a></div></div><div class="wfsub" data-sub="market"><a data-pg="market" href="index.html#market">Best crafts</a><a data-pg="ah" href="index.html#ah">Auction House</a><a href="lw-specializations.html" aria-current="page">Specializations</a></div></nav>
+<body><nav class="wfnav" aria-label="Pages"><div class="wfin"><a class="wfbrand" href="index.html#home">WoW Forever</a><div class="wfgroups"><a class="wfl own" data-g="home" href="index.html#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg>Home</a><a class="wfl own" data-g="char" href="index.html#characters"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/></svg>Characters</a><a class="wfl own" data-g="market" href="index.html#market" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.500" rx="7" ry="3"/><path d="M5 6.500v11c0 1.700 3.100 3 7 3s7-1.300 7-3v-11M5 12c0 1.700 3.100 3 7 3s7-1.300 7-3"/></svg>Market</a><a class="wfl" data-g="guild" href="index.html#guild"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v12l-7 6-7-6z"/><path d="M12 7v8M8.500 11h7"/></svg>Guild</a></div><a class="wffind" href="index.html#search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg>Search <kbd>/</kbd></a></div><div class="wfsub" data-sub="market"><a data-pg="market" href="index.html#market">Best crafts</a><a data-pg="ah" href="index.html#ah">Auction House</a><a href="lw-specializations.html" aria-current="page">Specializations</a></div></nav>
 
 <style>
-.top{padding:28px max(4vw,16px) 14px;background:light-dark(#3a2616,#120d09);color:#f6e7c8}
+.top{padding:28px var(--side) 14px;background:light-dark(#3a2616,#120d09);color:#f6e7c8}
 .top h1{font:700 clamp(26px,4vw,40px)/1.05 Cinzel,Georgia,serif;margin:0;text-wrap:balance;letter-spacing:.01em}
 .top p{margin:8px 0 0;color:#d9c3a0;max-width:70ch;font-size:15px}
 </style>
@@ -66,7 +67,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 
 <style>
 html{scroll-padding-top:170px}
-.bar{position:sticky;top:var(--nav,98px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.bar{position:sticky;top:var(--nav,98px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px var(--side);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .bar input{font:16px Inter,sans-serif;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:min(260px,100%)}
 .bar input:focus,.chip:focus-visible,.rc:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .grp{display:flex;flex-wrap:wrap;gap:6px}
@@ -76,7 +77,7 @@ html{scroll-padding-top:170px}
 .chip.y[aria-pressed=true]{background:var(--y-bg);color:var(--y-ink);border-color:var(--y-ink)}
 .chip.o[aria-pressed=true]{background:var(--o-bg);color:var(--o-ink);border-color:var(--o-ink)}
 .cnt{font-size:13px;color:var(--mut);margin-left:auto}
-.key{max-width:1400px;margin:0 auto;padding:12px max(4vw,16px) 0;font-size:14px;color:var(--mut)}
+.key{max-width:1400px;margin:0 auto;padding:12px var(--side) 0;font-size:14px;color:var(--mut)}
 .key summary{cursor:pointer;min-height:32px;line-height:32px;color:var(--ink)}.key p{margin:4px 0}
 @media(max-width:900px){.bar{position:static}.bar input{width:100%;height:44px}.chip{height:40px}}
 </style>
@@ -102,7 +103,7 @@ html{scroll-padding-top:170px}
 </div>
 
 <style>
-.wrap{padding:18px max(4vw,16px) 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1400px;margin:0 auto}
+.wrap{padding:18px var(--side) 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1400px;margin:0 auto}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .col{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .ch{padding:12px 14px;color:#fff}
@@ -133,7 +134,7 @@ html{scroll-padding-top:170px}
 <main class="wrap" id="wrap"></main>
 
 <style>
-.note{padding:6px max(4vw,16px) 28px;max-width:1400px;margin:0 auto;font-size:13px;color:var(--mut)}
+.note{padding:6px var(--side) 28px;max-width:1400px;margin:0 auto;font-size:13px;color:var(--mut)}
 .note p{margin:4px 0}
 </style>
 <footer class="note">
@@ -141,6 +142,7 @@ html{scroll-padding-top:170px}
 </footer>
 
 <script>
+document.addEventListener('keydown', e => { if ((e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); location.href = 'index.html#search'; } });
 {
 const S=[
 {k:'d',name:'Dragonscale',sub:'Mail armor',trainer:'Peter Galen (Azshara, Alliance) · Thorkaf Dragoneye (Badlands, Horde)',sets:['Black set: 2pc +1% hit, 3pc +2% melee crit','Blue set: 2pc +4 all res, 3pc +28 SP','Green set: 2pc 3 mp5, 3pc 15% regen while casting'],
