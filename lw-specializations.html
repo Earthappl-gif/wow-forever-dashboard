@@ -15,7 +15,7 @@
    IDEA: a leatherworker's pattern book, one list with a coloured heading per specialization
    PICTURE: the recipe grid itself, each card a link to Wowhead
    COLOUR and TYPE: tanned parchment and dark leather, gold accent; Cinzel titles, Inter body
-   LAYOUT: title band, sticky filter bar, a part per specialization, sorted by skill (No specialization highest first); under All the three stand side by side */
+   LAYOUT: title band, sticky filter bar, a part per specialization, sorted by skill, highest first; under All the three stand side by side */
 :root{color-scheme:light dark;
 --side:calc(max(0px,(100vw - 1180px)/2) + max(4vw,16px));   /* the same edges as the menu */
 --bg:light-dark(#f4ead6,#1b140f);--card:light-dark(#fffaf0,#261c15);--ink:light-dark(#2b1b10,#f1e4cc);
@@ -685,11 +685,10 @@ const card=([n,s,st,m,k,fresh])=>{const stats=esc(st).replace(/^Epic/,'<span cla
  return `<a class="rc" href="${url(n)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(n)} on Wowhead">
  <span class="rn">${fresh?'<i class="new">new recipe</i>':''}<span>${esc(n)}</span>${m?'<i>mail</i>':''}</span><span class="rs">${stats}</span><span class="b ${lvl(s)}">${s}</span></a>`};
 
-// lowest skill first, but No specialization from high to low; draw() divides them per specialization
-const up=r=>r[4]==='n'?-r[1]:r[1];
+// highest skill first; draw() divides them per specialization
 const all=[...S.flatMap(g=>g.r.map(([n,s,st,m])=>[n,s,st,m,g.k])),
  ...N.flatMap(g=>g.r.map(([n,s,st,m])=>[n,s,st+(g.src?(g.sep||' · ')+g.src:''),m,'n',1])),
- ...O.map(([n,s,st,m,fresh])=>[n,s,st,m,'n',fresh])].sort((a,b)=>up(a)-up(b)||a[0].localeCompare(b[0]));
+ ...O.map(([n,s,st,m,fresh])=>[n,s,st,m,'n',fresh])].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
 document.getElementById('info').insertAdjacentHTML('beforeend',S.map(g=>`<p><b>${g.name}</b> · ${g.sets.map(esc).join(' · ')}<br>Trainer: ${esc(g.trainer)}</p>`).join('')+N.filter(g=>g.p).map(g=>`<p>${esc(g.p)}</p>`).join(''));
 
 const draw=()=>{const t=q.value.trim().toLowerCase();
