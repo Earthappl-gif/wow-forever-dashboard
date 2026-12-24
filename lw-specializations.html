@@ -15,11 +15,12 @@
    IDEA: a leatherworker's pattern book, one list with a coloured heading per specialization
    PICTURE: the recipe grid itself, each card a link to Wowhead
    COLOUR and TYPE: tanned parchment and dark leather, gold accent; Cinzel titles, Inter body
-   LAYOUT: title band, sticky filter bar, one list, divided per specialization, each part sorted by skill */
+   LAYOUT: title band, sticky filter bar, a part per specialization, sorted by skill; under All the three stand side by side */
 :root{color-scheme:light dark;
 --side:calc(max(0px,(100vw - 1180px)/2) + max(4vw,16px));   /* the same edges as the menu */
 --bg:light-dark(#f4ead6,#1b140f);--card:light-dark(#fffaf0,#261c15);--ink:light-dark(#2b1b10,#f1e4cc);
 --mut:light-dark(#6b5643,#b9a58a);--line:light-dark(#e2d2b4,#3a2b20);--gold:light-dark(#9a6a12,#e0b25a);
+--s-bg:light-dark(#cfe2f3,#1c3850);--s-ink:light-dark(#123a5c,#b5d8f5);
 --g-bg:light-dark(#d7ecc0,#21401a);--g-ink:light-dark(#1f4209,#cdeaa8);
 --y-bg:light-dark(#fbeaa0,#4a3d08);--y-ink:light-dark(#5a4500,#f8e48a);
 --o-bg:light-dark(#f8bf8f,#5a2a0d);--o-ink:light-dark(#5a2306,#ffcfa6)}
@@ -61,7 +62,7 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
 </style>
 <header class="top">
   <h1>Leatherworking specializations</h1>
-  <p>Every recipe you can only make as a Dragonscale, Elemental or Tribal leatherworker in WoW Forever plus the new recipes from skill 285 that need no specialization, divided per specialization. Click any recipe to open it on Wowhead in a new tab.</p>
+  <p>All Leatherworking recipes in WoW Forever: the ones only a Dragonscale, Elemental or Tribal leatherworker can make, and the ones that need no specialization. Click any recipe to open it on Wowhead in a new tab.</p>
 </header>
 
 <style>
@@ -72,6 +73,7 @@ html{scroll-padding-top:170px}
 .grp{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:500 13px Inter,sans-serif;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.s[aria-pressed=true]{background:var(--s-bg);color:var(--s-ink);border-color:var(--s-ink)}
 .chip.g[aria-pressed=true]{background:var(--g-bg);color:var(--g-ink);border-color:var(--g-ink)}
 .chip.y[aria-pressed=true]{background:var(--y-bg);color:var(--y-ink);border-color:var(--y-ink)}
 .chip.o[aria-pressed=true]{background:var(--o-bg);color:var(--o-ink);border-color:var(--o-ink)}
@@ -90,6 +92,7 @@ html{scroll-padding-top:170px}
     <button class="chip" data-s="n" aria-pressed="false">No specialization</button>
   </div>
   <div class="grp" id="lv" role="group" aria-label="Skill level">
+    <button class="chip s" data-l="s" aria-pressed="true">Start 1–195</button>
     <button class="chip g" data-l="g" aria-pressed="true">Low 200–245</button>
     <button class="chip y" data-l="y" aria-pressed="true">Mid 250–275</button>
     <button class="chip o" data-l="o" aria-pressed="true">High 280–300</button>
@@ -103,8 +106,9 @@ html{scroll-padding-top:170px}
 
 <style>
 .wrap{padding:14px var(--side) 8px}
-.list{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 8px}
-.list section:first-child .gh{border-radius:11px 11px 0 0}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.list section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 8px}
+.gh{border-radius:11px 11px 0 0}
 .rc{display:grid;grid-template-columns:minmax(0,310px) minmax(0,1fr) 44px;gap:2px 14px;align-items:center;text-decoration:none;padding:9px 8px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px;transition:background .15s,border-color .15s}
 .rc:hover,.rc:focus-visible{background:light-dark(#fdebb8,#4a3514);border-color:var(--gold)}
 .rc:hover .rn>span,.rc:focus-visible .rn>span{color:var(--gold)}
@@ -114,14 +118,17 @@ html{scroll-padding-top:170px}
 /* room beside the list: the label stands in the left margin, in front of the row */
 @media(min-width:1260px){.rc{position:relative}.rn .new{position:absolute;right:calc(100% + 18px);top:50%;transform:translateY(-50%);margin:0}}
 .b{font:600 12px/1.5 Inter,sans-serif;padding:2px 8px;border-radius:5px;text-align:center;font-variant-numeric:tabular-nums}
-.b.g{background:var(--g-bg);color:var(--g-ink)}.b.y{background:var(--y-bg);color:var(--y-ink)}.b.o{background:var(--o-bg);color:var(--o-ink)}
+.b.s{background:var(--s-bg);color:var(--s-ink)}.b.g{background:var(--g-bg);color:var(--g-ink)}.b.y{background:var(--y-bg);color:var(--y-ink)}.b.o{background:var(--o-bg);color:var(--o-ink)}
 .gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 -8px;padding:10px 16px;color:#fff}
 .gh h2{font:700 19px/1.2 Cinzel,Georgia,serif;margin:0}.gh span{font-size:13px}
 .gh.d{background:#1d6b55}.gh.e{background:#a4401b}.gh.t{background:#5a4aa8}.gh.n{background:#7a5410}
 .rs{font-size:12.5px;color:var(--mut);line-height:1.4}
 .ep{color:light-dark(#8a2fc9,#c66bff);font-weight:600}
-.empty{padding:16px 8px;color:var(--mut);font-size:14px}
+.empty{grid-column:1/-1;padding:16px 8px;color:var(--mut);font-size:14px}
 @media(max-width:900px){.rc{grid-template-columns:minmax(0,1fr) 44px;gap:3px 8px}.rs{grid-column:1/-1;grid-row:2}}
+/* filter on All: the three specializations side by side, the rest below them */
+@media(min-width:901px){.list.all{grid-template-columns:repeat(3,minmax(0,1fr))}.list.all .n{grid-column:1/-1}
+.list.all section:not(.n) .rc{grid-template-columns:minmax(0,1fr) 44px;gap:3px 8px}.list.all section:not(.n) .rs{grid-column:1/-1;grid-row:2}}
 </style>
 <details class="key"><summary>What do the abbreviations mean?</summary>
   <p>The coloured number is the Leatherworking skill you need. You can choose a specialization at Leatherworking 225 and character level 40, so recipes below 225 also wait for that.</p>
@@ -136,7 +143,7 @@ html{scroll-padding-top:170px}
 .note p{margin:4px 0}
 </style>
 <footer class="note">
-  <p>Recipes, skill levels, stats and sources checked against Wowhead's WoW Forever database on 24 December 2026. Volcanic Shoulders really does show frost resistance there. Drop places are where players have found a pattern so far, so there can be more.</p>
+  <p>Recipes, skill levels, stats and sources come from Wowhead's and SKTools' WoW Forever data and the Warcraft Wiki, 24 December 2026. Volcanic Shoulders really does show frost resistance there. Drop places are where players have found a pattern so far, so there can be more. "New recipe" means it is new in Forever. (A) is Alliance, (H) is Horde.</p>
 </footer>
 
 <script>
@@ -200,7 +207,7 @@ r:[['Wolfshead Helm',200,'109 arm · 10 Spi · Druid: +5 rage from Enrage, +5 en
 ['Hide of the Wild',300,'Epic · 48 arm · 10 Int · 8 Sta · 42 Heal · 14 SD'],
 ['Corehound Belt',300,'Epic · 118 arm · 16 Int · 12 FR · 62 Heal · 21 SD']]}];
 
-// New in Forever, for every leatherworker: the patterns ask for no specialization (Wowhead, 24 December 2026)
+// New high-level recipes in Forever, for every leatherworker: the patterns ask for no specialization (Wowhead, 24 December 2026)
 const N=[
 {r:[['Black Dragonscale Helm',300,'Epic · 319 arm · 21 Agi · 38 Int · 1% crit · Blackhand Assassin, Blackrock Spire',1],
 ['Blue Dragonscale Helm',300,'Epic · 319 arm · 18 Int · 1% hit · 25 SP · Several enemies, The Shaper\'s Terrace',1],
@@ -268,25 +275,430 @@ const N=[
 ['Grovekeeper Gauntlets',300,'Epic · 115 arm · 15 Str · 18 Sta · 7 NR · 0.9% less dodged or parried · 7 Def · Druid, Grovekeeper Rage set',0],
 ['Grovekeeper Treads',300,'Epic · 127 arm · 15 Str · 18 Sta · 7 NR · 0.7% hit · 7 Def · Druid, Grovekeeper Rage set',0]]}];
 
+// Every other recipe without a specialization: [name, skill, stats and source, mail, new in Forever].
+// From SKTools' and Wowhead's Forever data, 24 December 2026; trainer skill levels from the Warcraft Wiki.
+const O=[
+['Handstitched Leather Boots',1,'31 arm · Known from the start'],
+['Handstitched Leather Bracers',1,'21 arm · Known from the start'],
+['Handstitched Leather Cloak',1,'8 arm · Known from the start'],
+['Handstitched Leather Vest',1,'55 arm · 1 Agi · Known from the start'],
+['Light Armor Kit',1,'Permanently adds 1 Sta and 8 arm to chest, legs, hands or feet · Known from the start'],
+['Light Leather',1,'Material for other recipes · Known from the start'],
+['Handstitched Leather Pants',15,'48 arm · 1 Agi · Trainer'],
+['Camp Tent',20,'Camp item: builds up rested experience, needs a campfire · Trainer',0,1],
+['Handstitched Leather Belt',25,'31 arm · 1 Str · Trainer'],
+['Light Leather Quiver',25,'8 slots · 10% ranged attack speed · Trainer'],
+['Small Leather Ammo Pouch',25,'8 slots · 10% ranged attack speed · Trainer'],
+['Cured Light Hide',30,'Material for other recipes · Trainer'],
+['Light Leather Reagent Bag',30,'6 slots · Quest reward',0,1],
+['Rugged Leather Pants',30,'51 arm · 1 Sta · World drop: The Barrens, Westfall and others'],
+['Black Whelp Slippers',35,'53 arm · 4 Int · 9 Heal · 3 SD · Trainer',0,1],
+['Dark Leather Boots',35,'53 arm · 4 Agi · 4 Sta · Trainer',0,1],
+['Embossed Leather Vest',35,'62 arm · 2 Sta · Trainer'],
+['Kodo Hide Bag',35,'6 slots · Quest: Kodo Hide Bag'],
+['Moonglow Boots',35,'53 arm · 4 Sta · 5 SP · Trainer',0,1],
+['Murloc Scale Shoes',35,'53 arm · 4 Str · 4 Sta · Trainer',0,1],
+['Embossed Leather Cloak',40,'12 arm · 1 Agi · Trainer'],
+['Embossed Leather Gloves',40,'41 arm · 1 Agi · 1 Sta · Trainer'],
+['White Leather Jerkin',40,'65 arm · 2 Str · 2 SP · World drop: The Barrens, Westfall and others'],
+['Light Leather Bracers',45,'30 arm · 1 Str · 1 Agi · Trainer'],
+['Azure Gustwoven Belt',50,'31 arm · 1 Sta · Friendly with Nightclaw Druids',0,1],
+['Azure Gustwoven Bracers',50,'24 arm · 1 Str · Friendly with Nightclaw Druids',0,1],
+['Azure Windraveled Armguards',50,'24 arm · 1 Int · Friendly with Nightclaw Druids',0,1],
+['Azure Windraveled Strap',50,'31 arm · 1 Sta · Friendly with Nightclaw Druids',0,1],
+['Cloudy Gustwoven Belt',50,'31 arm · 1 Sta · Friendly with Nightclaw Druids',0,1],
+['Cloudy Gustwoven Bracers',50,'24 arm · 1 Str · Friendly with Nightclaw Druids',0,1],
+['Cloudy Windraveled Armguards',50,'24 arm · 1 Int · Friendly with Nightclaw Druids',0,1],
+['Cloudy Windraveled Strap',50,'31 arm · 1 Sta · Friendly with Nightclaw Druids',0,1],
+['Embossed Leather Boots',50,'48 arm · 2 Sta · 2 SP · Trainer'],
+['Embossed Leather Pants',50,'61 arm · 2 Sta · 3 SP · Trainer'],
+['Fine Leather Cloak',50,'14 arm · 2 Sta · Trainer'],
+['Fine Leather Gloves',50,'43 arm · 2 Int · 2 SP · World drop: The Barrens, Westfall and others'],
+['Azure Gustwoven Boots',55,'40 arm · 1 Agi · Friendly with Nightclaw Druids',0,1],
+['Azure Gustwoven Gloves',55,'36 arm · 1 Agi · Friendly with Nightclaw Druids',0,1],
+['Azure Windraveled Footwraps',55,'40 arm · 1 Spi · Friendly with Nightclaw Druids',0,1],
+['Azure Windraveled Mitts',55,'36 arm · 1 Spi · Friendly with Nightclaw Druids',0,1],
+['Cloudy Gustwoven Boots',55,'40 arm · 1 Agi · Friendly with Nightclaw Druids',0,1],
+['Cloudy Gustwoven Gloves',55,'36 arm · 1 Agi · Friendly with Nightclaw Druids',0,1],
+['Cloudy Windraveled Footwraps',55,'40 arm · 1 Spi · Friendly with Nightclaw Druids',0,1],
+['Cloudy Windraveled Mitts',55,'36 arm · 1 Spi · Friendly with Nightclaw Druids',0,1],
+['Fine Leather Belt',55,'40 arm · 2 Agi · 2 Sta · Trainer'],
+['Azure Gustwoven Harness',60,'62 arm · 2 Str · Honored with Nightclaw Druids',0,1],
+['Azure Gustwoven Trousers',60,'54 arm · 2 Sta · Honored with Nightclaw Druids',0,1],
+['Azure Windraveled Jerkin',60,'62 arm · 2 Int · Honored with Nightclaw Druids',0,1],
+['Azure Windraveled Pants',60,'54 arm · 2 Sta · Honored with Nightclaw Druids',0,1],
+['Brawler\'s Leather Belt',60,'45 arm · 4 Str · 4 Agi · 3 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Cloudy Gustwoven Harness',60,'62 arm · 2 Str · Honored with Nightclaw Druids',0,1],
+['Cloudy Gustwoven Trousers',60,'54 arm · 2 Sta · Honored with Nightclaw Druids',0,1],
+['Cloudy Windraveled Jerkin',60,'62 arm · 2 Int · Honored with Nightclaw Druids',0,1],
+['Cloudy Windraveled Pants',60,'54 arm · 2 Sta · Honored with Nightclaw Druids',0,1],
+['Defender\'s Leather Belt',60,'45 arm · 4 Str · 4 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Fine Leather Tunic',60,'73 arm · 4 Agi · 3 Sta · Trainer'],
+['Stormrider\'s Leather Belt',60,'45 arm · 3 Sta · 4 Int · 4 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Totemic Leather Belt',60,'45 arm · 4 Str · 3 Sta · 4 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Trapper\'s Leather Belt',60,'45 arm · 4 Agi · 4 Sta · 3 Int · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Wisdom\'s Leather Belt',60,'45 arm · 3 Sta · 4 Int · 8 Heal · 3 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Deviate Scale Cloak',65,'16 arm · 2 Agi · 2 Sta · Sold by Kalldan Felmoon, The Barrens'],
+['Fine Leather Boots',65,'51 arm · 3 Agi · 2 Sta · World drop: The Barrens, Westfall and others'],
+['Moonglow Vest',65,'74 arm · 3 Int · 4 SP · Quest: Moonglow Vest'],
+['Murloc Scale Belt',65,'42 arm · 2 Str · 3 Agi · Sold by Gina MacGregor, Westfall (A) and others'],
+['Light Leather Pants',70,'66 arm · 5 Agi · 3 Sta · Trainer'],
+['Murloc Scale Breastplate',70,'76 arm · 5 Str · 3 Agi · Sold by Gina MacGregor, Westfall (A) and others'],
+['Black Whelp Cloak',75,'17 arm · 3 SP · Sold by Clyde Ranthal, Redridge Mountains (A)'],
+['Black Whelp Tunic',75,'78 arm · 5 Int · 3 SP · Sold by Amy Davenport, Redridge Mountains (A)'],
+['Brawler\'s Leather Armor',75,'85 arm · 5 Str · 7 Agi · 3 Sta · 3 Spi · Pattern source not known yet',0,1],
+['Brawler\'s Leather Gloves',75,'53 arm · 4 Str · 4 Agi · 3 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Cured Medium Hide',75,'Material for other recipes · Trainer'],
+['Dark Leather Tunic',75,'78 arm · 6 Agi · World drop: The Barrens, Westfall and others'],
+['Defender\'s Leather Armor',75,'85 arm · 7 Str · 3 Agi · 5 Sta · Pattern source not known yet',0,1],
+['Defender\'s Leather Gloves',75,'53 arm · 4 Str · 4 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Gray Leather Boots',75,'53 arm · 5 Agi · Trainer'],
+['Hillman\'s Leather Vest',75,'78 arm · 4 Sta · 4 SP · World drop: The Barrens, Westfall and others'],
+['Medium Armor Kit',75,'Permanently adds 2 Sta and 16 arm to chest, legs, hands or feet · Trainer'],
+['Medium Leather',75,'Material for other recipes · Trainer'],
+['Stormrider\'s Leather Armor',75,'85 arm · 3 Sta · 5 Int · 3 Spi · 8 SP · Pattern source not known yet',0,1],
+['Stormrider\'s Leather Gloves',75,'53 arm · 3 Sta · 4 Int · 5 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Totemic Leather Armor',75,'85 arm · 7 Str · 3 Sta · 3 Int · 6 SP · Pattern source not known yet',0,1],
+['Totemic Leather Gloves',75,'53 arm · 4 Str · 3 Sta · 5 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Trapper\'s Leather Armor',75,'85 arm · 7 Agi · 5 Sta · 3 Int · 3 Spi · Pattern source not known yet',0,1],
+['Trapper\'s Leather Gloves',75,'53 arm · 4 Agi · 4 Sta · 3 Int · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Wisdom\'s Leather Armor',75,'85 arm · 3 Sta · 5 Int · 3 Spi · 15 Heal · 5 SD · Pattern source not known yet',0,1],
+['Wisdom\'s Leather Gloves',75,'53 arm · 3 Sta · 4 Int · 10 Heal · 3 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Deviate Scale Gloves',80,'49 arm · 3 Agi · 3 Sta · Sold by Kalldan Felmoon, The Barrens'],
+['Fine Leather Pants',80,'69 arm · 5 Int · 4 Spi · World drop: The Barrens, Ashenvale and others'],
+['Forceful Medium Armor Kit',80,'Permanently adds 4 AP and 16 arm to chest, legs, hands or feet · Pattern source not known yet',0,1],
+['Mystic Medium Armor Kit',80,'Permanently adds 2 SP and 16 arm to chest, legs, hands or feet · Pattern source not known yet',0,1],
+['Brawler\'s Leather Boots',85,'61 arm · 5 Str · 5 Agi · 4 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Dark Leather Cloak',85,'18 arm · 2 Str · 3 Agi · Trainer'],
+['Defender\'s Leather Boots',85,'61 arm · 5 Str · 5 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Stormrider\'s Leather Boots',85,'61 arm · 4 Sta · 5 Int · 6 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Totemic Leather Boots',85,'61 arm · 5 Str · 4 Sta · 6 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Trapper\'s Leather Boots',85,'61 arm · 5 Agi · 5 Sta · 4 Int · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Wisdom\'s Leather Boots',85,'61 arm · 4 Sta · 5 Int · 11 Heal · 4 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Dark Leather Pants',90,'72 arm · 8 Agi · Trainer'],
+['Deviate Scale Belt',90,'51 arm · 3 Str · 5 Agi · 6 Sta · Quest: Deviate Eradication'],
+['Dark Leather Gloves',95,'54 arm · better lockpicking · World drop: Ashenvale, Wetlands and others'],
+['Hillman\'s Belt',95,'48 arm · 4 Sta · 4 SP · World drop: The Barrens, Ashenvale and others'],
+['Nimble Leather Gloves',95,'52 arm · 4 Agi · 4 Sta · Trainer'],
+['Red Whelp Gloves',95,'52 arm · chance of Fire damage on melee hits · Sold by Wenna Silkbeard, Wetlands (A)'],
+['Toughened Leather Armor',95,'84 arm · 2 Sta · 7 Spi · Trainer'],
+['Brawler\'s Leather Hood',100,'76 arm · 8 Agi · 10 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Brawler\'s Leather Pants',100,'82 arm · 6 Str · 9 Agi · 4 Sta · 4 Spi · Pattern source not known yet',0,1],
+['Dark Leather Belt',100,'48 arm · 4 Agi · 4 Sta · Trainer'],
+['Defender\'s Leather Hood',100,'76 arm · 8 Str · 10 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Defender\'s Leather Pants',100,'82 arm · 9 Str · 4 Agi · 6 Sta · Pattern source not known yet',0,1],
+['Fletcher\'s Gloves',100,'53 arm · 1% crit · less chance to parry · Trainer'],
+['Stormrider\'s Leather Hood',100,'76 arm · 10 Sta · 9 Spi · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Stormrider\'s Leather Pants',100,'82 arm · 4 Sta · 6 Int · 4 Spi · 10 SP · Pattern source not known yet',0,1],
+['Totemic Leather Hood',100,'76 arm · 10 Sta · 9 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Totemic Leather Pants',100,'82 arm · 9 Str · 4 Sta · 4 Int · 7 SP · Pattern source not known yet',0,1],
+['Trapper\'s Leather Hood',100,'76 arm · 10 Sta · 8 Int · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Trapper\'s Leather Pants',100,'82 arm · 6 Str · 9 Agi · 4 Int · 4 Spi · Pattern source not known yet',0,1],
+['Wisdom\'s Leather Hood',100,'76 arm · 10 Sta · 17 Heal · 6 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Wisdom\'s Leather Pants',100,'82 arm · 4 Sta · 6 Int · 4 Spi · 20 Heal · 7 SD · Pattern source not known yet',0,1],
+['Hillman\'s Shoulders',105,'65 arm · 5 Sta · 3 Spi · Trainer'],
+['Brawler\'s Leather Tunic',110,'98 arm · 6 Str · 8 Agi · 6 Sta · 5 Spi · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Defender\'s Leather Tunic',110,'98 arm · 6 Str · 6 Agi · 8 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Earthen Leather Shoulders',110,'67 arm · 7 Sta · Sold by Zixil, Hillsbrad Foothills'],
+['Herbalist\'s Gloves',110,'55 arm · 5 Herbalism · Sold by Harlown Darkweave, Ashenvale (A)'],
+['Hillman\'s Leather Boots',110,'61 arm · 4 Sta · 6 SP · Drop: Shadowhorn Stag',0,1],
+['Stormrider\'s Leather Tunic',110,'98 arm · 6 Sta · 6 Int · 5 Spi · 10 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Totemic Leather Tunic',110,'98 arm · 8 Str · 6 Sta · 5 Int · 7 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Toughened Leather Gloves',110,'61 arm · 6 Str · 6 Agi · 3 Sta · Trainer'],
+['Trapper\'s Leather Tunic',110,'98 arm · 8 Agi · 6 Sta · 6 Int · 5 Spi · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Wisdom\'s Leather Tunic',110,'98 arm · 5 Sta · 6 Int · 6 Spi · 18 Heal · 6 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Dark Leather Shoulders',115,'68 arm · 7 Agi · World drop: Wetlands, Ashenvale and others'],
+['Pilferer\'s Gloves',115,'56 arm · 8 Agi · World drop: Wetlands, Hillsbrad Foothills and others'],
+['Heavy Earthen Gloves',120,'57 arm · 16 AP · World drop: Ashenvale, Wetlands and others'],
+['Hillman\'s Leather Gloves',120,'57 arm · 6 Sta · 5 SP · Trainer'],
+['Barbaric Gloves',125,'58 arm · 4 Str · 4 Agi · 5 Sta · World drop: Wetlands, Hillsbrad Foothills and others'],
+['Brawler\'s Leather Helm',125,'84 arm · 10 Agi · 13 Sta · Pattern source not known yet',0,1],
+['Brawler\'s Leather Legguards',125,'90 arm · 7 Str · 9 Agi · 7 Sta · 6 Spi · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Cured Heavy Hide',125,'Material for other recipes · Trainer'],
+['Defender\'s Leather Helm',125,'84 arm · 12 Str · 13 Sta · Pattern source not known yet',0,1],
+['Defender\'s Leather Kilt',125,'90 arm · 7 Str · 7 Agi · 9 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Heavy Armor Kit',125,'Permanently adds 3 Sta and 24 arm to chest, legs, hands or feet · Trainer'],
+['Heavy Leather',125,'Material for other recipes · Trainer'],
+['Heavy Leather Ammo Pouch',125,'14 slots · 12% ranged attack speed · Trainer'],
+['Heavy Leather Ball',125,'A ball to throw to other players · Sold by Bombus Finespindle, Ironforge (A) and Tamar, Orgrimmar (H)'],
+['Heavy Quiver',125,'14 slots · 12% ranged attack speed · Trainer'],
+['Hillman\'s Cloak',125,'21 arm · 4 Sta · 5 SP · Trainer'],
+['Stormrider\'s Leather Helm',125,'84 arm · 13 Sta · 10 Spi · Pattern source not known yet',0,1],
+['Stormrider\'s Leather Kilt',125,'90 arm · 7 Str · 6 Sta · 7 Int · 11 Spi · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Tanning Rack',125,'Camp item: needed for some recipes, also works as a Camp Tent · Drop: Razorclaw the Butcher',0,1],
+['Totemic Leather Helm',125,'84 arm · 13 Sta · 12 SP · Pattern source not known yet',0,1],
+['Totemic Leather Leggings',125,'90 arm · 9 Str · 7 Sta · 6 Int · 8 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Trapper\'s Leather Helm',125,'84 arm · 13 Sta · 10 Int · Pattern source not known yet',0,1],
+['Trapper\'s Leather Legguards',125,'90 arm · 9 Agi · 7 Sta · 7 Int · 6 Spi · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Wisdom\'s Leather Helm',125,'84 arm · 13 Sta · 21 Heal · 7 SD · Pattern source not known yet',0,1],
+['Wisdom\'s Leather Leggings',125,'90 arm · 6 Sta · 7 Int · 7 Spi · 21 Heal · 7 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Barbaric Bracers',130,'47 arm · 4 Str · 4 Agi · 6 Sta · Sold by Saenorion, Darnassus (A) and Joseph Moore, Undercity (H)'],
+['Green Leather Armor',130,'95 arm · 8 Agi · 8 Int · Sold by Wenna Silkbeard, Wetlands (A) and George Candarte, Arathi Highlands (H)'],
+['Forceful Heavy Armor Kit',135,'Permanently adds 6 AP and 24 arm to chest, legs, hands or feet · Pattern source not known yet',0,1],
+['Green Leather Belt',135,'54 arm · 6 Agi · 6 Int · Trainer'],
+['Guardian Pants',135,'85 arm · 8 Int · 8 SP · Trainer'],
+['Mystic Heavy Armor Kit',135,'Permanently adds 4 SP and 24 arm to chest, legs, hands or feet · Pattern source not known yet',0,1],
+['Dusky Leather Leggings',140,'86 arm · 13 Agi · World drop: Stranglethorn Vale, Arathi Highlands and others'],
+['Raptor Hide Belt',140,'55 arm · 6 Str · 6 Sta · Sold by Androd Fadran, Arathi Highlands (A)'],
+['Raptor Hide Harness',140,'98 arm · 13 Sta · Sold by Tunkk, Arathi Highlands (H)'],
+['Barbaric Leggings',145,'87 arm · 7 Str · 7 Agi · 7 Sta · Sold by Hammon Karwn, Arathi Highlands (A) and others'],
+['Guardian Belt',145,'56 arm · 7 Int · 6 SP · World drop: Arathi Highlands, Scarlet Monastery and others'],
+['Thick Murloc Armor',145,'100 arm · 9 Str · 8 Sta · Sold by Blixrez Goodstitch, Stranglethorn Vale and others'],
+['Barbaric Shoulders',150,'76 arm · 5 Str · 5 Agi · 6 Sta · Trainer'],
+['Dusky Leather Armor',150,'102 arm · 14 Agi · Trainer'],
+['Green Whelp Armor',150,'102 arm · 11 Sta · may put attackers to sleep · World drop: Stranglethorn Vale, Desolace and others'],
+['Guardian Armor',150,'102 arm · 10 Int · 9 SP · World drop: Stranglethorn Vale, Arathi Highlands and others'],
+['Mender\'s Leather Belt',150,'63 arm · 4 Sta · 6 Int · 6 Spi · 19 Heal · 6 SD · Pattern source not known yet',0,1],
+['Prowler\'s Leather Belt',150,'63 arm · 9 Str · 6 Agi · 6 Sta · 4 Int · Pattern source not known yet',0,1],
+['Skirmisher\'s Leather Belt',150,'63 arm · 9 Str · 6 Sta · 4 Int · 7 SP · Pattern source not known yet',0,1],
+['Skulker\'s Leather Belt',150,'63 arm · 6 Str · 9 Agi · 6 Sta · 4 Spi · Pattern source not known yet',0,1],
+['Skycaller\'s Leather Belt',150,'63 arm · 6 Sta · 6 Int · 4 Spi · 10 SP · Pattern source not known yet',0,1],
+['Stalker\'s Leather Belt',150,'63 arm · 9 Agi · 6 Sta · 6 Int · 4 Spi · Pattern source not known yet',0,1],
+['Warden\'s Leather Belt',150,'63 arm · 6 Str · 6 Agi · 9 Sta · Pattern source not known yet',0,1],
+['Frost Leather Cloak',155,'24 arm · 11 Frost SD · Trainer'],
+['Green Leather Bracers',155,'45 arm · 6 Agi · 5 Int · Trainer'],
+['Dusky Bracers',160,'46 arm · 8 Agi · Trainer'],
+['Gem-studded Leather Belt',160,'65 arm · 8 Sta · 6 AP · Use: heal yourself · Sold by Rikqiz, Stranglethorn Vale'],
+['Guardian Cloak',160,'24 arm · 5 Int · 6 SP · World drop: Stranglethorn Vale, Arathi Highlands and others'],
+['Barbaric Harness',165,'106 arm · 7 Str · 8 Agi · 8 Sta · Trainer'],
+['Centaur Hoofwarmers',165,'76 arm · 4 Agi · 10 Sta · Sold by a vendor',0,1],
+['Gloves of the Greatfather',165,'66 arm · 26 Heal · 24 SD · 10 Nature SD · Drop: Southsea Freebooter, Tanaris'],
+['Green Whelp Bracers',165,'47 arm · 8 Int · 9 Nature SD · Sold by Pratt McGrubben, Feralas (A) and others'],
+['Guardian Gloves',165,'66 arm · 8 Int · 8 SP · Trainer'],
+['Murloc Scale Bracers',165,'47 arm · 5 Str · 6 Sta · Sold by Blixrez Goodstitch, Stranglethorn Vale and Helenia Olden, Dustwallow Marsh (A)'],
+['Dusky Belt',170,'61 arm · 8 Agi · 8 Sta · Trainer'],
+['Guardian Leather Bracers',170,'48 arm · 6 Int · 6 SP · World drop: Stranglethorn Vale, Tanaris and others'],
+['Azure Gustwoven Hood',175,'83 arm · 9 Str · 9 Sta · Friendly with Kirin Tor',0,1],
+['Azure Gustwoven Spaulders',175,'76 arm · 7 Agi · 7 Sta · Friendly with Kirin Tor',0,1],
+['Azure Windraveled Cover',175,'83 arm · 9 Sta · 9 Int · Friendly with Kirin Tor',0,1],
+['Azure Windraveled Drapes',175,'76 arm · 7 Sta · 7 Spi · Friendly with Kirin Tor',0,1],
+['Barbaric Belt',175,'62 arm · 11 Str · Use: more rage · World drop: Sunken Temple, Scarlet Monastery and others'],
+['Cloudy Gustwoven Hood',175,'83 arm · 9 Str · 9 Sta · Friendly with Earthen Ring',0,1],
+['Cloudy Gustwoven Spaulders',175,'76 arm · 7 Agi · 7 Sta · Friendly with Earthen Ring',0,1],
+['Cloudy Windraveled Cover',175,'83 arm · 9 Sta · 9 Int · Friendly with Earthen Ring',0,1],
+['Cloudy Windraveled Drapes',175,'76 arm · 7 Sta · 7 Spi · Friendly with Earthen Ring',0,1],
+['Comfortable Leather Hat',175,'90 arm · 11 Sta · 10 SP · World drop: Sunken Temple, Tanaris and others'],
+['Cured Thick Hide',175,'Material for other recipes · Trainer'],
+['Dusky Boots',175,'76 arm · 11 Agi · 3 Sta · World drop: Sunken Temple, Scarlet Monastery and others'],
+['Mender\'s Leather Gloves',175,'76 arm · 7 Sta · 9 Int · 21 Heal · 7 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Prowler\'s Leather Gloves',175,'76 arm · 10 Str · 9 Agi · 7 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Shadowskin Gloves',175,'76 arm · 6 Sta · 1% crit · Sold by Rikqiz, Stranglethorn Vale'],
+['Skirmisher\'s Leather Gloves',175,'76 arm · 10 Str · 7 Sta · 10 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skulker\'s Leather Gloves',175,'76 arm · 9 Str · 10 Agi · 7 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skycaller\'s Leather Gloves',175,'76 arm · 7 Sta · 9 Int · 11 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Stalker\'s Leather Gloves',175,'76 arm · 10 Agi · 9 Sta · 7 Int · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Swift Boots',175,'76 arm · 10 Sta · Use: run faster · Drop: Spewed Larva'],
+['Thick Armor Kit',175,'Permanently adds 4 Sta and 32 arm to chest, legs, hands or feet · Trainer'],
+['Thick Leather',175,'Material for other recipes · Trainer'],
+['Warden\'s Leather Gloves',175,'76 arm · 9 Str · 10 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Nightscape Headband',180,'91 arm · 12 Agi · 11 Sta · Trainer'],
+['Nightscape Tunic',180,'113 arm · 15 Agi · 6 Sta · Trainer'],
+['Turtle Scale Gloves',180,'146 arm · 7 Sta · 6 Int · 6 SP · Sold by Pratt McGrubben, Feralas (A) and Jangdor Swiftstrider, Feralas (H)',1,0],
+['Forceful Thick Armor Kit',185,'Permanently adds 8 AP and 32 arm to chest, legs, hands or feet · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Mystic Thick Armor Kit',185,'Permanently adds 5 SP and 32 arm to chest, legs, hands or feet · Pattern source not known yet',0,1],
+['Nightscape Shoulders',185,'86 arm · 11 Agi · 5 Sta · Sold by Nioma, The Hinterlands (A) and Jangdor Swiftstrider, Feralas (H)'],
+['Turtle Scale Bracers',185,'104 arm · 5 Sta · 5 Int · 6 SP · Trainer',1,0],
+['Turtle Scale Breastplate',185,'238 arm · 9 Sta · 9 Int · 9 SP · Trainer',1,0],
+['Big Voodoo Robe',190,'117 arm · 14 Int · 9 SP · World drop: Tanaris, Feralas and others'],
+['Big Voodoo Mask',195,'97 arm · 14 Int · 9 SP · World drop: Tanaris, Feralas and others'],
+['Tough Scorpid Bracers',195,'107 arm · 7 Agi · 6 Int · Drop: Wastewander Shadow Mage, Tanaris',1,0],
+['Tough Scorpid Breastplate',195,'245 arm · 15 Agi · 7 Int · Drop: Wastewander Bandit, Tanaris',1,0],
+['Wild Leather Shoulders',195,'90 arm · random bonus stats · Quest: Wild Leather Shoulders'],
+['Mender\'s Leather Shoes',200,'92 arm · 5 Sta · 7 Int · 7 Spi · 24 Heal · 8 SD · Pattern source not known yet',0,1],
+['Mender\'s Mail Boots',200,'188 arm · 5 Sta · 7 Int · 7 Spi · 24 Heal · 8 SD · Pattern source not known yet',1,1],
+['Prowler\'s Leather Shoes',200,'92 arm · 11 Str · 7 Agi · 7 Sta · 5 Int · Pattern source not known yet',0,1],
+['Quickdraw Quiver',200,'16 slots · 13% ranged attack speed · Trainer'],
+['Skirmisher\'s Mail Boots',200,'188 arm · 11 Str · 7 Sta · 5 Int · 9 SP · Pattern source not known yet',1,1],
+['Skulker\'s Leather Shoes',200,'92 arm · 7 Str · 11 Agi · 7 Sta · 5 Spi · Pattern source not known yet',0,1],
+['Skycaller\'s Leather Shoes',200,'92 arm · 7 Sta · 7 Int · 5 Spi · 13 SP · Pattern source not known yet',0,1],
+['Skycaller\'s Mail Boots',200,'188 arm · 7 Sta · 7 Int · 5 Spi · 13 SP · Pattern source not known yet',1,1],
+['Stalker\'s Mail Boots',200,'188 arm · 11 Agi · 7 Sta · 7 Int · 5 Spi · Pattern source not known yet',1,1],
+['Thick Leather Ammo Pouch',200,'16 slots · 13% ranged attack speed · Trainer'],
+['Tough Scorpid Gloves',200,'155 arm · 10 Agi · 9 Int · Drop: Wastewander Thief, Tanaris',1,0],
+['Warden\'s Leather Shoes',200,'92 arm · 7 Str · 7 Agi · 11 Sta · Pattern source not known yet',0,1],
+['Wild Leather Helmet',200,'99 arm · random bonus stats · Quest: Wild Leather Helmet'],
+['Wild Leather Vest',200,'121 arm · random bonus stats · Quest: Wild Leather Vest'],
+['Nightscape Cloak',205,'30 arm · 10 Agi · 3 Sta · Pattern source not known yet'],
+['Nightscape Pants',205,'108 arm · 16 Agi · 7 Sta · Trainer'],
+['Turtle Scale Helm',205,'206 arm · 10 Sta · 10 Int · 10 SP · Trainer',1,0],
+['Mender\'s Leather Shoulders',210,'104 arm · 6 Sta · 9 Int · 7 Spi · 24 Heal · 8 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Mender\'s Mail Shoulders',210,'213 arm · 6 Sta · 9 Int · 7 Spi · 24 Heal · 8 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Nightscape Boots',210,'87 arm · 12 Agi · better stealth · Trainer'],
+['Prowler\'s Leather Shoulders',210,'104 arm · 11 Str · 9 Agi · 7 Sta · 6 Int · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skirmisher\'s Mail Shoulders',210,'213 arm · 11 Str · 7 Sta · 6 Int · 10 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Skulker\'s Leather Shoulders',210,'104 arm · 9 Str · 11 Agi · 7 Sta · 6 Spi · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skycaller\'s Leather Shoulders',210,'104 arm · 7 Sta · 9 Int · 6 Spi · 13 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skycaller\'s Mail Shoulders',210,'213 arm · 7 Sta · 9 Int · 6 Spi · 13 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Stalker\'s Mail Shoulders',210,'213 arm · 11 Agi · 9 Sta · 7 Int · 6 Spi · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Tough Scorpid Boots',210,'178 arm · 12 Agi · 7 Int · Drop: Wastewander Rogue, Tanaris',1,0],
+['Turtle Scale Leggings',210,'226 arm · 11 Sta · 10 Int · 11 SP · Trainer',1,0],
+['Warden\'s Leather Shoulders',210,'104 arm · 9 Str · 7 Agi · 11 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Big Voodoo Cloak',215,'31 arm · 9 Int · 5 SP · Drop: Smolderthorn Shadow Priest, Blackrock Spire'],
+['Big Voodoo Pants',215,'110 arm · 10 Int · 15 SP · World drop: Tanaris, Feralas and others'],
+['Tough Scorpid Shoulders',215,'197 arm · 10 Agi · 10 Int · Drop: Wastewander Scofflaw',1,0],
+['Tough Scorpid Leggings',220,'235 arm · 17 Agi · 10 Int · Drop: Wastewander Rogue, Tanaris',1,0],
+['Wild Leather Boots',220,'90 arm · random bonus stats · Quest: Wild Leather Boots'],
+['Cured Rugged Hide',225,'Material for other recipes · Trainer'],
+['Mender\'s Leather Bracers',225,'64 arm · 5 Sta · 7 Int · 6 Spi · 19 Heal · 6 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Mender\'s Mail Bracers',225,'131 arm · 5 Sta · 7 Int · 6 Spi · 19 Heal · 6 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Prowler\'s Leather Bracers',225,'64 arm · 9 Str · 7 Agi · 6 Sta · 5 Int · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Rugged Armor Kit',225,'Permanently adds 5 Sta and 40 arm to chest, legs, hands or feet · Trainer'],
+['Rugged Leather',225,'Material for other recipes · Trainer'],
+['Skirmisher\'s Mail Bracers',225,'131 arm · 9 Str · 6 Sta · 5 Int · 8 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Skulker\'s Leather Bracers',225,'64 arm · 7 Str · 9 Agi · 6 Sta · 5 Spi · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skycaller\'s Leather Bracers',225,'64 arm · 6 Sta · 7 Int · 5 Spi · 10 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skycaller\'s Mail Bracers',225,'131 arm · 6 Sta · 7 Int · 5 Spi · 10 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Stalker\'s Mail Bracers',225,'131 arm · 9 Agi · 7 Sta · 6 Int · 5 Spi · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Tough Scorpid Helm',225,'222 arm · 14 Agi · 14 Int · Drop: Wastewander Scofflaw',1,0],
+['Warden\'s Leather Bracers',225,'64 arm · 7 Str · 6 Agi · 9 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Wild Leather Cloak',225,'33 arm · random bonus stats · Quest: Master of the Wild Leather'],
+['Wild Leather Leggings',225,'116 arm · random bonus stats · Quest: Wild Leather Leggings'],
+['Charged Scorpid Belt',230,'156 arm · 10 Int · 8 Spi · 8 SP · Drop: Rage Scar Yeti',1,1],
+['Supple Scorpid Boots',230,'191 arm · 8 Str · 10 Sta · 8 SP · Drop: Dunemaul Ogre',1,1],
+['Blue Suede Shoes',235,'94 arm · 10 Str · 5 Agi · 11 Sta · Drop: Dark Iron Taskmaster',0,1],
+['Forceful Rugged Armor Kit',235,'Permanently adds 10 AP and 40 arm to chest, legs, hands or feet · Pattern source not known yet',0,1],
+['Mender\'s Leather Boots',235,'104 arm · 9 Sta · 11 Int · 28 Heal · 9 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Mender\'s Mail Sabatons',235,'214 arm · 9 Sta · 11 Int · 28 Heal · 9 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Mystic Rugged Armor Kit',235,'Permanently adds 6 SP and 40 arm to chest, legs, hands or feet · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Prowler\'s Leather Boots',235,'104 arm · 13 Str · 11 Agi · 9 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skirmisher\'s Mail Sabatons',235,'214 arm · 13 Str · 9 Sta · 13 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Skulker\'s Leather Boots',235,'104 arm · 11 Str · 13 Agi · 9 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skycaller\'s Leather Boots',235,'104 arm · 9 Sta · 11 Int · 15 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skycaller\'s Mail Sabatons',235,'214 arm · 9 Sta · 11 Int · 15 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Stalker\'s Mail Sabatons',235,'214 arm · 13 Agi · 11 Sta · 9 Int · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Tooled Leather Belt',235,'77 arm · 11 Int · 8 Spi · 9 SP · Drop: Highborne Apparition',0,1],
+['Warden\'s Leather Boots',235,'104 arm · 11 Str · 13 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Wicked Leather Gauntlets',235,'86 arm · 12 Agi · 11 Sta · Sold by Leonard Porter, Western Plaguelands (A) and Werg Thickblade, Western Plaguelands (H)'],
+['Blue Suede Gloves',240,'87 arm · 9 Str · 4 Agi · 5 Sta · Drop: Deadwood Warrior',0,1],
+['Charged Scorpid Helm',240,'234 arm · 16 Int · 10 Spi · 12 SP · Drop: Incendosaur',1,1],
+['Heavy Scorpid Vest',240,'288 arm · 15 Agi · 16 Sta · Drop: Portal Seeker, Blasted Lands',1,0],
+['Supple Scorpid Leggings',240,'252 arm · 10 Str · 16 Sta · 12 SP · Drop: Ravasaur',1,1],
+['Tooled Leather Boots',240,'96 arm · 5 Int · 8 Spi · 8 SP · Drop: Deadwood Shaman',0,1],
+['Wicked Leather Bracers',240,'61 arm · 11 Agi · 5 Sta · Drop: Legashi Rogue, Azshara'],
+['Runic Leather Gauntlets',245,'88 arm · 8 Int · 14 SP · World drop: Silithus, Eastern Plaguelands and others'],
+['Charged Scorpid Shoulders',250,'223 arm · 12 Int · 8 Spi · 9 SP · Drop: Swamp Talker',1,1],
+['Heavy Scorpid Gauntlets',250,'186 arm · 12 Agi · 12 Sta · Drop: Blackrock Soldier, Burning Steppes',1,0],
+['Mender\'s Leather Gauntlets',250,'99 arm · 6 Sta · 9 Int · 9 Spi · 31 Heal · 10 SD · Pattern source not known yet',0,1],
+['Mender\'s Leather Waistguard',250,'89 arm · 10 Sta · 12 Int · 30 Heal · 10 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Mender\'s Mail Belt',250,'184 arm · 10 Sta · 12 Int · 30 Heal · 10 SD · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Mender\'s Mail Gauntlets',250,'205 arm · 6 Sta · 9 Int · 9 Spi · 31 Heal · 10 SD · Pattern source not known yet',1,1],
+['Prowler\'s Leather Gauntlets',250,'99 arm · 14 Str · 9 Agi · 9 Sta · 6 Int · Pattern source not known yet',0,1],
+['Prowler\'s Leather Waistguard',250,'89 arm · 14 Str · 12 Agi · 10 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Runic Leather Bracers',250,'63 arm · 10 Int · 10 SP · Drop: Jaedenar Cultist, Felwood'],
+['Skirmisher\'s Mail Belt',250,'184 arm · 14 Str · 10 Sta · 15 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Skirmisher\'s Mail Gauntlets',250,'205 arm · 14 Str · 9 Sta · 6 Int · 11 SP · Pattern source not known yet',1,1],
+['Skulker\'s Leather Gauntlets',250,'99 arm · 9 Str · 14 Agi · 9 Sta · 6 Spi · Pattern source not known yet',0,1],
+['Skulker\'s Leather Waistguard',250,'89 arm · 12 Str · 14 Agi · 10 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skycaller\'s Leather Gauntlets',250,'99 arm · 9 Sta · 9 Int · 6 Spi · 16 SP · Pattern source not known yet',0,1],
+['Skycaller\'s Leather Waistguard',250,'89 arm · 10 Sta · 12 Int · 16 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Skycaller\'s Mail Belt',250,'184 arm · 10 Sta · 12 Int · 16 SP · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Skycaller\'s Mail Gauntlets',250,'205 arm · 9 Sta · 9 Int · 6 Spi · 16 SP · Pattern source not known yet',1,1],
+['Stalker\'s Mail Belt',250,'184 arm · 14 Agi · 12 Sta · 10 Int · Sold for Merchant\'s Favor at the Commerce Authority camps',1,1],
+['Stalker\'s Mail Gauntlets',250,'205 arm · 14 Agi · 9 Sta · 9 Int · 6 Spi · Pattern source not known yet',1,1],
+['Supple Scorpid Bracers',250,'130 arm · 6 Str · 8 Sta · 7 SP · Drop: Groddoc Thunderer',1,1],
+['Warden\'s Leather Gauntlets',250,'99 arm · 9 Str · 9 Agi · 14 Sta · Pattern source not known yet',0,1],
+['Warden\'s Leather Waistguard',250,'89 arm · 12 Str · 14 Sta · Sold for Merchant\'s Favor at the Commerce Authority camps',0,1],
+['Blue Suede Pants',255,'127 arm · 14 Str · 6 Agi · 16 Sta · Drop: Primal Ooze',0,1],
+['Charged Scorpid Bracers',255,'132 arm · 7 Int · 6 Spi · 9 SP · Drop: Tar Creeper',1,1],
+['Charged Scorpid Gauntlets',255,'189 arm · 9 Int · 8 Spi · 12 SP · Drop: Skeletal Sorcerer',1,1],
+['Heavy Scorpid Belt',255,'170 arm · 12 Agi · 12 Sta · World drop: Eastern Plaguelands, Silithus and others',1,0],
+['Heavy Scorpid Boots',255,'208 arm · 10 Agi · 9 Sta · Drop: Shadowsworn Cultist',1,1],
+['Heavy Scorpid Bracers',255,'122 arm · 8 Agi · 8 Sta · Sold by Zannok Hidepiercer, Un\'Goro Crater',1,0],
+['Runic Leather Belt',255,'82 arm · 14 Int · 9 SP · World drop: Silithus, Eastern Plaguelands and others'],
+['Supple Scorpid Belt',255,'170 arm · 12 Sta · 12 SP · Pattern source not known yet',1,1],
+['Supple Scorpid Shoulders',255,'227 arm · 8 Str · 12 Sta · 9 SP · Drop: Jaedenar Adept',1,1],
+['Tooled Leather Armor',255,'146 arm · 16 Int · 11 Spi · 12 SP · Pattern source not known yet',0,1],
+['Wicked Leather Headband',255,'118 arm · 16 Agi · 16 Sta · Drop: Jadefire Trickster, Felwood'],
+['Blue Suede Shoulders',260,'111 arm · 10 Str · 5 Agi · 12 Sta · Drop: Scarlet Hunter',0,1],
+['Charged Scorpid Vest',260,'307 arm · 15 Int · 14 Spi · 12 SP · Drop: Spitelash Siren',1,1],
+['Heavy Scorpid Leggings',260,'269 arm · 20 Agi · 12 Sta · Drop: Blackrock Slayer, Burning Steppes',1,0],
+['Supple Scorpid Helm',260,'250 arm · 11 Str · 13 Sta · 17 SP · Drop: Shadowsworn Adept',1,1],
+['Tooled Leather Gauntlets',260,'92 arm · 12 Int · 8 Spi · 9 SP · Drop: Carrion Vulture',0,1],
+['Wicked Leather Boots',260,'102 arm · 12 Agi · 12 Sta · Drop: Entropic Beast',0,1],
+['Blue Suede Armor',265,'150 arm · 16 Str · 8 Agi · 12 Sta · Sold by a vendor',0,1],
+['Dawn Treaders',265,'114 arm · 9 Str · 14 Agi · 18 Sta · Honored with Argent Dawn · Sold by Argent Quartermaster Hasana, Western Plaguelands and others'],
+['Heavy Timbermaw Belt',265,'193 arm · 9 Sta · 42 AP · Honored with Timbermaw Hold · Sold by Meilosh, Felwood',1,0],
+['Might of the Timbermaw',265,'93 arm · 21 Str · 14 Agi · 9 Sta · Honored with Timbermaw Hold · Sold by Meilosh, Felwood'],
+['Runic Leather Headband',265,'122 arm · 20 Int · 12 SP · Sold by Jase Farlane, Eastern Plaguelands'],
+['Tooled Leather Crown',265,'122 arm · 12 Int · 15 Spi · 14 SP · Pattern source not known yet',0,1],
+['Wicked Leather Pants',265,'131 arm · 20 Agi · 12 Sta · Drop: Warlord Thresh\'jin, Eastern Plaguelands'],
+['Blue Suede Belt',270,'86 arm · 9 Str · 4 Agi · 14 Sta · Drop: Spitelash Battlemaster',0,1],
+['Charged Scorpid Leggings',270,'278 arm · 9 Int · 9 Spi · 20 SP · Drop: Unliving Mossflayer',1,1],
+['Heavy Scorpid Helm',270,'258 arm · 13 Agi · 20 Sta · Sold by Zannok Hidepiercer, Un\'Goro Crater',1,0],
+['Supple Scorpid Vest',270,'317 arm · 15 Str · 16 Sta · 12 SP · Pattern source not known yet',1,1],
+['Tooled Leather Bracers',270,'67 arm · 11 Int · 4 Spi · 5 SP · Drop: Putrid Gargoyle',0,1],
+['Wicked Leather Shoulders',270,'114 arm · 11 Agi · 14 Sta · Drop: Scourge Soldier',0,1],
+['Blue Suede Bracers',275,'67 arm · 12 Str · 3 Agi · 6 Sta · Drop: Blackrock Soldier',0,1],
+['Gordok Ogre Suit',275,'Disguises you as a Gordok ogre for 10 min · Taught by Knot Thimblejack, Dire Maul'],
+['Runic Leather Pants',275,'135 arm · 13 Int · 20 SP · Drop: Necro Knight, Naxxramas'],
+['Tooled Leather Epaulets',275,'115 arm · 13 Sta · 10 Spi · 11 SP · Drop: Flamekin Sprite',0,1],
+['Wicked Leather Belt',275,'87 arm · 14 Agi · 13 Sta · Drop: Ghoul Ravener, Stratholme'],
+['Blue Suede Hat',280,'127 arm · 17 Str · 16 Agi · 7 Sta · Drop: Winterfall Den Watcher',0,1],
+['Charged Scorpid Boots',280,'225 arm · 9 Int · 9 Spi · 14 SP · Drop: Deadwind Ogre Mage',1,1],
+['Heavy Scorpid Shoulders',280,'245 arm · 13 Agi · 14 Sta · Drop: Blackrock Battlemaster, Burning Steppes',1,0],
+['Supple Scorpid Sabatons',280,'225 arm · 7 Str · 7 Sta · 15 SP · Drop: Plaguehound',1,1],
+['Tooled Leather Pants',280,'136 arm · 7 Sta · 17 Spi · 19 SP · Drop: Sky Shadow',0,1],
+['Wicked Leather Armor',280,'156 arm · 25 Agi · 7 Sta · Drop: Spectral Researcher, Scholomance'],
+['Runic Leather Armor',285,'158 arm · 21 Int · 13 SP · Drop: Scholomance Dark Summoner, Scholomance'],
+['Runic Leather Shoulders',285,'119 arm · 15 Int · 10 SP · Drop: Crimson Battle Mage, Stratholme'],
+['Winter Boots',285,'Boots without stats · Pattern source not known yet',0,1],
+['Girdle of Insight',290,'98 arm · 9 Sta · 23 Int · 15 SP · Drop: Gordok Warlock, Dire Maul'],
+['Mongoose Boots',290,'120 arm · 23 Agi · 9 Sta · Found in chests'],
+['Swift Flight Bracers',290,'160 arm · 7 Sta · Drop: Gordok Bushwacker',1,0],
+['Golden Mantle of the Dawn',295,'129 arm · 13 Str · 11 Agi · 20 Sta · Revered with Argent Dawn · Sold by Argent Quartermaster Hasana, Western Plaguelands and others'],
+['Heavy Timbermaw Boots',295,'247 arm · 21 Sta · 20 AP · Revered with Timbermaw Hold · Sold by Meilosh, Felwood',1,0],
+['Timbermaw Brawlers',295,'107 arm · 21 Str · 14 Agi · 9 Sta · Revered with Timbermaw Hold · Sold by Meilosh, Felwood'],
+['Blood Tiger Breastplate',300,'181 arm · 17 Str · 17 Sta · 16 Int · 13 Spi · Revered with Zandalar Tribe · Sold by Rin\'wosho the Trader, Stranglethorn Vale'],
+['Blood Tiger Shoulders',300,'136 arm · 13 Str · 13 Sta · 12 Int · 10 Spi · Honored with Zandalar Tribe · Sold by Rin\'wosho the Trader, Stranglethorn Vale'],
+['Bramblewood Belt',300,'108 arm · 14 Sta · 15 NR · Pattern not found in Forever yet'],
+['Bramblewood Boots',300,'132 arm · 12 Sta · 25 NR · Pattern not found in Forever yet'],
+['Bramblewood Helm',300,'156 arm · 20 Sta · 30 NR · Pattern not found in Forever yet'],
+['Core Armor Kit',300,'Permanently adds 3 Def to chest, legs, hands or feet · Drop: Magmadar, Molten Core'],
+['Drums of Glory',300,'Quest item for priests, shamans and druids, part of The Vessel of Renewal · Pattern source not known yet',0,1],
+['Icy Scale Bracers',300,'Epic · 221 arm · 17 Sta · 20 FrR · 32 AP · Pattern not found in Forever yet',1,0],
+['Icy Scale Breastplate',300,'Epic · 506 arm · 24 Sta · 40 FrR · 40 AP · Pattern not found in Forever yet',1,0],
+['Icy Scale Gauntlets',300,'Epic · 316 arm · 22 Sta · 30 FrR · 22 AP · Pattern not found in Forever yet',1,0],
+['Lava Belt',300,'Epic · 113 arm · 15 Sta · 26 FR · Honored with Thorium Brotherhood · Sold by Lokhtos Darkbargainer, Blackrock Depths'],
+['Onyxia Scale Cloak',300,'43 arm · 7 Sta · 16 FR · protects against Shadow Flame · Quest reward'],
+['Polar Bracers',300,'Epic · 102 arm · 12 Agi · 20 Sta · 20 FrR · Pattern not found in Forever yet'],
+['Polar Gloves',300,'Epic · 146 arm · 18 Agi · 18 Sta · 30 FrR · Pattern not found in Forever yet'],
+['Polar Tunic',300,'Epic · 234 arm · 18 Agi · 26 Sta · 40 FrR · Pattern not found in Forever yet'],
+['Primal Batskin Bracers',300,'79 arm · 14 Agi · 7 Sta · 1% hit · Friendly with Zandalar Tribe · Sold by Rin\'wosho the Trader, Stranglethorn Vale'],
+['Primal Batskin Gloves',300,'113 arm · 10 Agi · 9 Sta · 2% hit · Honored with Zandalar Tribe · Sold by Rin\'wosho the Trader, Stranglethorn Vale'],
+['Primal Batskin Jerkin',300,'181 arm · 32 Agi · 6 Sta · 1% hit · Revered with Zandalar Tribe · Sold by Rin\'wosho the Trader, Stranglethorn Vale'],
+['Sandstalker Bracers',300,'160 arm · 7 Sta · 15 NR · Pattern not found in Forever yet',1,0],
+['Sandstalker Breastplate',300,'365 arm · 13 Sta · 25 NR · Pattern not found in Forever yet',1,0],
+['Sandstalker Gauntlets',300,'228 arm · 9 Sta · 20 NR · Pattern not found in Forever yet',1,0],
+['Sewing Machine',300,'Camp item: needed for many recipes at high skill, also works as a Camp Tent · Drop: Vectus',0,1],
+['Spitfire Bracers',300,'160 arm · 9 Agi · 9 Int · 9 Spi · 8 SP · Pattern not found in Forever yet',1,0],
+['Spitfire Breastplate',300,'365 arm · 16 Agi · 16 Int · 15 Spi · 15 SP · Pattern not found in Forever yet',1,0],
+['Spitfire Gauntlets',300,'228 arm · 12 Agi · 12 Int · 12 Spi · 11 SP · Pattern not found in Forever yet',1,0]];
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const lvl=n=>n<=245?'g':n<=275?'y':'o';
+const lvl=n=>n<200?'s':n<=245?'g':n<=275?'y':'o';
 const url=n=>'https://www.wowhead.com/forever/search?q='+encodeURIComponent(n);
-const on={g:1,y:1,o:1};let mail=false,only='all';
+const on={s:1,g:1,y:1,o:1};let mail=false,only='all';
 const wrap=document.getElementById('wrap'),q=document.getElementById('q'),cnt=document.getElementById('cnt');
 
 const tag={d:'Dragonscale',e:'Elemental',t:'Tribal',n:'No specialization'};
-const card=([n,s,st,m,k])=>{const stats=esc(st).replace(/^Epic/,'<span class="ep">Epic</span>');
+const card=([n,s,st,m,k,fresh])=>{const stats=esc(st).replace(/^Epic/,'<span class="ep">Epic</span>');
  return `<a class="rc" href="${url(n)}" target="_blank" rel="noopener noreferrer" title="Open ${esc(n)} on Wowhead">
- <span class="rn">${k==='n'?'<i class="new">new recipe</i>':''}<span>${esc(n)}</span>${m?'<i>mail</i>':''}</span><span class="rs">${stats}</span><span class="b ${lvl(s)}">${s}</span></a>`};
+ <span class="rn">${fresh?'<i class="new">new recipe</i>':''}<span>${esc(n)}</span>${m?'<i>mail</i>':''}</span><span class="rs">${stats}</span><span class="b ${lvl(s)}">${s}</span></a>`};
 
 // lowest skill first; draw() divides them per specialization
 const all=[...S.flatMap(g=>g.r.map(([n,s,st,m])=>[n,s,st,m,g.k])),
- ...N.flatMap(g=>g.r.map(([n,s,st,m])=>[n,s,st+(g.src?(g.sep||' · ')+g.src:''),m,'n']))].sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0]));
+ ...N.flatMap(g=>g.r.map(([n,s,st,m])=>[n,s,st+(g.src?(g.sep||' · ')+g.src:''),m,'n',1])),
+ ...O.map(([n,s,st,m,fresh])=>[n,s,st,m,'n',fresh])].sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0]));
 document.getElementById('info').insertAdjacentHTML('beforeend',S.map(g=>`<p><b>${g.name}</b> · ${g.sets.map(esc).join(' · ')}<br>Trainer: ${esc(g.trainer)}</p>`).join('')+N.filter(g=>g.p).map(g=>`<p>${esc(g.p)}</p>`).join(''));
 
 const draw=()=>{const t=q.value.trim().toLowerCase();
- const rows=all.filter(r=>(only==='all'||r[4]===only)&&on[lvl(r[1])]&&(!mail||r[3])&&(!t||(r[0]+' '+r[2]+' '+tag[r[4]]+(r[4]==='n'?' new recipe':'')).toLowerCase().includes(t)));
- wrap.innerHTML=Object.keys(tag).map(k=>[k,rows.filter(r=>r[4]===k)]).filter(([,g])=>g.length).map(([k,g])=>`<section aria-label="${tag[k]}"><div class="gh ${k}"><h2>${tag[k]}</h2><span>${g.length} recipe${g.length===1?'':'s'}</span></div>${g.map(card).join('')}</section>`).join('')||'<div class="empty">No recipes match these filters.</div>';
+ const inSpec=all.filter(r=>only==='all'||r[4]===only);
+ const okLevel=r=>on[lvl(r[1])],okArmor=r=>!mail||r[3],okText=r=>!t||(r[0]+' '+r[2]+' '+tag[r[4]]+(r[5]?' new recipe':'')).toLowerCase().includes(t);
+ const rows=inSpec.filter(r=>okLevel(r)&&okArmor(r)&&okText(r));
+ const why=[okLevel,okArmor,okText].map((f,i)=>inSpec.every(f)?'':['the skill buttons','Mail only','your search'][i]).filter(Boolean);
+ const empty=`<div class="empty">No recipes to show. ${inSpec.length} recipes are hidden by ${why.join(' and ')}. <button class="chip" id="clear">Show them all</button></div>`;
+ wrap.classList.toggle('all',only==='all');
+ wrap.innerHTML=Object.keys(tag).map(k=>[k,rows.filter(r=>r[4]===k)]).filter(([,g])=>g.length).map(([k,g])=>`<section class="${k}" aria-label="${tag[k]}"><div class="gh ${k}"><h2>${tag[k]}</h2><span>${g.length} recipe${g.length===1?'':'s'}</span></div>${g.map(card).join('')}</section>`).join('')||empty;
  cnt.textContent=rows.length+' of '+all.length+' recipes'};
 
 document.getElementById('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -296,6 +708,11 @@ document.getElementById('ar').addEventListener('click',e=>{const b=e.target.clos
 document.getElementById('sp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  only=b.dataset.s;for(const x of e.currentTarget.children)x.setAttribute('aria-pressed',x===b?'true':'false');draw()});
 q.addEventListener('input',draw);
+wrap.addEventListener('click',e=>{if(!e.target.closest('#clear'))return;
+ for(const k in on)on[k]=1;mail=false;q.value='';
+ for(const b of document.querySelectorAll('#lv .chip'))b.setAttribute('aria-pressed','true');
+ for(const b of document.querySelectorAll('#ar .chip'))b.setAttribute('aria-pressed',b.dataset.a==='all'?'true':'false');
+ draw();q.focus({preventScroll:true})});
 const nav=document.querySelector('.wfnav');
 const navH=()=>document.documentElement.style.setProperty('--nav',nav.offsetHeight+'px');
 addEventListener('resize',navH);navH();
