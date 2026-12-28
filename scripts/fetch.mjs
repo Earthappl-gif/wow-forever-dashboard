@@ -322,8 +322,10 @@ async function updateGearScores(list) {
   const { read, failed } = await readItemLevels(ids, details.levels, today());
   for (const id of Object.keys(details.levels)) if (!ids.has(+id)) delete details.levels[id];
   for (const [ch, d] of people) {
-    const { score, unknown } = gearScore(d.worn, details.levels, ch.playable_class?.id === 3);
+    const { score, unknown, items } = gearScore(d.worn, details.levels, ch.playable_class?.id === 3);
     d.gs = score;
+    d.items = items;
+    if (d.worn.some(x => x[0] === 'MAIN_HAND' && x[3] === 'TWOHWEAPON')) d.twohand = 1; else delete d.twohand;   // then an empty off-hand is fine
     if (unknown) d.gsMiss = unknown; else delete d.gsMiss;
   }
   console.log(`Gear scores: ${people.length} members, ${people.filter(([, d]) => d.gsMiss).length} with an item level missing. Item levels: ${read} read, ${failed} failed`);

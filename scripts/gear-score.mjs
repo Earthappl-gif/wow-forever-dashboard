@@ -23,17 +23,21 @@ export function itemScore(level, quality, type) {
 }
 
 // worn: [slot, item id, quality, inventory type, item level when Blizzard sends one]. Returns the score, and how many items
-// have no known level: those count as 0, so the real score is higher.
+// have no known level: those count as 0, so the real score is higher. items: slot -> [item level or 0, its part of the score].
 export function gearScore(worn, levels, hunter) {
   const hands = worn.filter(x => /_HAND$/.test(x[0])), half = hands.length === 2 && hands.some(x => x[3] === 'TWOHWEAPON') ? .5 : 1;
+  const items = {};
   let score = 0, unknown = 0;
   for (const [slot, id, quality, type, sent] of worn) {
     const level = sent || levels[id]?.[0];
+    items[slot] = [level || 0, 0];
     if (!level) { if (SLOT[type]) unknown++; continue; }
     const hand = /_HAND$/.test(slot);
-    score += itemScore(level, quality, type) * (hunter && hand ? .3164 : hunter && slot === 'RANGED' ? 5.3224 : 1) * (hand ? half : 1);
+    const part = itemScore(level, quality, type) * (hunter && hand ? .3164 : hunter && slot === 'RANGED' ? 5.3224 : 1) * (hand ? half : 1);
+    items[slot][1] = Math.round(part);
+    score += part;
   }
-  return { score: Math.floor(score), unknown };
+  return { score: Math.floor(score), unknown, items };
 }
 
 // levels: item id -> [item level or 0 when Wowhead does not know the item, day it was read]. Adds the missing ones.
