@@ -1,5 +1,5 @@
 // Web version of the Start dashboard launcher. Runs in GitHub Actions every 15 minutes.
-// Fetches every character in characters.txt from Blizzard's WoW Forever API, updates the guild
+// Fetches the roster and members of the guild in guild.txt from Blizzard's WoW Forever API, updates the guild
 // history, and builds the site/ folder that GitHub Pages publishes.
 // Needs BLIZZARD_CLIENT_ID, BLIZZARD_CLIENT_SECRET and DASHBOARD_PASSWORD (repository secrets).
 // OFFICER_SHEET_URL is optional: the Google Sheet with the officers' notes.
@@ -7,7 +7,6 @@
 // because both are public. Never print guild members to the log: the Actions log is public too.
 // HISTORY_FILE (default history/guild-history.json) is the guild history kept between runs;
 // the workflow loads it from, and saves it to, the "data" branch. Next to it are
-// progress-history.json (finished quests, boss kills and levels, with dates) and
 // guild-logins.json (last login per guild member), and guild-details.json (professions, recipes, talents, gear, gear score,
 // enchants, Tier 0.5 and Onyxia progress per guild member), and guild-activity.json (new gear, levels gained and
 // members who went inactive, with dates), and patch-notes.json (the latest patch notes, see patch-notes.mjs).
@@ -106,29 +105,6 @@ async function call(path, ns) {
   }
 }
 
-// ---------- Characters ----------
-const names = readFileSync('characters.txt', 'utf8').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-const chars = [];
-const raw = new Map();
-let problem = null;
-for (const name of names) {
-  const slug = encodeURIComponent(name.toLowerCase().replace(/\s+/g, '-'));
-  const p = await call(`/profile/wow/character/${slug}`, 'profile');
-  const c = { name, status: p.status, prof: p.data };
-  if (p.status === 200) {
-    const [equip, profs, pvp, media] = await Promise.all(['equipment', 'professions', 'pvp-summary', 'character-media'].map(x => call(`/profile/wow/character/${slug}/${x}`, 'profile').then(r => r.data)));
-    Object.assign(c, { equip, profs, pvp, media });
-    // Not part of data.js: only the summary in progress.js goes to the page.
-    const [quests, completed, stats] = await Promise.all(['quests', 'quests/completed', 'achievements/statistics'].map(x => call(`/profile/wow/character/${slug}/${x}`, 'profile').then(r => r.data)));
-    raw.set(name, { quests, completed, stats });
-    console.log(`${name}: OK, level ${p.data.level}`);
-  } else {
-    console.log(`${name}: Blizzard answered ${p.status}`);
-    if (p.status !== 404) problem = `Blizzard answered ${p.status} for ${name}.`;
-  }
-  chars.push(c);
-}
-
 // ---------- Guild roster history ----------
 // Same format and rules as the Start dashboard window (start-dashboard.ps1): Blizzard only shows who
 // is in the guild right now, so every run compares the roster with the last one and writes down who
@@ -195,7 +171,6 @@ function chainState(questNames, activeNames) {
     return is(activeNames) ? 'now' : is(questNames) ? 'done' : 'todo';
   });
 }
-const BOSS_KILLS = 14821;
 // Enchants: [slot, what is on it or null, kind of weapon or off-hand]. Only slots that can have an enchant, so an empty
 // one is a missing enchant. Head, shoulders and scopes come from reputations or engineers and count as extra on the page.
 // Poisons, oils, stones and shaman weapon buffs wear off, so only permanent ones count.
@@ -372,15 +347,9 @@ async function recheckLeavers(gh) {
   if (due.length) console.log(`Former members checked: ${kept} still exist, ${gone.size} forgotten`);
 }
 
-const guildPaths = new Map();
-for (const c of chars) {
-  const g = c.status === 200 && c.prof && c.prof.guild;
-  if (!g) continue;
-  let path = null;
-  if (g.key && g.key.href) { try { path = new URL(g.key.href).pathname; } catch { } }
-  if (!path && g.realm && g.realm.slug && g.name) path = `/data/wow/guild/${g.realm.slug}/${String(g.name).toLowerCase().trim().replace(/\s+/g, '-')}`;
-  if (path) guildPaths.set(path.replace(/\/+$/, ''), String(g.name));
-}
+// guild.txt: the guild's name as the game shows it.
+const guildPaths = new Map(readFileSync('guild.txt', 'utf8').split(/\r?\n/).map(s => s.trim()).filter(Boolean)
+  .map(name => [`/data/wow/guild/${encodeURIComponent(name.toLowerCase().replace(/\s+/g, '-'))}`, name]));
 
 const hist = await readSaved(histFile, h => Array.isArray(h.guilds), { version: 1, guilds: [] });
 const logins = await readSaved(loginsFile, h => h.members && typeof h.members === 'object', { version: 1, members: {} });
@@ -390,6 +359,9 @@ details.levels ??= {};   // item id -> [item level, day it was read], see gear-s
 const now = new Date().toISOString();
 const activity = await readSaved(activityFile, h => h.gear && h.levels, { version: 1, since: now, items: {}, gear: {}, levels: {}, inactive: {}, away: [] });
 const errors = [];
+// The page no longer follows single characters, but what was saved about them stays: opening it here keeps it
+// readable after a password change.
+await readSaved(progressFile, h => h.chars && typeof h.chars === 'object', null);
 let answered = false;   // true when Blizzard sent at least one roster
 for (const [path, gname] of guildPaths) {
   const r = await call(`${path}/roster`, 'profile');
@@ -399,7 +371,9 @@ for (const [path, gname] of guildPaths) {
     console.log(`Guild ${gname}: Blizzard answered ${r.status}, roster not checked this time`);
     continue;
   }
-  let gh = hist.guilds.find(x => x.key === path);
+  // By name too, so a changed address never starts a second history for the same guild.
+  let gh = hist.guilds.find(x => x.key === path) || hist.guilds.find(x => x.name.toLowerCase() === gname.toLowerCase());
+  if (gh) gh.key = path;
   answered = true;
   if (isIncomplete(gh, list)) {
     errors.push(`Blizzard sent only ${list.length} of about ${gh.count} members of ${gname}, so nobody was marked as left. If this lasts ${CONFIRM_HOURS} hours, it counts as real.`);
@@ -458,15 +432,6 @@ for (const [path, gname] of guildPaths) {
   console.log(first ? `Guild ${gh.name}: ${list.length} members. History starts now.` : `Guild ${gh.name}: ${list.length} members, ${joined} joined, ${left} left since last check`);
 }
 
-// The gear score of your own characters goes to the log, to compare with the number in the game. Their names are public in characters.txt.
-for (const c of chars) {
-  if (c.status !== 200 || c.prof.level < 60 || !c.equip) continue;
-  const worn = wornOf(gearOf(c.equip)), levels = { ...details.levels };
-  await readItemLevels(worn.filter(x => !x[4]).map(x => x[1]), levels, today());
-  const { score, unknown } = gearScore(worn, levels, c.prof.character_class?.id === 3);
-  console.log(`${c.name}: gear score ${score}${unknown ? `, ${unknown} items without a level` : ''}, last login ${new Date(c.prof.last_login_timestamp).toISOString()}`);
-}
-
 async function saveHistory(path, obj) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path + '.tmp', JSON.stringify(await encrypt(obj)) + '\n');
@@ -477,48 +442,6 @@ if (answered) await saveHistory(histFile, hist);
 if (Object.keys(logins.members).length) await saveHistory(loginsFile, logins);
 if (Object.keys(details.members).length) await saveHistory(detailsFile, details);
 if (Object.keys(activity.levels).length) await saveHistory(activityFile, activity);
-
-// ---------- Progress history: finished quests, boss kills and levels ----------
-// Blizzard gives no completion dates for quests, so every run compares with the last one. A quest is
-// dated to the check that first saw it. A boss kill has its own date from Blizzard.
-const progress = await readSaved(progressFile, h => h.chars && typeof h.chars === 'object', { version: 1, chars: {} });
-const progressView = [];
-for (const c of chars) {
-  const r = raw.get(c.name);
-  // A failed answer never counts as progress or as lost progress: keep the old state and try again next run.
-  if (r && Array.isArray(r.completed?.quests) && Array.isArray(r.stats?.categories)) {
-    const quests = r.completed.quests.filter(q => q && q.id != null);
-    const stats = statsOf(r.stats);
-    const bosses = stats.filter(x => x.group === BOSS_KILLS);
-    let p = progress.chars[c.name];
-    const first = !p;
-    if (first) {
-      p = progress.chars[c.name] = { since: now, lastCheck: null, level: c.prof.level, done: [], bosses: {}, days: [], events: [] };
-    } else {
-      const had = new Set(p.done), names = new Set();
-      // One hand-in can complete several copies of a quest (one per class or faction): count the name once.
-      for (const q of quests) if (!had.has(q.id) && q.name && !q.name.startsWith('<')) names.add(q.name);
-      for (const name of names) p.events.push({ t: now, after: p.lastCheck, type: 'quest', name });
-      for (const b of bosses) {
-        const n = b.quantity - (p.bosses[b.id]?.n || 0);
-        if (n > 0) p.events.push({ t: b.last_updated_timestamp ? new Date(b.last_updated_timestamp).toISOString() : now, type: 'kill', name: b.name, n, total: b.quantity });
-      }
-      if (c.prof.level > p.level) p.events.push({ t: now, after: p.lastCheck, type: 'level', name: 'Level ' + c.prof.level });
-    }
-    p.done = [...new Set([...p.done, ...quests.map(q => q.id)])];
-    for (const b of bosses) p.bosses[b.id] = { name: b.name, n: b.quantity, last: b.last_updated_timestamp || null };
-    p.level = c.prof.level;
-    const day = { d: today(), level: p.level, quests: stats.find(x => x.id === 98)?.quantity ?? null, kills: bosses.reduce((n, b) => n + b.quantity, 0) };
-    if (p.days.at(-1)?.d === day.d) p.days[p.days.length - 1] = day; else p.days.push(day);
-    p.lastCheck = now;
-    const done = new Set(quests.map(q => q.name)), active = new Set((r.quests?.in_progress || []).map(q => q?.name));
-    p.t05 = chainState(done, active);
-    console.log(`${c.name}: ${day.quests} quests, ${day.kills} boss kills, T0.5 step ${p.t05.filter(x => x === 'done').length} of ${p.t05.length}`);
-  } else if (c.status === 200) console.log(`${c.name}: quests or statistics not readable this time`);
-  const p = progress.chars[c.name];
-  if (p) { const { done, ...view } = p; progressView.push({ name: c.name, ...view }); }
-}
-if (progressView.length) await saveHistory(progressFile, progress);
 
 // ---------- Officer notes: a Google Sheet that anyone with the link can view ----------
 // The first row names the columns: Name, Type, Note, Officer. OFFICER_SHEET_URL is a secret, because whoever
@@ -584,9 +507,9 @@ mkdirSync('site', { recursive: true });
 async function sitePart(file, name, obj) {
   writeFileSync('site/' + file, `(window.WOWF_LOCKED ||= {}).${name} = ${JSON.stringify(await encrypt(obj))};\n`);
 }
-await sitePart('data.js', 'WOWF_DATA', { updatedIso: now, source: 'web', chars, problem });
+await sitePart('data.js', 'WOWF_DATA', { updatedIso: now, source: 'web' });
 await sitePart('guild.js', 'WOWF_GUILD', { updatedIso: now, source: 'web', errors, guilds: hist.guilds });
-await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps, dungeons: T05.dungeons }, chars: progressView, logins: logins.members, patch });
+await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps }, logins: logins.members, patch });
 await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: Object.keys(RAIDS), bosses: Object.fromEntries(Object.entries(RAIDS).map(([r, x]) => [r, x.bosses])), members: Object.fromEntries(Object.entries(details.members).map(([id, { worn, ...d }]) => [id, d])), recipes: details.recipes, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).filter(([id]) => !activity.gone?.[id]).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
 for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);

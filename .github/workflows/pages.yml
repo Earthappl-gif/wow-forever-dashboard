@@ -1,6 +1,6 @@
 name: Refresh dashboard
 
-# About every 15 minutes (started by timer.yml): fetch the characters and guild roster from Blizzard, update the guild and progress
+# About every 15 minutes (started by timer.yml): fetch the guild roster and its members from Blizzard, update the guild
 # histories (kept on the "data" branch so they keep growing between runs), and publish the page to GitHub Pages.
 # Started from another branch than main it is a dry run: it fetches and builds, but saves and publishes nothing.
 # The page and the data branch are public, so all data in them is encrypted with DASHBOARD_PASSWORD.
@@ -42,7 +42,7 @@ jobs:
             git worktree add --orphan -b data history
           fi
 
-      - name: Fetch characters, progress and guild from Blizzard
+      - name: Fetch the guild from Blizzard
         id: fetch
         run: node scripts/fetch.mjs
         env:
