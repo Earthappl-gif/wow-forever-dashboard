@@ -983,7 +983,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       if (!who.open) who.showModal();
       who.scrollTop = 0;
     };
-    document.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) { gearFirst = b.classList.contains('rr'); profile(b.dataset.who); } });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) { gearFirst = b.classList.contains('rr') && !(b.closest('#rBody') && view.rView === 'att'); profile(b.dataset.who); } });
     findMembers = q => (guilds[pick].members || []).filter(m => full(m).toLowerCase().includes(q)).sort((a, b) => b.inGuild - a.inGuild || full(a).toLowerCase().indexOf(q) - full(b).toLowerCase().indexOf(q) || b.level - a.level).slice(0, 6).map(m => ({ id: m.id, name: full(m), sub: `${(CLASS[m.classId] || ['?'])[0]}, level ${m.level}${m.inGuild ? '' : ', left'}` }));
     let noted = false;
     $('who').addEventListener('input', () => { noted = true; });
