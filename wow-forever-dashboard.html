@@ -895,12 +895,36 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
         ${secondPanel(want, rowsOf(others).map(row('')))}
         <p class="note">The bar runs from level 50 to 60. New items are items they were not seen wearing before.${A.since ? ` Levels and gear are tracked from ${esc(day(A.since))}.` : ''} Boss kills are dungeons where they killed a boss in the last 7 days. Everything is as of their last logout.</p>${roleNote(all)}`;
     };
+    // ---------- Attendance: guild raids per member (scripts/attendance.mjs) ----------
+    // Someone who joined later is only measured against the raids since then.
+    const attendOf = (m, raid) => {
+      const from = m.before ? 0 : Date.parse(m.firstSeen), was = x => x.who.includes(String(m.id));
+      const all = (O.attend?.raids || []).filter(x => (!raid || x.raid === raid) && (x.t >= from || was(x))), went = all.filter(was);
+      return { all, went, share: all.length ? went.length / all.length : 0 };
+    };
+    const raidDay = t => new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Paris' });
+    const raidSelect = () => `<label>Raid<select data-rattend><option value="">All raids</option>${(O.raids || []).map(r => `<option${r === view.rAtt ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></label>`;
+    const drawAttend = (list, filters) => {
+      const raid = view.rAtt || '', nights = (O.attend?.raids || []).filter(x => !raid || x.raid === raid), byId = new Map(guilds[pick].members.map(m => [String(m.id), m]));
+      const rows = list.map(m => ({ m, ...attendOf(m, raid) })).sort((a, b) => b.went.length - a.went.length || b.share - a.share || full(a.m).localeCompare(full(b.m)));
+      const been = rows.filter(x => x.went.length), never = rows.filter(x => !x.went.length);
+      const row = x => `<button type="button" class="rr ${x.share >= .75 ? 'yes' : x.share >= .5 ? 'near' : ''}" data-who="${esc(x.m.id)}"><span><b>${esc(full(x.m))}</b><small>${roleTag(x.m)} · ${cls(x.m.classId)}</small></span><span class="tr" aria-hidden="true"><i style="width:${100 * x.share}%"></i></span><span class="sc"><b>${x.went.length} of ${x.all.length}</b><small>last ${esc(raidDay(x.went.at(-1).t))}</small></span></button>`;
+      const names = x => { const l = x.who.map(id => byId.get(id)).filter(m => m?.inGuild).sort((a, b) => full(a).localeCompare(full(b))), gone = x.who.length - l.length; return l.map(nameOf).join(', ') + (gone ? `${l.length ? ' and ' : ''}${gone} who left` : ''); };
+      $('rSub').textContent = 'How many guild raids each level 60 member was in. Click someone to see which ones.';
+      $('rBody').innerHTML = filters + (!nights.length ? `<div class="panel"><p class="note">${O.attend ? `No guild raid seen yet${raid ? ` in ${esc(raid)}` : ''}. One appears here after the raiders log out.` : 'Attendance is not loaded yet. It appears after the next refresh.'}</p></div>` : `
+        <div class="stats">${[[nights.length, nights.length === 1 ? 'guild raid' : 'guild raids'], [been.length, 'members came along'], [Math.round(nights.reduce((n, x) => n + x.who.length, 0) / nights.length), 'members per raid']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+        <div class="panel"><h2 class="rrs">Came along (${been.length})</h2>${been.map(row).join('') || '<p class="note">Nobody matches.</p>'}</div>
+        ${never.length ? `<div class="panel"><h2 class="rrs">Not in a guild raid yet (${never.length})</h2><p style="margin:0">${never.map(x => nameOf(x.m)).join(', ')}</p></div>` : ''}
+        <div class="panel"><h2 class="rrs">The raids</h2>${[...nights].reverse().map(x => `<details class="more"><summary>${esc(raidDay(x.t))}, ${esc(x.raid)}: ${x.who.length} members</summary><p style="margin:6px 0 12px">${names(x)}</p></details>`).join('')}</div>`) + `
+        <p class="note">Blizzard doesn't tell who raided together. So a guild raid here means at least 5 members who went into the same raid within minutes of each other. Someone counts as there when they went in that evening, also if they left early. ${O.attend ? `Counted from ${esc(raidDay(O.attend.since))}, plus the last raid before that. Older raids can't be found back. ` : ''}A raid shows up about 15 minutes after people log out. An evening in Barrow Deeps without a boss kill can be missed. Alts count on their own.</p>`;
+    };
     const drawRaid = () => {
       const g = guilds[pick], limit = gsLimit(), c = view.rCls || '', sixty = g.members.filter(m => m.inGuild && m.level >= 60);
       const want = view.rRole || '', fits = m => (!c || m.classId === +c) && isRole(m, want), second = m => (!c || m.classId === +c) && !isRole(m, want) && alsoOf(m).includes(want), fifty = g.members.filter(m => m.inGuild && m.level >= 50 && m.level < 60), rising = view.rView === '50';
-      const views = `<div class="chips" role="group" aria-label="Level">${[['60', 'Level 60', sixty], ['50', 'Level 50 to 59', fifty]].map(([k, t, l]) => `<button type="button" data-rview="${k}" aria-pressed="${rising === (k === '50')}">${t} (${l.length})</button>`).join('')}</div>`;
+      const views = `<div class="chips" role="group" aria-label="View">${[['60', 'Level 60', sixty], ['50', 'Level 50 to 59', fifty], ['att', 'Attendance']].map(([k, t, l]) => `<button type="button" data-rview="${k}" aria-pressed="${k === (['50', 'att'].includes(view.rView) ? view.rView : '60')}">${t}${l ? ` (${l.length})` : ''}</button>`).join('')}</div>`;
       const pickers = `<label>Role<select data-rrole>${roleOptions(want)}</select></label><label>Class<select data-rcls><option value="">All classes</option>${Object.entries(CLASS).map(([id, x]) => `<option value="${id}"${id === String(c) ? ' selected' : ''}>${x[0]}</option>`).join('')}</select></label></div>`;
       if (rising) return drawRising(fifty.filter(fits), `${views}<div class="opts">${pickers}`, fifty, fifty.filter(second), want);
+      if (view.rView === 'att') return drawAttend(sixty.filter(fits), `${views}<div class="opts">${raidSelect()}${pickers}`);
       const mine = sixty.filter(fits), known = mine.filter(m => gsOf(m) != null).sort((a, b) => gsOf(b) - gsOf(a) || full(a).localeCompare(full(b))), unknown = mine.filter(m => gsOf(m) == null);
       const top = Math.max(limit * 1.1, ...sixty.map(m => gsOf(m) || 0));
       const away = m => idleOf(m) !== null && idleOf(m) > 14 ? `, <span class="warn">last on ${idleOf(m)} days ago</span>` : '';
@@ -918,6 +942,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
     $('rBody').addEventListener('click', e => { const role = e.target.closest('[data-unsure]') ? 'unsure' : e.target.closest('[data-raidrole]')?.dataset.raidrole; if (role) { keepView('rRole', role); drawRaid(); scrollTo(0, 0); $('rBody').querySelector('[data-rrole]').focus(); return; } const v = e.target.closest('[data-rview]')?.dataset.rview; if (v) { keepView('rView', v); drawRaid(); $('rBody').querySelector(`[data-rview="${v}"]`).focus(); } });
     $('rBody').addEventListener('change', e => {
       if (e.target.dataset.o) { store.set('o_gs', e.target.value); draw(); $('rBody').querySelector('[data-o]').focus(); }
+      else if ('rattend' in e.target.dataset) { keepView('rAtt', e.target.value); drawRaid(); $('rBody').querySelector('[data-rattend]').focus(); }
       else if ('rrole' in e.target.dataset) { keepView('rRole', e.target.value); drawRaid(); $('rBody').querySelector('[data-rrole]').focus(); }
       else if ('rcls' in e.target.dataset) { keepView('rCls', e.target.value); drawRaid(); $('rBody').querySelector('[data-rcls]').focus(); }
     });
@@ -946,6 +971,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
         <div class="in">${gearFirst ? gearBox(m) : ''}<div class="facts">${facts.map(([v, l]) => `<div class="tile"><b style="font-size:20px">${typeof v === 'string' && v.startsWith('<') ? v : esc(v)}</b><small>${esc(l)}</small></div>`).join('')}</div>
         ${d.t05now >= 0 && T ? `<p>Now on <b>${esc(T.steps[d.t05now].q)}</b> in the Tier 0.5 chain.</p>` : ''}
         ${others.length ? `<p>${p.main === m ? 'Other characters' : 'Same player'}: ${others.map(nameOf).join(', ')}</p>` : ''}
+        ${m.level >= 60 && attendOf(m).all.length ? `<h3>Guild raids</h3><p>${(x => `Was in <b>${x.went.length} of ${x.all.length}</b>${x.went.length ? ': ' + [...x.went].reverse().slice(0, 12).map(n => `${esc(n.raid)} (${esc(raidDay(n.t))})`).join(', ') + (x.went.length > 12 ? ' and earlier ones' : '') : ''}.`)(attendOf(m))}</p>` : ''}
         ${m.inGuild ? roleBox(m) : ''}
         ${m.inGuild ? `<h3>Officer note</h3>${sheet ? sheetNotes(full(m)) : noteBox(m.id, full(m))}` : ''}
         ${(d.profs || []).length ? `<h3 style="margin-top:14px">Professions</h3>${d.profs.map(x => `<div style="display:flex;justify-content:space-between"><span>${esc(x[0])}</span><span class="note">${esc(x[1])}</span></div><div class="meter"><i style="width:${Math.min(100, x[1] / 3)}%"></i></div>`).join('')}` : ''}
@@ -957,7 +983,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       if (!who.open) who.showModal();
       who.scrollTop = 0;
     };
-    document.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) { gearFirst = b.classList.contains('rr'); profile(b.dataset.who); } });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) { gearFirst = b.classList.contains('rr') && !(b.closest('#rBody') && view.rView === 'att'); profile(b.dataset.who); } });
     findMembers = q => (guilds[pick].members || []).filter(m => full(m).toLowerCase().includes(q)).sort((a, b) => b.inGuild - a.inGuild || full(a).toLowerCase().indexOf(q) - full(b).toLowerCase().indexOf(q) || b.level - a.level).slice(0, 6).map(m => ({ id: m.id, name: full(m), sub: `${(CLASS[m.classId] || ['?'])[0]}, level ${m.level}${m.inGuild ? '' : ', left'}` }));
     let noted = false;
     $('who').addEventListener('input', () => { noted = true; });

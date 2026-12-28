@@ -9,7 +9,7 @@
 // the workflow loads it from, and saves it to, the "data" branch. Next to it are
 // guild-logins.json (last login per guild member), and guild-details.json (professions, recipes, talents, gear, gear score,
 // enchants, Tier 0.5 and Onyxia progress per guild member), and guild-activity.json (new gear, levels gained and
-// members who went inactive, with dates), and patch-notes.json (the latest patch notes, see patch-notes.mjs).
+// members who went inactive, with dates), and guild-raids.json (when each member went into a raid), and patch-notes.json (the latest patch notes, see patch-notes.mjs).
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, copyFileSync, existsSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { webcrypto as crypto } from 'node:crypto';
@@ -18,6 +18,7 @@ import { latestPatchNotes } from './patch-notes.mjs';
 import { gearScore, readItemLevels } from './gear-score.mjs';
 import { specsOf, learnKinds, gearRole, roleAt, playedBefore, addPlay, mainRole } from './roles.mjs';
 import { RAIDS, raidsOf } from './raids.mjs';
+import { addVisits, guildRaids, forget } from './attendance.mjs';
 
 const region = 'eu', locale = 'en_GB';
 const id = process.env.BLIZZARD_CLIENT_ID, secret = process.env.BLIZZARD_CLIENT_SECRET;
@@ -26,6 +27,7 @@ const progressFile = join(dirname(histFile), 'progress-history.json');
 const loginsFile = join(dirname(histFile), 'guild-logins.json');
 const detailsFile = join(dirname(histFile), 'guild-details.json');
 const activityFile = join(dirname(histFile), 'guild-activity.json');
+const raidsFile = join(dirname(histFile), 'guild-raids.json');
 const patchFile = join(dirname(histFile), 'patch-notes.json');
 if (!id || !secret) { console.error('Missing BLIZZARD_CLIENT_ID or BLIZZARD_CLIENT_SECRET repository secret.'); process.exit(1); }
 
@@ -164,7 +166,7 @@ const LOGIN_EVERY = 6 * 3600e3, LOGIN_EVERY_HIGH = 10 * 60e3;   // from level 50
 // Professions and gear for everyone, and quests and dungeon kills from level 58. Blizzard only changes these
 // when someone logs out, so a member is read again only after a new login, at most MAX_DETAILS per run.
 const MAX_DETAILS = 150;
-const DETAILS_VERSION = 8, PLAY_VERSION = 8;   // raise this to read everyone again after changing what is stored. PLAY_VERSION: the first one with `play`
+const DETAILS_VERSION = 9, PLAY_VERSION = 8;   // raise this to read everyone again after changing what is stored. PLAY_VERSION: the first one with `play`
 const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
 function chainState(questNames, activeNames) {
   return T05.steps.map(s => {
@@ -281,6 +283,7 @@ async function updateDetails(list) {
       if (ach.status === 429) stop = true;
       if (ach.status !== 200 && ach.status !== 404) return;
       d.raids = raidsOf(ach.data?.achievements || [], statsOf(stats));
+      if (ach.data) raidLog.members[ch.id] = addVisits(raidLog.members[ch.id], ach.data.achievements || [], statsOf(stats));
     }
     if (stop) return;
     details.members[ch.id] = d; ok++;
@@ -358,7 +361,7 @@ function recordActivity(list) {
   for (const id of new Set([activity.gear, activity.levels, activity.inactive].flatMap(Object.keys))) if (!present.has(id)) gone[id] ??= now;
   for (const [id, since] of Object.entries(gone)) {
     if (!present.has(id) && Date.now() - new Date(since) < KEEP_DAYS * 864e5) continue;
-    if (!present.has(id)) for (const part of [activity.gear, activity.levels, activity.inactive]) delete part[id];
+    if (!present.has(id)) { for (const part of [activity.gear, activity.levels, activity.inactive]) delete part[id]; forget(raidLog.members, id); }
     delete gone[id];
   }
   for (const { character: ch } of list) {
@@ -426,6 +429,7 @@ details.recipes ??= {};   // recipe id -> [name, profession]
 details.levels ??= {};   // item id -> [item level, day it was read], see gear-score.mjs
 const now = new Date().toISOString();
 const activity = await readSaved(activityFile, h => h.gear && h.levels, { version: 1, since: now, items: {}, gear: {}, levels: {}, inactive: {}, away: [] });
+const raidLog = await readSaved(raidsFile, h => h.members && typeof h.members === 'object', { version: 1, since: now, members: {} });
 const errors = [];
 // The page no longer follows single characters, but what was saved about them stays: opening it here keeps it
 // readable after a password change.
@@ -510,6 +514,9 @@ if (answered) await saveHistory(histFile, hist);
 if (Object.keys(logins.members).length) await saveHistory(loginsFile, logins);
 if (Object.keys(details.members).length) await saveHistory(detailsFile, details);
 if (Object.keys(activity.levels).length) await saveHistory(activityFile, activity);
+if (Object.keys(raidLog.members).length) await saveHistory(raidsFile, raidLog);
+const raids = guildRaids(raidLog.members, Date.parse(raidLog.since));
+console.log(`Guild raids: ${Object.keys(RAIDS).map(r => `${raids.filter(x => x.raid === r).length} in ${r}`).join(', ')}. Members per raid: ${raids.map(x => x.who.length).join(', ') || 'none yet'}`);
 
 // ---------- Officer notes: a Google Sheet that anyone with the link can view ----------
 // The first row names the columns: Name, Type, Note, Officer. OFFICER_SHEET_URL is a secret, because whoever
@@ -578,7 +585,7 @@ async function sitePart(file, name, obj) {
 await sitePart('data.js', 'WOWF_DATA', { updatedIso: now, source: 'web' });
 await sitePart('guild.js', 'WOWF_GUILD', { updatedIso: now, source: 'web', errors, guilds: hist.guilds });
 await sitePart('progress.js', 'WOWF_PROGRESS', { updatedIso: now, t05: { parts: T05.parts, steps: T05.steps }, logins: logins.members, patch });
-await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: Object.keys(RAIDS), bosses: Object.fromEntries(Object.entries(RAIDS).map(([r, x]) => [r, x.bosses])), members: Object.fromEntries(Object.entries(details.members).map(([id, { worn, ...d }]) => [id, d])), recipes: details.recipes, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).filter(([id]) => !activity.gone?.[id]).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
+await sitePart('officers.js', 'WOWF_OFFICERS', { updatedIso: now, steps: T05.steps.length, raids: Object.keys(RAIDS), bosses: Object.fromEntries(Object.entries(RAIDS).map(([r, x]) => [r, x.bosses])), members: Object.fromEntries(Object.entries(details.members).map(([id, { worn, ...d }]) => [id, d])), recipes: details.recipes, attend: { since: raidLog.since, raids }, sheet, activity: { since: activity.since, items: activity.items, gear: Object.fromEntries(Object.entries(activity.gear).filter(([id]) => !activity.gone?.[id]).map(([id, { base, ...g }]) => [id, g])), levels: activity.levels, away: activity.away } });
 copyFileSync('wow-forever-dashboard.html', 'site/index.html');
 for (const f of ['lw-specializations.html', 'icon-180.png']) if (existsSync(f)) copyFileSync(f, 'site/' + f);
 writeFileSync('site/.nojekyll', '');
