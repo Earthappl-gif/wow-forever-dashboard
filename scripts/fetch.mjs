@@ -141,7 +141,7 @@ async function updateLogins(list) {
     present.add(String(ch.id));
     const m = logins.members[ch.id] ??= { name: '', login: null, checked: null };
     m.name = [ch.name, ch.surname].filter(Boolean).join(' ');
-    if (ch.level >= 10 && age(m) > LOGIN_EVERY) todo.push({ m, slug: ch.slug });
+    if (ch.level >= 10 && age(m) > (ch.level >= 50 ? LOGIN_EVERY_HIGH : LOGIN_EVERY)) todo.push({ m, slug: ch.slug });
   }
   // Forget people who left: their name stays in the guild history, their login is nobody's business any more.
   for (const id of Object.keys(logins.members)) if (!present.has(id)) logins.members[id] = { name: logins.members[id].name, login: null, checked: null };
@@ -158,12 +158,12 @@ async function updateLogins(list) {
   await Promise.all(Array.from({ length: 8 }, worker));
   console.log(`Last logins: ${ok} read, ${todo.length} left for the next run`);
 }
-const LOGIN_EVERY = 6 * 3600e3;
+const LOGIN_EVERY = 6 * 3600e3, LOGIN_EVERY_HIGH = 10 * 60e3;   // from level 50 every run, so gear score and role follow soon after a logout
 
 // Professions and gear for everyone, and quests and dungeon kills from level 58. Blizzard only changes these
 // when someone logs out, so a member is read again only after a new login, at most MAX_DETAILS per run.
 const MAX_DETAILS = 150;
-const DETAILS_VERSION = 6;   // raise this to read everyone again after changing what is stored
+const DETAILS_VERSION = 7;   // raise this to read everyone again after changing what is stored
 const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
 function chainState(questNames, activeNames) {
   return T05.steps.map(s => {
@@ -186,6 +186,17 @@ function enchantsOf(items) {
 const gearOf = equip => (equip.equipped_items || []).filter(i => i?.item?.id && i.slot?.type && !['SHIRT', 'TABARD'].includes(i.slot.type));
 const wornOf = items => items.map(i => [i.slot.type, i.item.id, i.quality?.type, i.inventory_type?.type, ...(i.level?.value ? [i.level.value] : [])]);   // for gear-score.mjs
 const statsOf = st => (st?.categories || []).flatMap(c => [c, ...(c.sub_categories || [])]).flatMap(c => (c.statistics || []).map(x => ({ ...x, group: c.id })));
+// The dungeons and raids someone killed a boss in most recently: [name, time of the last kill]. The statistics are named like
+// "Darkmaster Gandling kills (Scholomance)" and have the time of the last one.
+const BOSS_KILLS = 14821;
+function lastRuns(stats) {
+  const runs = new Map();
+  for (const x of stats) {
+    const place = x.group === BOSS_KILLS && x.quantity > 0 && x.last_updated_timestamp && /\(([^()]+)\)\s*$/.exec(x.name)?.[1];
+    if (place) runs.set(place, Math.max(runs.get(place) || 0, x.last_updated_timestamp));
+  }
+  return [...runs].sort((a, b) => b[1] - a[1]).slice(0, 5);
+}
 async function updateDetails(list) {
   const present = new Set(list.map(x => String(x.character?.id)));
   for (const id of Object.keys(details.members)) if (!present.has(id)) delete details.members[id];
@@ -219,11 +230,17 @@ async function updateDetails(list) {
     d.blue = items.filter(i => GOOD.includes(i.quality?.type)).reduce((n, i) =>
       n + (i.inventory_type?.type === 'TWOHWEAPON' && !items.some(o => o.slot.type === 'OFF_HAND') ? 2 : 1), 0);
     d.epics = items.filter(i => ['EPIC', 'LEGENDARY'].includes(i.quality?.type)).length;
-    if (ch.level >= 60) d.worn = wornOf(items);
+    let stats = null;
+    if (ch.level >= 50) {
+      d.worn = wornOf(items);
+      stats = await get('achievements/statistics');
+      if (!stats) return;
+      d.runs = lastRuns(statsOf(stats));
+    }
     if (ch.level >= 58) {
       d.ench = enchantsOf(items);
-      const [quests, completed, stats] = await Promise.all(['quests', 'quests/completed', 'achievements/statistics'].map(get));
-      if (!quests || !completed || !stats) return;
+      const [quests, completed] = await Promise.all(['quests', 'quests/completed'].map(get));
+      if (!quests || !completed) return;
       const done = new Set((completed.quests || []).map(q => q?.name)), active = new Set((quests.in_progress || []).map(q => q?.name));
       const chain = chainState(done, active);
       d.t05 = chain.filter(x => x === 'done').length;
@@ -244,12 +261,14 @@ async function updateDetails(list) {
   for (const id of Object.keys(details.recipes)) if (!known.has(id)) delete details.recipes[id];
   console.log(`Member details: ${ok} read, ${todo.length + later} left for the next run`);
   await updateGearScores(list);
+  const fifty = list.filter(x => x.character?.level >= 50 && x.character.level < 60).map(x => details.members[x.character.id]);
+  console.log(`Level 50 to 59: ${fifty.length} members, ${fifty.filter(d => d?.gs != null).length} with a gear score, ${fifty.filter(d => d?.runs?.length).length} with a dungeon boss, ${fifty.filter(d => d?.runs?.[0]?.[1] > Date.now() - 7 * 864e5).length} of them in the last 7 days`);
   console.log(`Raid bosses: ${Object.keys(RAIDS).map(r => `${Object.values(details.members).filter(d => d.raids?.[r] > 0).length} members in ${r}`).join(', ')}`);
   const max = list.filter(x => x.character?.level >= 60).map(x => details.members[x.character.id]?.spec), n = role => max.filter(s => s?.[0]?.[2] === role).length;
   console.log(`Roles at level 60: ${n('tank')} tank, ${n('heal')} heal, ${n('dps')} dps, ${max.filter(s => s?.[0]?.[3]).length} of them a guess, ${max.filter(s => !s?.length).length} unknown, ${max.filter(s => s?.length > 1).length} with a second set of talents`);
 }
 
-// The gear score of everyone at level 60, worked out again every run because an item level can arrive later than the gear.
+// The gear score of everyone from level 50, worked out again every run because an item level can arrive later than the gear.
 async function updateGearScores(list) {
   const people = list.map(x => [x.character, details.members[x.character?.id]]).filter(([, d]) => d?.worn);
   const ids = new Set(people.flatMap(([, d]) => d.worn.filter(x => !x[4]).map(x => x[1])));

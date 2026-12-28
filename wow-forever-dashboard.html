@@ -115,7 +115,7 @@ td input{width:96px;min-height:38px;padding:6px 8px;text-align:right}
 .bars.of span:has(>i){display:grid}.bars.of i{grid-area:1/1}.bars.of i:first-child{background:#454b59}
 .rr{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr) 104px;gap:4px 18px;align-items:center;width:100%;min-height:54px;padding:7px 10px;background:none;color:var(--ink);font-weight:400;text-align:left;border-radius:8px;border-top:1px solid var(--line)}.rr:hover{background:#2b2f3a}
 .rr b{display:block;font-weight:600}.rr small{color:var(--mute);font-size:14px}.rr .tr{position:relative;height:12px;border-radius:6px;background:#1b1e26}.rr .tr i{display:block;height:100%;border-radius:6px;background:#8a7440}.rr .tr u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
-.rr.near .tr i{background:var(--gold)}.rr.yes .tr i{background:#7fd67a}.rr .sc{text-align:right}.rr .sc b{font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}.rr.yes .sc b{color:#7fd67a}.rr.near .sc b{color:var(--gold)}.rrs{margin-bottom:6px}
+.rr.near .tr i{background:var(--gold)}.rr.yes .tr i{background:#7fd67a}.rr .sc{text-align:right}.rr .sc b{font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}.rr.yes .sc b{color:#7fd67a}.rr.near .sc b{color:var(--gold)}.rrs{margin-bottom:6px}.rr .did{display:grid;gap:5px}
 .role{white-space:nowrap;color:#e9a08f}.role svg{width:15px;height:15px;margin-right:5px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.role.tank{color:#8fb8f0}.role.heal{color:#8fe08a}.roles{display:flex;flex-wrap:wrap;gap:2px 16px;margin:4px 0 0}
 dialog{background:var(--card);color:var(--ink);border:1px solid #454b59;border-radius:14px;padding:0;width:min(720px,calc(100vw - 24px));max-height:min(86vh,900px)}dialog::backdrop{background:rgba(0,0,0,.65)}
 dialog .in{padding:20px}dialog .top{position:sticky;top:0;background:var(--card);display:flex;gap:12px;align-items:flex-start;justify-content:space-between;padding:18px 20px 12px;border-bottom:1px solid var(--line);z-index:1}
@@ -150,7 +150,7 @@ h3.sec,#officers h3{font-size:19px;color:var(--ink);margin:30px 0 8px}
 .srow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.srow>div:first-child{flex:1 1 220px}
 #sBody td input{width:84px;min-height:44px}tr.have td:not(:nth-child(3)){opacity:.55}#sBuy tfoot td{font-weight:700;border-bottom:0}#sBuy tfoot .warn{font-weight:400}
 @media(max-width:700px){
-.rr{grid-template-columns:minmax(0,1fr) auto;padding:9px 4px}.rr .tr{grid-row:2;grid-column:1/-1;height:8px}
+.rr{grid-template-columns:minmax(0,1fr) auto;padding:9px 4px}.rr>.tr,.rr .did{grid-row:2;grid-column:1/-1}.rr .tr{height:8px}
 header,.mkt{padding-left:14px;padding-right:14px}
 header{padding-top:16px;padding-bottom:14px}
 .hm{display:none!important}.pm{display:block}.mkt th{white-space:normal}
@@ -809,10 +809,10 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       $('lMore').hidden = rows.length <= hShown;
       $('lMore').textContent = `Show more (${rows.length - hShown} left)`;
       const now = (g.members || []).filter(m => m.inGuild), known = now.filter(loginOf).length;
-      $('hNote').textContent = known ? `Last login is known for ${known} of ${now.length} members and is checked every 6 hours. Blizzard hides characters below level 10. An inactive character can be someone's alt.` : 'Last logins are not loaded yet. They appear after the next refresh.';
+      $('hNote').textContent = known ? `Last login is known for ${known} of ${now.length} members and is checked every 6 hours, from level 50 about every 15 minutes. Blizzard hides characters below level 10. An inactive character can be someone's alt.` : 'Last logins are not loaded yet. They appear after the next refresh.';
     };
     const showList = v => { Object.assign(view, { hf: 'all', lCls: '', lRole: '', lvlRange: '', gQ: '' }, v); hf = view.hf; lvlRange = view.lvlRange; $('lCls').value = view.lCls; $('lRole').value = ''; $('gQ').value = ''; keepView('hf', hf); hShown = 50; health(); location.hash = '#members'; };
-    $('overview').addEventListener('click', e => { const d = e.target.closest('button,a')?.dataset || {}; if ('raidall' in d || 'raid' in d) { keepView('rCls', d.raid || ''); keepView('rRole', ''); drawRaid(); location.hash = '#raid'; } else if (d.go) location.hash = '#' + d.go; else if (d.list) showList({ hf: d.list }); else if (d.cls) showList({ lCls: d.cls }); else if (d.lvl) showList({ lvlRange: d.lvl }); });
+    $('overview').addEventListener('click', e => { const d = e.target.closest('button,a')?.dataset || {}; if ('raidall' in d || 'raid' in d) { keepView('rView', '60'); keepView('rCls', d.raid || ''); keepView('rRole', ''); drawRaid(); location.hash = '#raid'; } else if (d.go) location.hash = '#' + d.go; else if (d.list) showList({ hf: d.list }); else if (d.cls) showList({ lCls: d.cls }); else if (d.lvl) showList({ lvlRange: d.lvl }); });
     for (const [id, k] of [['hDays', 'h_days'], ['hLvl', 'h_lvl']]) $(id).addEventListener('change', () => { store.set(k, $(id).value); hShown = 50; health(); });
     $('lRole').addEventListener('change', () => { keepView('lRole', $('lRole').value); hShown = 50; health(); });
     $('lCls').addEventListener('change', () => { keepView('lCls', $('lCls').value); hShown = 50; health(); });
@@ -874,21 +874,39 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
     const gsText = m => gsOf(m) == null ? '–' : gsOf(m) + (info[m.id].gsMiss ? '+' : '');
     const gsSelect = () => sel('gs', 'Raid ready above', [...new Set([600, 650, 680, 700, 720, 740, 760, 780, 800, 850, 900, 1000, gsLimit()])].sort((a, b) => a - b).map(v => [v, 'gear score ' + v]), 740);
     const NEAR = 50;   // this close to the limit counts as almost there
+    // Level 50 to 59, for who is coming up: what they did in the last 7 days. Never part of the raid ready counts.
+    const drawRising = (list, filters) => {
+      const since = dayKey(Date.now() - 7 * DAY), plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+      const rows = list.map(m => { const l = A.levels[m.id] || [], from = (l.filter(x => x[0] < since).at(-1) || l[0])?.[1] ?? m.level; return { m, ups: Math.max(0, m.level - from), items: newGear(m.id, 7).length, idle: idleOf(m), runs: (info[m.id]?.runs || []).filter(x => x[1] > Date.now() - 7 * DAY).map(x => x[0]) }; })
+        .sort((a, b) => b.m.level - a.m.level || b.ups - a.ups || full(a.m).localeCompare(full(b.m)));
+      const row = kind => x => `<button type="button" class="rr ${kind}" data-who="${esc(x.m.id)}"><span><b>${esc(full(x.m))}</b><small>${roleTag(x.m)} · ${cls(x.m.classId)}${alsoOf(x.m).length ? `, also ${alsoOf(x.m).map(k => ROLES[k][0]).join(' and ')}` : ''}</small></span><span class="did"><span class="tr" aria-hidden="true"><i style="width:${10 * (x.m.level - 50) + 5}%"></i></span><small>${[x.ups && `<span class="ok">+${plural(x.ups, 'level')}</span>`, x.items && plural(x.items, 'new item'), x.idle === null ? 'last login unknown' : 'last on ' + idleText(x.m)].filter(Boolean).join(', ')}${x.runs.length ? `<br>Boss kills in ${esc(x.runs.join(', '))}` : ''}</small></span><span class="sc"><b>${esc(x.m.level)}</b><small>${gsOf(x.m) == null ? 'no gear score' : 'gear score ' + gsText(x.m)}</small></span></button>`;
+      const on = x => x.idle !== null && x.idle < 7;
+      const groups = [['yes', 'Levelled up in the last 7 days', x => x.ups > 0], ['near', 'Playing, no new level in 7 days', x => !x.ups && on(x)], ['', 'Not seen in the last 7 days', x => !x.ups && !on(x)]].map(([k, t, f]) => [k, t, rows.filter(f)]);
+      $('rSub').textContent = 'Members at level 50 to 59, closest to 60 first, and what they did in the last 7 days. Click someone to see more.';
+      $('rBody').innerHTML = filters + `<div class="stats">${[[rows.length, 'level 50 to 59'], [groups[0][2].length, 'levelled up'], [rows.filter(on).length, 'logged in'], [rows.filter(x => x.runs.length).length, 'killed a dungeon boss'], [rows.filter(x => x.m.level >= 58).length, 'at level 58 or 59']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+        ${groups.filter(x => x[2].length).map(([k, t, l]) => `<div class="panel"><h2 class="rrs">${t} (${l.length})</h2><div class="roles rrs">${roleCount(l.map(x => x.m))}</div>${l.map(row(k)).join('')}</div>`).join('') || '<p class="note">Nobody matches.</p>'}
+        <p class="note">The bar runs from level 50 to 60. New items are items they were not seen wearing before.${A.since ? ` Levels and gear are tracked from ${esc(day(A.since))}.` : ''} Boss kills are dungeons where they killed a boss in the last 7 days. Everything is as of their last logout.</p>`;
+    };
     const drawRaid = () => {
       const g = guilds[pick], limit = gsLimit(), c = view.rCls || '', sixty = g.members.filter(m => m.inGuild && m.level >= 60);
-      const want = view.rRole || '', mine = sixty.filter(m => (!c || m.classId === +c) && hasRole(m, want)), known = mine.filter(m => gsOf(m) != null).sort((a, b) => gsOf(b) - gsOf(a) || full(a).localeCompare(full(b))), unknown = mine.filter(m => gsOf(m) == null);
+      const want = view.rRole || '', fits = m => (!c || m.classId === +c) && hasRole(m, want), fifty = g.members.filter(m => m.inGuild && m.level >= 50 && m.level < 60), rising = view.rView === '50';
+      const views = `<div class="chips" role="group" aria-label="Level">${[['60', 'Level 60', sixty], ['50', 'Level 50 to 59', fifty]].map(([k, t, l]) => `<button type="button" data-rview="${k}" aria-pressed="${rising === (k === '50')}">${t} (${l.length})</button>`).join('')}</div>`;
+      const pickers = `<label>Role<select data-rrole>${roleOptions(want)}</select></label><label>Class<select data-rcls><option value="">All classes</option>${Object.entries(CLASS).map(([id, x]) => `<option value="${id}"${id === String(c) ? ' selected' : ''}>${x[0]}</option>`).join('')}</select></label></div>`;
+      if (rising) return drawRising(fifty.filter(fits), `${views}<div class="opts">${pickers}`);
+      const mine = sixty.filter(fits), known = mine.filter(m => gsOf(m) != null).sort((a, b) => gsOf(b) - gsOf(a) || full(a).localeCompare(full(b))), unknown = mine.filter(m => gsOf(m) == null);
       const top = Math.max(limit * 1.1, ...sixty.map(m => gsOf(m) || 0));
       const away = m => idleOf(m) !== null && idleOf(m) > 14 ? `, <span class="warn">last on ${idleOf(m)} days ago</span>` : '';
       const row = kind => m => { const s = gsOf(m), miss = info[m.id].gsMiss; return `<button type="button" class="rr ${kind}" data-who="${esc(m.id)}"><span><b>${esc(full(m))}</b><small>${roleTag(m)} · ${cls(m.classId)}${alsoOf(m).length ? `, also ${alsoOf(m).map(k => ROLES[k][0]).join(' and ')}` : ''}${away(m)}</small></span><span class="tr" aria-hidden="true"><i style="width:${100 * s / top}%"></i><u style="left:${100 * limit / top}%"></u></span><span class="sc"><b>${gsText(m)}</b><small>${miss ? `${miss} ${miss === 1 ? 'item' : 'items'} unknown` : s > limit ? `${s - limit} above` : `${limit + 1 - s} to go`}</small></span></button>`; };
       const groups = [['yes', 'Raid ready', m => isRaid(m), 'Nobody yet.'], ['near', 'Almost there', m => !isRaid(m) && gsOf(m) > limit - NEAR, ''], ['', 'Still gearing up', m => gsOf(m) <= limit - NEAR, '']].map(([k, t, f, none]) => [k, t, known.filter(f), none]);
       $('rSub').textContent = `Level 60 members with a gear score above ${limit}, from high to low. Click someone to see their gear.`;
-      $('rBody').innerHTML = `<div class="opts">${gsSelect()}<label>Role<select data-rrole>${roleOptions(want)}</select></label><label>Class<select data-rcls><option value="">All classes</option>${Object.entries(CLASS).map(([id, x]) => `<option value="${id}"${id === String(c) ? ' selected' : ''}>${x[0]}</option>`).join('')}</select></label></div>` + (!known.length && mine.length ? '<p class="note">Gear scores are not loaded yet. They appear after the next refresh.</p>' : `
+      $('rBody').innerHTML = `${views}<div class="opts">${gsSelect()}${pickers}` + (!known.length && mine.length ? '<p class="note">Gear scores are not loaded yet. They appear after the next refresh.</p>' : `
         <div class="stats">${[...groups.map(x => [x[2].length, x[1].toLowerCase()]), [mine.length, 'level 60']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
         ${groups.filter(x => x[2].length || x[3]).map(([k, t, list, none]) => `<div class="panel"><h2 class="rrs">${t} (${list.length})</h2>${list.length ? `<div class="roles rrs">${roleCount(list)}</div>` : ''}${list.map(row(k)).join('') || `<p class="note">${none}</p>`}</div>`).join('')}
         ${unknown.length ? `<p class="note">Gear not known yet: ${unknown.map(nameOf).join(', ')}. It appears after they log out once.</p>` : ''}
         <p class="note">The white line in each bar is the limit. The score uses the same formula as the GearScore Forever add-on: item level, quality and slot, without enchants. It counts what someone wore at their last logout, so a fishing pole or PvP set lowers it. A plus means the item level of one or more items is unknown, so the real score is higher. Item levels come from Wowhead.</p>
         <p class="note">Roles come from the talents at the last logout. "Also" means a second set of talents. A question mark is a guess. Click someone to correct their role.</p>`);
     };
+    $('rBody').addEventListener('click', e => { const v = e.target.closest('[data-rview]')?.dataset.rview; if (v) { keepView('rView', v); drawRaid(); $('rBody').querySelector(`[data-rview="${v}"]`).focus(); } });
     $('rBody').addEventListener('change', e => {
       if (e.target.dataset.o) { store.set('o_gs', e.target.value); draw(); $('rBody').querySelector('[data-o]').focus(); }
       else if ('rrole' in e.target.dataset) { keepView('rRole', e.target.value); drawRaid(); $('rBody').querySelector('[data-rrole]').focus(); }
