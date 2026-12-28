@@ -1,5 +1,5 @@
 # WoW Forever dashboard launcher.
-# Fetches your characters from Blizzard every 10 minutes and shows them in the dashboard page.
+# Fetches your guild's roster from Blizzard every 10 minutes and shows it in the dashboard page.
 # Your Client ID and secret are stored only on this PC, encrypted by Windows for your user account.
 $ErrorActionPreference = 'Stop'
 trap {
@@ -21,11 +21,7 @@ New-Item -ItemType Directory -Force -Path $home2 | Out-Null
 Copy-Item -Force (Join-Path $dir 'wow-forever-dashboard.html') (Join-Path $home2 'index.html')
 foreach ($f in @('lw-specializations.html')) { $src = Join-Path $dir $f; if (Test-Path $src) { Copy-Item -Force $src (Join-Path $home2 $f) } }
 Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $home2 'bis-tracker.html')  # Best in Slot page was removed
-$namesFile = Join-Path $home2 'characters.txt'
-if (-not (Test-Path $namesFile)) {
-  $src = Join-Path $dir 'characters.txt'
-  if (Test-Path $src) { Copy-Item $src $namesFile } else { Set-Content -Path $namesFile -Value "Ter Apel`r`nKwark Tas" -Encoding UTF8 }
-}
+$guildFile = Join-Path $dir 'guild.txt'
 $page = Join-Path $home2 'index.html'
 $url = ([Uri]$page).AbsoluteUri
 
@@ -119,19 +115,10 @@ function New-GuildEvent($type, $m, $now, $after) {
   [pscustomobject]@{ t = $now; after = $after; type = $type; id = $m.id; name = $m.name; oldName = $null; level = $m.level; classId = $m.classId; rank = $m.rank }
 }
 
-function Update-GuildHistory($chars) {
-  # Which guilds are our characters in? Take the address Blizzard gives in the character profile.
+function Update-GuildHistory($names) {
+  # The address of each guild in guild.txt, made from its name.
   $guilds = [ordered]@{}
-  foreach ($c in $chars) {
-    if ($c.status -ne 200 -or -not $c.prof -or -not $c.prof.guild) { continue }
-    $g = $c.prof.guild
-    $path = $null
-    if ($g.key -and $g.key.href) { try { $path = ([Uri]$g.key.href).AbsolutePath } catch { } }
-    if (-not $path -and $g.realm -and $g.realm.slug -and $g.name) {
-      $path = '/data/wow/guild/' + $g.realm.slug + '/' + (($g.name.ToLower().Trim()) -replace '\s+', '-')
-    }
-    if ($path) { $guilds[$path.TrimEnd('/')] = [string]$g.name }
-  }
+  foreach ($n in $names) { $guilds['/data/wow/guild/' + ($n.ToLower() -replace '\s+', '-')] = $n }
   $hist = Read-GuildHistory
   $now = (Get-Date).ToUniversalTime().ToString('o')
   $errors = @()
@@ -211,33 +198,10 @@ function Update-GuildHistory($chars) {
 
 $opened = $false
 while ($true) {
-  $names = Get-Content $namesFile | ForEach-Object { $_.Trim() } | Where-Object { $_ }
-  $chars = @()
-  $problem = $null
-  foreach ($n in $names) {
-    $slug = ($n.ToLower() -replace '\s+', '-')
-    $p = Call "/profile/wow/character/$slug" 'profile'
-    $c = @{ name = $n; status = $p.status; prof = $p.data }
-    if ($p.status -eq 200) {
-      $c.equip = (Call "/profile/wow/character/$slug/equipment" 'profile').data
-      $c.profs = (Call "/profile/wow/character/$slug/professions" 'profile').data
-      $c.pvp   = (Call "/profile/wow/character/$slug/pvp-summary" 'profile').data
-      $c.media = (Call "/profile/wow/character/$slug/character-media" 'profile').data
-      Write-Host ("  {0}: OK, level {1}" -f $n, $p.data.level) -ForegroundColor Green
-    } else {
-      Write-Host ("  {0}: Blizzard answered {1}" -f $n, $p.status) -ForegroundColor Yellow
-      if ($p.status -ne 404) {
-        $g = (Call '/data/wow/playable-race/index' 'static').status
-        $r = (Call '/data/wow/ruleset/index' 'dynamic').status
-        $problem = "Please send this line to Claude: character $($p.status), game data $g, rulesets $r (from the Start dashboard window)."
-        Write-Host "  $problem" -ForegroundColor Yellow
-      }
-    }
-    $chars += $c
-  }
-  try { Update-GuildHistory $chars } catch { Write-Host ('  Guild history: could not update (' + $_ + ')') -ForegroundColor Yellow }
-  $obj = @{ updated = (Get-Date).ToString('HH:mm'); updatedIso = (Get-Date).ToUniversalTime().ToString('o'); source = 'launcher'; chars = $chars; problem = $problem }
-  $json = $obj | ConvertTo-Json -Depth 30 -Compress
+  $names = @(Get-Content $guildFile -Encoding UTF8 | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+  try { Update-GuildHistory $names } catch { Write-Host ('  Guild history: could not update (' + $_ + ')') -ForegroundColor Yellow }
+  $obj = @{ updatedIso = (Get-Date).ToUniversalTime().ToString('o'); source = 'launcher' }
+  $json = $obj | ConvertTo-Json -Compress
   Set-Content -Path (Join-Path $home2 'data.js') -Value ("window.WOWF_DATA = " + $json + ";") -Encoding UTF8
   Write-Host ("Updated at {0}. Next update in 10 minutes. Keep this window open (minimise it); close it to stop." -f (Get-Date).ToString('HH:mm'))
   if (-not $opened) {
@@ -245,7 +209,6 @@ while ($true) {
     Write-Host ''
     Write-Host 'Your dashboard address (bookmark it, it never changes):' -ForegroundColor Cyan
     Write-Host "  $url" -ForegroundColor Cyan
-    Write-Host "Characters list: $namesFile"
     Write-Host ''
     $opened = $true
   }
