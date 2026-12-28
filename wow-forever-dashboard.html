@@ -889,7 +889,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       const row = kind => x => `<button type="button" class="rr ${kind}" data-who="${esc(x.m.id)}"><span><b>${esc(full(x.m))}</b><small>${roleTag(x.m)} · ${cls(x.m.classId)}${alsoOf(x.m).length ? `, also ${alsoOf(x.m).map(k => ROLES[k][0]).join(' and ')}` : ''}</small></span><span class="did"><span class="tr" aria-hidden="true"><i style="width:${10 * (x.m.level - 50) + 5}%"></i></span><small>${[x.ups && `<span class="ok">+${plural(x.ups, 'level')}</span>`, x.items && plural(x.items, 'new item'), x.idle === null ? 'last login unknown' : 'last on ' + idleText(x.m)].filter(Boolean).join(', ')}${x.runs.length ? `<br>Boss kills in ${esc(x.runs.join(', '))}` : ''}</small></span><span class="sc"><b>${esc(x.m.level)}</b><small>${gsOf(x.m) == null ? 'no gear score' : 'gear score ' + gsText(x.m)}</small></span></button>`;
       const on = x => x.idle !== null && x.idle < 7;
       const groups = [['yes', 'Levelled up in the last 7 days', x => x.ups > 0], ['near', 'Playing, no new level in 7 days', x => !x.ups && on(x)], ['', 'Not seen in the last 7 days', x => !x.ups && !on(x)]].map(([k, t, f]) => [k, t, rows.filter(f)]);
-      $('rSub').textContent = 'Members at level 50 to 59, closest to 60 first, and what they did in the last 7 days. Click someone to see more.';
+      $('rSub').textContent = 'Members at level 50 to 59, closest to 60 first, and what they did in the last 7 days. Click someone to see their gear.';
       $('rBody').innerHTML = filters + `<div class="stats">${[[rows.length, 'level 50 to 59'], [groups[0][2].length, 'levelled up'], [rows.filter(on).length, 'logged in'], [rows.filter(x => x.runs.length).length, 'killed a dungeon boss'], [rows.filter(x => x.m.level >= 58).length, 'at level 58 or 59']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
         ${groups.filter(x => x[2].length).map(([k, t, l]) => `<div class="panel"><h2 class="rrs">${t} (${l.length})</h2><div class="roles rrs">${roleCount(l.map(x => x.m))}</div>${l.map(row(k)).join('')}</div>`).join('') || '<p class="note">Nobody matches.</p>'}
         ${secondPanel(want, rowsOf(others).map(row('')))}
@@ -948,6 +948,19 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
     });
     // ---------- Member profile: everything the dashboard knows about one member ----------
     const raidText = (r, n) => O.bosses?.[r] > 1 ? `${n} of ${O.bosses[r]}` : n;   // bosses killed, or kills for a raid with one boss
+    // What someone wears, with the item level and the part of the gear score per item (both from level 50).
+    const GEAR = ['HEAD', 'NECK', 'SHOULDER', 'BACK', 'CHEST', 'WRIST', 'HANDS', 'WAIST', 'LEGS', 'FEET', 'FINGER_1', 'FINGER_2', 'TRINKET_1', 'TRINKET_2', 'MAIN_HAND', 'OFF_HAND', 'RANGED'];
+    const gearBox = m => {
+      const d = info[m.id] || {}, now = A.gear[m.id]?.now, it = d.items; if (!now) return '';
+      const slots = [...GEAR.filter(k => now[k] || (it && !(k === 'OFF_HAND' && d.twohand))), ...Object.keys(now).filter(k => !GEAR.includes(k))];
+      const known = Object.entries(it || {}).filter(([k, x]) => x[0] && now[k]).sort((a, b) => a[1][0] - b[1][0]), low = new Set(known.length > 5 ? known.slice(0, 3).map(x => x[0]) : []);
+      const avg = known.length ? Math.round(known.reduce((n, x) => n + x[1][0], 0) / known.length) : 0, gap = gsOf(m) - gsLimit();
+      return `${gsOf(m) != null ? `<div class="stats"><div class="stat"><b>${gsText(m)}</b><small>gear score</small></div>${m.level >= 60 ? `<div class="stat"><b>${gap > 0 ? gap : 1 - gap}</b><small>${gap > 0 ? 'above' : 'to go for'} raid ready (${gsLimit()})</small></div>` : ''}${avg ? `<div class="stat"><b>${avg}</b><small>average item level</small></div>` : ''}</div>` : ''}
+        ${it ? tableOf(['Slot', 'Item', 'Item level', 'Score'], slots.map(k => now[k] ? [esc(slotName(k)), itemLink(now[k]), it[k]?.[0] ? `<span${low.has(k) ? ' class="warn"' : ''}>${it[k][0]}</span>` : '?', it[k]?.[0] ? it[k][1] : '?'] : [esc(slotName(k)), '<span class="warn">Empty</span>', '–', 0]), 'Nothing.')
+          : tableOf(['Slot', 'Item'], slots.map(k => [esc(slotName(k)), itemLink(now[k])]), 'Nothing.')}
+        <p class="note" style="margin:6px 0 16px">Worn at the last logout.${it ? `${low.size ? ' The three lowest item levels are orange.' : ''} A chest or weapon counts more than a ring or cloak, so compare item levels to see what to replace first.` : ' Gear scores start at level 50.'}</p>`;
+    };
+    let gearFirst = false;   // opened from Raid ready: the gear on top
     const profile = id => {
       const g = guilds[pick], m = (g.members || []).find(x => String(x.id) === String(id)); if (!m) return;
       const d = info[m.id] || {}, a = A.gear[m.id], T = (window.WOWF_PROGRESS || {}).t05, who = $('who');
@@ -955,7 +968,7 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
       const facts = [[m.level, 'level'], roleOf(m).r && [roleTag(m), alsoOf(m).length ? `role, also ${alsoOf(m).map(k => ROLES[k][0]).join(' and ')}` : 'role'], d.gs != null && [gsText(m), isRaid(m) ? 'gear score, raid ready' : 'gear score'], m.inGuild && [idleText(m), 'last login'], d.blue != null && [`${d.blue} of ${SLOTS}`, 'slots with blue gear or better'], d.epics != null && [d.epics, 'epic items'], d.t05 != null && [`${d.t05} of ${O.steps}`, 'Tier 0.5 steps'], d.ony && [{ done: 'Done', now: 'Started', todo: 'Not started' }[d.ony], 'Onyxia key quest'], ...Object.entries(d.raids || {}).map(([r, n]) => O.bosses?.[r] > 1 ? [raidText(r, n), `bosses killed in ${r}`] : [n, `boss kills in ${r}`])].filter(Boolean);
       const log = [...(g.events || []).filter(e => e.id === m.id).map(e => [new Date(e.t), e.type === 'join' ? 'Joined the guild' : e.type === 'leave' ? 'Left the guild' : `Renamed from ${e.oldName}`]), ...(A.levels[m.id] || []).slice(1).map(x => [new Date(x[0] + 'T12:00'), 'Reached level ' + x[1]]), ...(a?.log || []).map(x => [new Date(x[0] + 'T12:00'), null, itemLink(x[2])])].sort((x, y) => y[0] - x[0]).slice(0, 25);
       who.innerHTML = `<div class="top"><div><h2 id="whoName">${esc(full(m))}</h2><p class="sub">${cls(m.classId)}${m.rank == null ? '' : ' · ' + rank(m.rank)} · ${m.inGuild ? (m.before ? 'in the guild since before ' + esc(shortDay(g.since)) : 'joined ' + esc(shortDay(m.firstSeen))) : `<span class="neg">left ${esc(shortDay(m.leftAt))}</span>`}</p>${byWho(m)}</div><button class="ghost small" data-x>Close</button></div>
-        <div class="in"><div class="facts">${facts.map(([v, l]) => `<div class="tile"><b style="font-size:20px">${typeof v === 'string' && v.startsWith('<') ? v : esc(v)}</b><small>${esc(l)}</small></div>`).join('')}</div>
+        <div class="in">${gearFirst ? gearBox(m) : ''}<div class="facts">${facts.map(([v, l]) => `<div class="tile"><b style="font-size:20px">${typeof v === 'string' && v.startsWith('<') ? v : esc(v)}</b><small>${esc(l)}</small></div>`).join('')}</div>
         ${d.t05now >= 0 && T ? `<p>Now on <b>${esc(T.steps[d.t05now].q)}</b> in the Tier 0.5 chain.</p>` : ''}
         ${others.length ? `<p>${p.main === m ? 'Other characters' : 'Same player'}: ${others.map(nameOf).join(', ')}</p>` : ''}
         ${m.level >= 60 && attendOf(m).all.length ? `<h3>Guild raids</h3><p>${(x => `Was in <b>${x.went.length} of ${x.all.length}</b>${x.went.length ? ': ' + [...x.went].reverse().slice(0, 12).map(n => `${esc(n.raid)} (${esc(raidDay(n.t))})`).join(', ') + (x.went.length > 12 ? ' and earlier ones' : '') : ''}.`)(attendOf(m))}</p>` : ''}
@@ -964,13 +977,13 @@ let findMembers = () => [];   // used by the search; set once the guild is loade
         ${(d.profs || []).length ? `<h3 style="margin-top:14px">Professions</h3>${d.profs.map(x => `<div style="display:flex;justify-content:space-between"><span>${esc(x[0])}</span><span class="note">${esc(x[1])}</span></div><div class="meter"><i style="width:${Math.min(100, x[1] / 3)}%"></i></div>`).join('')}` : ''}
         ${d.rec?.length ? `<p style="margin:10px 0 0"><button type="button" class="lnk" data-crafter="${esc(m.id)}">See the ${d.rec.length} recipes ${esc(m.name)} knows</button></p>` : ''}
         ${m.level >= 60 && enchants(m.id) ? `<h3 style="margin-top:14px">Enchants</h3>${tableOf(['Slot', 'Enchant'], enchants(m.id).filter(x => !x.extra || x.has).sort((x, y) => !!x.has - !!y.has).map(x => [esc(x.label), x.has ? esc(x.has.replace(/^Enchant [^-]+ - /, '')) : `<span class="warn">Missing</span> <button type="button" class="lnk note" data-craftq="${esc(x.q)}">Who can make one?</button>`]), '')}` : ''}
-        ${a ? `<h3 style="margin-top:14px">Wearing at last logout</h3>${tableOf(['Slot', 'Item'], Object.entries(a.now).map(([k, id]) => [esc(slotName(k)), itemLink(id)]), 'Nothing.')}` : ''}
+        ${a && !gearFirst ? `<h3 style="margin-top:14px">Gear</h3>${gearBox(m)}` : ''}
         ${log.length ? `<h3 style="margin-top:14px">History</h3><ul class="news">${log.map(([t, x, h]) => `<li><span class="t">${esc(shortDay(t))}</span><span class="x">${h ? 'New item: ' + h : esc(x)}</span></li>`).join('')}</ul>` : ''}
         ${!info[m.id] && m.inGuild ? '<p class="note">Blizzard shares no gear or professions for this character yet. That starts at level 10, after a logout.</p>' : ''}</div>`;
       if (!who.open) who.showModal();
       who.scrollTop = 0;
     };
-    document.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) profile(b.dataset.who); });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) { gearFirst = b.classList.contains('rr'); profile(b.dataset.who); } });
     findMembers = q => (guilds[pick].members || []).filter(m => full(m).toLowerCase().includes(q)).sort((a, b) => b.inGuild - a.inGuild || full(a).toLowerCase().indexOf(q) - full(b).toLowerCase().indexOf(q) || b.level - a.level).slice(0, 6).map(m => ({ id: m.id, name: full(m), sub: `${(CLASS[m.classId] || ['?'])[0]}, level ${m.level}${m.inGuild ? '' : ', left'}` }));
     let noted = false;
     $('who').addEventListener('input', () => { noted = true; });
