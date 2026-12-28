@@ -13,9 +13,10 @@
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, copyFileSync, existsSync, renameSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { webcrypto as crypto } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { latestPatchNotes } from './patch-notes.mjs';
 import { gearScore, readItemLevels } from './gear-score.mjs';
-import { specsOf } from './roles.mjs';
+import { specsOf, learnKinds, gearRole, roleAt, playedBefore, addPlay, mainRole } from './roles.mjs';
 import { RAIDS, raidsOf } from './raids.mjs';
 
 const region = 'eu', locale = 'en_GB';
@@ -163,7 +164,7 @@ const LOGIN_EVERY = 6 * 3600e3, LOGIN_EVERY_HIGH = 10 * 60e3;   // from level 50
 // Professions and gear for everyone, and quests and dungeon kills from level 58. Blizzard only changes these
 // when someone logs out, so a member is read again only after a new login, at most MAX_DETAILS per run.
 const MAX_DETAILS = 150;
-const DETAILS_VERSION = 7;   // raise this to read everyone again after changing what is stored
+const DETAILS_VERSION = 8, PLAY_VERSION = 8;   // raise this to read everyone again after changing what is stored. PLAY_VERSION: the first one with `play`
 const T05 = JSON.parse(readFileSync('t05.json', 'utf8'));
 function chainState(questNames, activeNames) {
   return T05.steps.map(s => {
@@ -188,7 +189,7 @@ const wornOf = items => items.map(i => [i.slot.type, i.item.id, i.quality?.type,
 const statsOf = st => (st?.categories || []).flatMap(c => [c, ...(c.sub_categories || [])]).flatMap(c => (c.statistics || []).map(x => ({ ...x, group: c.id })));
 // The dungeons and raids someone killed a boss in most recently: [name, time of the last kill]. The statistics are named like
 // "Darkmaster Gandling kills (Scholomance)" and have the time of the last one.
-const BOSS_KILLS = 14821;
+const BOSS_KILLS = 14821, ENTERED = 14807;   // ENTERED: how many dungeons and raids of each size someone went into
 function lastRuns(stats) {
   const runs = new Map();
   for (const x of stats) {
@@ -197,7 +198,29 @@ function lastRuns(stats) {
   }
   return [...runs].sort((a, b) => b[1] - a[1]).slice(0, 5);
 }
+const instanceTimes = stats => stats.filter(x => [BOSS_KILLS, ENTERED].includes(x.group) && x.quantity > 0 && x.last_updated_timestamp).map(x => x.last_updated_timestamp);
+
+// The role someone plays most needs a few logouts to compare. The data branch has one copy of every day, so the first time
+// a member is read for this, the talents of the days before count as well. Returns member id -> [{ login, spec, worn }].
+async function pastDetails() {
+  const past = {};
+  try {
+    const git = (...args) => execFileSync('git', ['-C', dirname(histFile), ...args], { maxBuffer: 2 ** 28, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+    git('fetch', '-q', '--depth=30', 'origin', 'data');
+    const days = git('log', '--format=%H', 'FETCH_HEAD').trim().split('\n');
+    for (const day of days) {
+      let old = null;
+      try { old = JSON.parse(git('show', `${day}:guild-details.json`)); } catch { continue; }   // from before this file existed
+      if (old.encrypted) old = await decrypt(old);
+      for (const [id, d] of Object.entries(old?.members || {})) if (d.spec?.length && d.login) (past[id] ??= []).push(d);
+    }
+    console.log(`Roles: looked back at ${days.length} saved days`);
+  } catch { console.log('Roles: no earlier days to look back at'); }
+  return past;
+}
 async function updateDetails(list) {
+  const past = Object.values(details.members).some(d => !(d.v >= PLAY_VERSION)) ? await pastDetails() : {};
+  const kinds = new Map(), times = new Map();
   const present = new Set(list.map(x => String(x.character?.id)));
   for (const id of Object.keys(details.members)) if (!present.has(id)) delete details.members[id];
   const todo = list.map(x => x.character).filter(ch => ch?.slug && logins.members[ch.id]?.login
@@ -230,11 +253,19 @@ async function updateDetails(list) {
     d.blue = items.filter(i => GOOD.includes(i.quality?.type)).reduce((n, i) =>
       n + (i.inventory_type?.type === 'TWOHWEAPON' && !items.some(o => o.slot.type === 'OFF_HAND') ? 2 : 1), 0);
     d.epics = items.filter(i => ['EPIC', 'LEGENDARY'].includes(i.quality?.type)).length;
-    let stats = null;
+    const classId = ch.playable_class?.id, stats = await get('achievements/statistics');
+    learnKinds(items, kinds);
+    d.kit = gearRole(items.map(i => i.item.id), kinds, classId);
+    d.play = details.members[ch.id]?.play || [];
+    if (stats) {
+      const when = instanceTimes(statsOf(stats));
+      times.set(ch.id, when);
+      const before = details.members[ch.id]?.login;
+      if (playedBefore(when, d.login, before < d.login ? before : 0)) d.play = addPlay(d.play, d.login, roleAt(d.spec, d.kit, classId));
+    }
     if (ch.level >= 50) {
-      d.worn = wornOf(items);
-      stats = await get('achievements/statistics');
       if (!stats) return;
+      d.worn = wornOf(items);
       d.runs = lastRuns(statsOf(stats));
     }
     if (ch.level >= 58) {
@@ -257,6 +288,20 @@ async function updateDetails(list) {
   };
   const worker = async () => { for (let ch; !stop && (ch = todo.shift());) await read(ch); };
   await Promise.all(Array.from({ length: 6 }, worker));
+  // Earlier days, for members read for the first time since `play` exists. After everyone's gear, so the kinds of items are known.
+  for (const { character: ch } of list) {
+    const d = details.members[ch?.id], days = times.has(ch?.id) && past[ch.id];
+    if (!days) continue;
+    const logouts = [...new Map(days.map(x => [x.login, x])).values()].sort((a, b) => a.login - b.login);
+    logouts.forEach((x, i) => {
+      const gear = gearRole((x.worn || []).map(w => w[1]), kinds, ch.playable_class?.id);
+      if (x.login < d.login && playedBefore(times.get(ch.id), x.login, logouts[i - 1]?.login)) d.play = addPlay(d.play, x.login, roleAt(x.spec, gear, ch.playable_class?.id));
+    });
+  }
+  for (const { character: ch } of list) {
+    const d = details.members[ch?.id];
+    if (d) d.role = mainRole(d.play || [], d.spec, roleAt(d.spec, d.kit, ch.playable_class?.id));
+  }
   const known = new Set(Object.values(details.members).flatMap(d => d.rec || []).map(String));
   for (const id of Object.keys(details.recipes)) if (!known.has(id)) delete details.recipes[id];
   console.log(`Member details: ${ok} read, ${todo.length + later} left for the next run`);
@@ -264,8 +309,10 @@ async function updateDetails(list) {
   const fifty = list.filter(x => x.character?.level >= 50 && x.character.level < 60).map(x => details.members[x.character.id]);
   console.log(`Level 50 to 59: ${fifty.length} members, ${fifty.filter(d => d?.gs != null).length} with a gear score, ${fifty.filter(d => d?.runs?.length).length} with a dungeon boss, ${fifty.filter(d => d?.runs?.[0]?.[1] > Date.now() - 7 * 864e5).length} of them in the last 7 days`);
   console.log(`Raid bosses: ${Object.keys(RAIDS).map(r => `${Object.values(details.members).filter(d => d.raids?.[r] > 0).length} members in ${r}`).join(', ')}`);
-  const max = list.filter(x => x.character?.level >= 60).map(x => details.members[x.character.id]?.spec), n = role => max.filter(s => s?.[0]?.[2] === role).length;
-  console.log(`Roles at level 60: ${n('tank')} tank, ${n('heal')} heal, ${n('dps')} dps, ${max.filter(s => s?.[0]?.[3]).length} of them a guess, ${max.filter(s => !s?.length).length} unknown, ${max.filter(s => s?.length > 1).length} with a second set of talents`);
+  for (const [what, from, to] of [['level 60', 60, 99], ['level 50 to 59', 50, 59]]) {
+    const all = list.filter(x => x.character?.level >= from && x.character.level <= to).map(x => details.members[x.character.id]).filter(Boolean), n = r => all.filter(d => d.role?.[0] === r).length;
+    console.log(`Roles at ${what}: ${n('tank')} tank, ${n('heal')} heal, ${n('dps')} dps, ${all.filter(d => !d.role).length} unknown, ${all.filter(d => d.role?.[1]).length} not sure yet, ${all.filter(d => d.play?.length).length} with a dungeon or raid counted, ${all.filter(d => d.role && d.spec?.[0] && d.role[0] !== d.spec[0][2]).length} different from their talents at the last logout`);
+  }
 }
 
 // The gear score of everyone from level 50, worked out again every run because an item level can arrive later than the gear.
